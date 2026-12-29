@@ -1,6 +1,6 @@
 // Before a hunt: teams that meet by a code, and the search that puts teams together. One line for each open lobby.
 // Everything about a line is kept with the line itself (l.who), so the server can sleep in between and forgets nothing.
-import { cleanName } from '../js/name.js';
+import { cleanName, cardOf, isCard } from '../js/name.js';
 import { fit, VERSION } from '../js/rules/wire.js';
 import { PEOPLE_COUNT } from '../js/rules/shop.js';
 const LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', CODE = /^[2-9A-HJ-NP-Z]{5}$/;
@@ -25,7 +25,7 @@ export function hostGate({ now, bytes, P, lines, open, acct = async () => null, 
     if (busy) return; busy = true; try {
       for (const mode of MODES) for (const side of [1, 2, 3]) for (;;) {
         const { T, n, wait } = pool(mode, side); if (!n) break; if (!(n >= FULL || T.length > 1 && wait >= SOON || n > 1 && wait >= ALONE)) break; const L = T.flatMap((t, i) => t.map(l => ({ l, team: i }))), c = code() + code(), tokens = L.map(() => hex(16)), back = L.map(({ l }) => l.who.seek); L.forEach(({ l }) => { l.who.seek = 0; });
-        const ok = await open(c, { code: c, mode, side, seed: 1 + (bytes(3).reduce((a, b) => a * 256 + b, 0)), seats: L.map(({ l, team }, i) => ({ token: tokens[i], name: l.who.name, who: l.who.who, load: l.who.load, team, acct: l.who.acct || 0 })) }).catch(() => false);
+        const ok = await open(c, { code: c, mode, side, seed: 1 + (bytes(3).reduce((a, b) => a * 256 + b, 0)), seats: L.map(({ l, team }, i) => ({ token: tokens[i], name: l.who.name, who: l.who.who, load: l.who.load, team, acct: l.who.acct || 0, card: l.who.card || null })) }).catch(() => false);
         if (!ok) { L.forEach(({ l }, i) => { l.who.seek = back[i]; }); break; } L.forEach(({ l }, i) => { put(l, { t: 'found', room: c, token: tokens[i] }); l.gone = true; l.close(1000, 'found'); }); for (const t of new Set(L.map(({ l }) => l.who.team))) if (t) show(t);
       } counts(); const W = here().filter(l => l.who.seek); if (W.length > 1) { const t = now(), at = Math.min(...W.map(l => { const a = t - l.who.seek; return a < SOON ? SOON - a : a < ALONE ? ALONE - a : 1e9; })); if (at < 1e8) later(Math.max(500, at + 100)); }
     } finally { busy = false; }
@@ -35,7 +35,7 @@ export function hostGate({ now, bytes, P, lines, open, acct = async () => null, 
       if (d === 'ping') { l.beat = now(); return; } if (typeof d !== 'string' || l.gone) return; const t = now(); if (t - (l.from || 0) > 1000) { l.from = t; l.n = 0; } if (++l.n > 30) { bye(l, 'flood'); return; } if (d.length > (d.startsWith('{"t":"voice"') ? 6000 : 800)) return; let m = null; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return;
       if (!l.who) {
         if (m.t !== 'hi' || l.asked) return; l.asked = true; if (m.v !== VERSION) { bye(l, 'old'); return; } const a = typeof m.key === 'string' && m.key ? await acct(m.key, m.who).catch(() => null) : null; if (l.gone) return; const who = Number.isInteger(m.who) && m.who >= 0 && m.who < PEOPLE_COUNT ? m.who : 0;
-        l.who = { id: hex(4), name: a ? a.name : cleanName(m.name) || 'Guest', acct: a ? a.id : 0, who, load: fit(a && a.load || m.load, P), team: '', mode: MODES.includes(m.mode) ? m.mode : 'hunt', side: [1, 2, 3].includes(m.side) ? m.side : 1, ready: false, seek: 0, since: t };
+        l.who = { id: hex(4), name: a ? a.name : cleanName(m.name) || 'Guest', acct: a ? a.id : 0, who, load: fit(a && a.load || m.load, P), card: a && a.record ? cardOf(a.record) : isCard(m.card) ? m.card : null, team: '', mode: MODES.includes(m.mode) ? m.mode : 'hunt', side: [1, 2, 3].includes(m.side) ? m.side : 1, ready: false, seek: 0, since: t };
         const c = typeof m.team === 'string' ? m.team.toUpperCase() : ''; if (c && CODE.test(c)) { const T = team(c); if (!T.length && !m.mine) { bye(l, 'none'); return; } if (T.length >= 3) { bye(l, 'full'); return; } l.who.team = c; if (T.length) { Object.assign(l.who, { mode: T[0].who.mode, side: T[0].who.side, since: Math.max(t, T.at(-1).who.since + 1) }); halt(c); } } else if (c) { bye(l, 'none'); return; } else l.who.team = code();
         const T = team(l.who.team); if (T.length > Math.max(...T.map(q => q.who.side))) for (const q of T) { q.who.side = T.length; keep(q); } keep(l); show(l.who.team); return;
       }

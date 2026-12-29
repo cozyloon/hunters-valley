@@ -21,7 +21,7 @@ export function makeOnline({ m: first, D, yard, space, send, now }) {
   const again = q => { const n = S.ev.length; H.man(me, q); S.ev.length = n; };
 
   function world(w) {
-    if (w.task) S.task = w.task; if ('rite' in w) S.rite = w.rite; if (w.took) taken = w.took; if (w.loot) loot = w.loot; if (w.took || w.loot) S.finds = [...base.filter(f => !taken.includes(f.id)), ...loot.map(([id, x, y, z]) => ({ k: 'bounty', id, x, y, z }))];
+    if (w.task) S.task = w.task; if ('rite' in w) S.rite = w.rite; if (w.took) taken = w.took; if (w.loot) loot = w.loot; if (w.took || w.loot) S.finds = [...base.filter(f => !taken.includes(f.id)), ...loot.map(([id, x, y, z, k]) => ({ k: k ? 'blade' : 'bounty', id, x, y, z }))];
     if (w.traps) S.traps = w.traps.map(([id, k, x, y, z, yaw, by, shut]) => ({ id, k, x, y, z, yaw, by, shut, t: 0 })); if (w.fires) S.fires = w.fires.map(([id, x, y, z, t]) => ({ id, x, y, z, t })); if (w.out) S.out = new Set(w.out); if (w.bolts) S.bolts = w.bolts.map(([x, z, i, t]) => ({ x, z, i, t }));
     if (w.done) for (const id of w.done) H.know(team, id); if ('mark' in w) markNow = w.mark; if ('scorch' in w && w.scorch) S.scorch = w.scorch; if (w.team) { N.mates = w.team; for (const [i, hp, max, st] of w.team) { const o = S.men[i]; if (o !== me) { o.hp = hp; o.down = st === 1; } o.max = max; o.gone = st === 3; } } if (w.task && w.task !== 'track' && w.task !== 'kill') S.found = Math.max(S.found, S.clubs[team] ? S.clubs[team].found : 0); if (S.task === 'track' && S.found >= S.T.clues) S.task = 'kill';
   }
