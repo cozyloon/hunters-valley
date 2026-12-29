@@ -1,7 +1,7 @@
 // The dead: bodies of blended volumes in village clothes, and the way they stand, shamble, strike and fall.
 import { VIEW, THREE, mat, Mesh3, U } from './gfx.js';
 import { A0, J, LOOKS } from './bodies.js';
-import { forge, fill } from './forge.js';
+import { later, forge, fill } from './forge.js';
 import { clamp, lerp, damp, smooth, rng } from './math.js';
 import { HEAD } from './rules/hunt.js';
 import { makeFall } from './fall.js';
@@ -38,7 +38,7 @@ export function limb(B, n, pole) { const [i, j, k] = [[5, 6, 7], [8, 9, 10], [11
 export { REST, eul };
 
 export function makeDead(scene, q, count, space) {
-  const more = [], body = (i, k) => { const g = new THREE.BufferGeometry(); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.7); (i > 3 ? more : waits).push((i === 8 ? forge('hound', q.body * k, q.head * k) : forge('body', i, q.body * k, q.head * k)).then(r => fill(g, r))); return g; }, waits = [], near = LOOKS.slice(0, 4).map((_, i) => body(i, 1)), far = LOOKS.slice(0, 4).map((_, i) => body(i, 1.9)), M = material(), r = rng(3), figures = new Map(), group = new THREE.Group(); scene.add(group); for (let i = 4; i < 9; i++) { near.push(body(i, 1)); far.push(body(i, 1.9)); } /* these may arrive a little later: loading does not wait for them */ const hounds = makeHounds({ group, near: near[8], far: far[8], material: M, q });
+  const more = [], body = (i, k) => { const g = new THREE.BufferGeometry(); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.7); (i > 3 ? more : waits).push((i === 8 ? later('hound', q.body * k, q.head * k) : (i > 3 ? later : forge)('body', i, q.body * k, q.head * k)).then(r => fill(g, r))); return g; }, waits = [], near = LOOKS.slice(0, 4).map((_, i) => body(i, 1)), far = LOOKS.slice(0, 4).map((_, i) => body(i, 1.9)), M = material(), r = rng(3), figures = new Map(), group = new THREE.Group(); scene.add(group); for (let i = 4; i < 9; i++) { near.push(body(i, 1)); far.push(body(i, 1.9)); } /* these may arrive a little later: loading does not wait for them */ const hounds = makeHounds({ group, near: near[8], far: far[8], material: M, q });
   const tools = (() => { const w = new Mesh3(), b = new Mesh3(), f = new Mesh3(); w.paint(0.2, 0.13, 0.08).tube([[0, 0, 0.09, 0.016], [0, 0, -0.06, 0.017]], 7, { cap: true }); b.paint(0.32, 0.31, 0.3); const prof = [[0, 0.012], [-0.12, 0.02], [-0.24, 0.045], [-0.33, 0.05], [-0.38, 0.01]]; for (let i = 0; i < 4; i++) { const [z, y] = prof[i], [Z1, Y1] = prof[i + 1]; for (const s of [1, -1]) { const p = [[s * 0.004, -y * 0.5 + 0.0, -0.06 + z], [s * 0.004, y, -0.06 + z], [s * 0.004, Y1, -0.06 + Z1], [s * 0.004, -Y1 * 0.5, -0.06 + Z1]]; s > 0 ? b.sheet(...p) : b.sheet(p[1], p[0], p[3], p[2]); } } const t = new Mesh3(); t.paint(0.16, 0.1, 0.06).tube([[0, 0, 0.2, 0.014], [0, 0, -0.42, 0.018]], 6, { cap: true }).paint(0.05, 0.04, 0.035).tube([[0, 0, -0.36, 0.03], [0, 0, -0.42, 0.045], [0, 0, -0.52, 0.03]], 8, { cap: true }); f.paint(1, 1, 1); return { wood: w.build(), blade: b.build(), torch: t.build() }; })();
   const woodM = mat({ vertexColors: true, roughness: 0.8 }, { key: 'tool' }), steel = mat({ vertexColors: true, roughness: 0.42, metalness: 0.8 }, { key: 'steel', fColor: 'float ru = texture2D(uNoise, vW.xy*3.).g; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2,.09,.04), smoothstep(.45,.6,ru)*.8);' });
   function figure(o) {

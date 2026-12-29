@@ -1,4 +1,4 @@
 // What the player chooses, kept on this device.
-const KEY = 'sohon.settings', DEFAULT = { quality: 'auto', look: 1, aimLook: 0.7, invert: false, calm: false, saver: false, perf: false, sound: true, sfx: 0.9, ambient: 0.7, music: 0.5, help: true, holdLow: false, holdAim: false, size: 1, hunter: 0 };
+const KEY = 'sohon.settings', DEFAULT = { quality: 'auto', look: 1, aimLook: 0.7, invert: false, calm: false, saver: false, perf: false, sound: true, sfx: 0.9, ambient: 0.7, music: 0.5, help: true, holdLow: false, holdAim: false, size: 1, hunter: 0, lang: '', same: false, pad: {}, drilled: false };
 export const settings = { ...DEFAULT }; try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* private window: choices last until it is closed */ }
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* as above */ } }

@@ -3,7 +3,7 @@ import * as shop from '../js/rules/shop.js';
 import { cleanName, isGuestName, blank, addTo } from '../js/name.js';
 
 export const PATHS = ['signin', 'signout', 'name', 'hunt', 'me', 'forget', 'purse'].map(p => '/api/' + p);
-const DEVICES = 10, hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''), KEY = /^[0-9a-f]{48}$/;
+const DEVICES = 10, BURST = 20, EACH = 90e3, hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''), KEY = /^[0-9a-f]{48}$/;
 const mark = async key => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sohon dadayama key ' + key))); // only this is stored, so a copy of the table lets nobody in
 
 /** sql: exec(query, ...values).toArray(), as in a Durable Object. bytes: random bytes. */
@@ -12,11 +12,14 @@ export function makeAccounts({ sql, now, bytes, P }) {
   run('CREATE TABLE IF NOT EXISTS hunter (id INTEGER PRIMARY KEY AUTOINCREMENT, google TEXT UNIQUE NOT NULL, name TEXT NOT NULL, record TEXT NOT NULL, last TEXT NOT NULL, made INTEGER NOT NULL)');
   run('CREATE TABLE IF NOT EXISTS device (mark TEXT PRIMARY KEY, hunter INTEGER NOT NULL, used INTEGER NOT NULL)'); run('CREATE INDEX IF NOT EXISTS device_hunter ON device (hunter, used)');
   try { all('SELECT purse FROM hunter LIMIT 1'); } catch { run("ALTER TABLE hunter ADD COLUMN purse TEXT NOT NULL DEFAULT ''"); } // accounts from before money was kept here
+  try { all('SELECT alone FROM hunter LIMIT 1'); } catch { run("ALTER TABLE hunter ADD COLUMN alone TEXT NOT NULL DEFAULT ''"); }
+  /** Hunts played alone are only reported by the browser. So many at once, and then one more for every minute and a half: nobody plays faster than that. */
+  function fair(h, k) { const o = h.alone ? JSON.parse(h.alone) : {}, t = now(), [n, at] = o[k] || [BURST, t], have = Math.min(BURST, n + (t - at) / EACH), ok = have >= 1; o[k] = [+(ok ? have - 1 : have).toFixed(3), t]; h.alone = JSON.stringify(o); run('UPDATE hunter SET alone = ? WHERE id = ?', h.alone, h.id); return ok; }
   const has = h => (h.purse ? shop.tidy(JSON.parse(h.purse), P) : null), save = (h, s) => { h.purse = JSON.stringify(s); run('UPDATE hunter SET purse = ? WHERE id = ?', h.purse, h.id); }, MOST = 20000, KEEP = 160; // what a guest may bring along, and how many hunts and purchases are remembered so that none counts twice
   const out = h => ({ name: h.name, record: JSON.parse(h.record) });
   async function who(key) { if (typeof key !== 'string' || !KEY.test(key)) return null; const m = await mark(key); return all('SELECT hunter.*, device.mark AS mark FROM device JOIN hunter ON hunter.id = device.hunter WHERE device.mark = ?', m)[0] || null; }
   /** A hunt alone happens in the browser, so what it says is held to what one hunt can bring. */
-  function pay(h, s, r) { if (!r || typeof r.id !== 'string' || !/^[0-9a-f]{16}$/.test(r.id)) return; const last = JSON.parse(h.last), k = 'p' + r.id; if (last.includes(k)) return; const n = (v, m) => Math.max(0, Math.min(m, Math.floor(Number(v) || 0))), m = r.m || {}; shop.settle(s, P, { kills: n(m.kills, 150), heads: n(m.heads, 150), clues: n(m.clues, 6), demons: n(m.demons, 1), banished: n(m.banished, 1), bounty: n(m.bounty, 2), aid: n(m.aid, 3), trap: m.trap, traps: n(m.traps, 3), bomb: m.bomb, bombs: n(m.bombs, 4) }, !!r.out, n(r.who, 5)); last.push(k); h.last = JSON.stringify(last.slice(-KEEP)); run('UPDATE hunter SET last = ? WHERE id = ?', h.last, h.id); }
+  function pay(h, s, r) { if (!r || typeof r.id !== 'string' || !/^[0-9a-f]{16}$/.test(r.id)) return; const last = JSON.parse(h.last), k = 'p' + r.id; if (last.includes(k) || !fair(h, 'p')) return; const n = (v, m) => Math.max(0, Math.min(m, Math.floor(Number(v) || 0))), m = r.m || {}; shop.settle(s, P, { kills: n(m.kills, 150), heads: n(m.heads, 150), clues: n(m.clues, 6), demons: n(m.demons, 1), banished: n(m.banished, 1), bounty: n(m.bounty, 2), aid: n(m.aid, 3), trap: m.trap, traps: n(m.traps, 3), bomb: m.bomb, bombs: n(m.bombs, 4) }, !!r.out, n(r.who, 5)); last.push(k); h.last = JSON.stringify(last.slice(-KEEP)); run('UPDATE hunter SET last = ? WHERE id = ?', h.last, h.id); }
   return {
     /** google: the fingerprint of an account whose token has been checked. */
     async signin(google, name, record) {
@@ -37,7 +40,7 @@ export function makeAccounts({ sql, now, bytes, P }) {
     /** Not called "name": on Cloudflare that word already belongs to the object itself. */
     async rename(key, name) { const h = await who(key), n = cleanName(name); if (!h) return { why: 'gone' }; if (!n) return { why: 'name' }; run('UPDATE hunter SET name = ? WHERE id = ?', n, h.id); return { ok: true, name: n }; },
     /** One finished hunt. Its own id makes sure that sending it twice counts it once. */
-    async hunt(key, x) { const h = await who(key); if (!h) return { why: 'gone' }; if (!x || typeof x.id !== 'string' || !/^[0-9a-f]{16}$/.test(x.id)) return { why: 'hunt' }; const last = JSON.parse(h.last); if (last.includes(x.id)) return out(h); const one = { ...x, hunts: 1, escaped: x.escaped ? 1 : 0, demons: Math.min(1, x.demons || 0), bounty: Math.min(2, x.bounty || 0) }; h.record = JSON.stringify(addTo(JSON.parse(h.record), one, 5000)); last.push(x.id); run('UPDATE hunter SET record = ?, last = ? WHERE id = ?', h.record, JSON.stringify(last.slice(-KEEP)), h.id); return out(h); },
+    async hunt(key, x) { const h = await who(key); if (!h) return { why: 'gone' }; if (!x || typeof x.id !== 'string' || !/^[0-9a-f]{16}$/.test(x.id)) return { why: 'hunt' }; const last = JSON.parse(h.last); if (last.includes(x.id) || !fair(h, 'r')) return out(h); const one = { ...x, hunts: 1, escaped: x.escaped ? 1 : 0, demons: Math.min(1, x.demons || 0), bounty: Math.min(2, x.bounty || 0) }; h.record = JSON.stringify(addTo(JSON.parse(h.record), one, 5000)); last.push(x.id); run('UPDATE hunter SET record = ?, last = ? WHERE id = ?', h.record, JSON.stringify(last.slice(-KEEP)), h.id); return out(h); },
     async forget(key) { const h = await who(key); if (!h) return { why: 'gone' }; run('DELETE FROM device WHERE hunter = ?', h.id); run('DELETE FROM hunter WHERE id = ?', h.id); return { ok: true }; },
   };
 }

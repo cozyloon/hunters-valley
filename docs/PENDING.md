@@ -1,13 +1,13 @@
 # What is still to do
 
-As of 29 December 2026. Stages 1 to 5 are finished and live. The full plan is in [PLAN.md](PLAN.md). Each stage starts only after the owner says so, and is published only after approval.
+As of 29 December 2026. Stages 1 to 5 are finished. Stage 7 was built before stage 6, as the owner asked. The full plan is in [PLAN.md](PLAN.md). Each stage starts only after the owner says so, and is published only after approval.
 
 | Stage | State |
 |---|---|
 | 1. Feel, 2. The hunt, 3. Online, 4. The valley | Done |
 | 5. Voices and music | Done, except the spoken voices and new menu and boss music |
 | **6. Progress** | **Next** |
-| **7. Finish** | After stage 6 |
+| **7. Finish** | Built, except the points still open below |
 | Later | Ideas, not promised |
 
 ## Left over from stage 5
@@ -56,32 +56,33 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 ## Stage 7: Finish
 
 **Language**
-- [ ] Choose Sinhala or English in the settings, for every screen, not only the main ones
+- [x] Choose Sinhala or English in the settings or on the first page, for every screen (`js/tongue.js`, words in `data/si.json`)
 - [ ] **Owner:** read through all Sinhala text
 
 **Menus**
-- [ ] One last pass: only what is needed, the same look everywhere
-- [ ] A short first hunt that teaches the controls
+- [x] One last pass: only what is needed, the same look everywhere
+- [x] A short practice hunt that teaches the controls in nine steps
 
 **Phones and tablets**
-- [ ] Touch buttons that can be moved and resized
-- [ ] Aim help for touch, and a choice to meet only the same kind of device
+- [x] Touch buttons that can be moved and resized
+- [x] Aim help for touch, and a choice to meet only the same kind of device
 - [ ] **Owner:** play on a real phone and tablet. Emulated sizes are checked here, but they do not show heat, speed or feel
 
 **Speed**
-- [ ] Shorter loading. It takes about 25 to 30 seconds on the test computer
-- [ ] Fewer draw calls. One open view on high quality was measured at about 540, the target is 350
-- [ ] Measure frame times on low, medium and high against section 10 of the plan
-- [ ] Watch memory during a full 45-minute hunt
+- [x] Shorter loading. In Chrome on the test computer, high quality: first visit about 18 to 24 seconds (before: 21 to 24), later visits about 9 (before: 21 to 24). Later visits are quick once a visit has lasted about a minute
+- [ ] Fewer draw calls on phones. High quality needs about 200 to 290, inside the target of 350 (the 540 written here before was counted twice). Low quality needs about 200, the target for phones is 120
+- [x] Measure frame times. Test laptop with Intel Iris Xe graphics, other programs running, 1568 x 745: low 32, medium 18, high 11 pictures a second. The version before stage 7 gave 10 on high
+- [ ] **Raise those frame rates.** They are far below the plan on built-in graphics
+- [ ] Watch memory during a full 45-minute hunt. Four minutes of game time through many places stayed near 105 to 118 MB
 
 **Safety and cost**
-- [ ] Security check of the server: sign-in, money, loot, levels, too many requests
+- [x] Security check of the server: sign-in, money, loot, too many requests (300 a minute for one address; money from solo hunts is limited in time). Levels come with stage 6
 - [ ] Look at the real Cloudflare usage. The free plan is enough for about 12 full bounty hunts of six players a day
 
 **Public release**
 - [ ] **Owner:** finish the Google sign-in page (*Branding*, then *Publish app* under *Audience*)
-- [ ] Check the privacy page against what is really saved
-- [ ] List of credits and licences for sounds, textures and code
+- [x] Check the privacy page against what is really saved
+- [x] List of credits and licences for sounds, textures and code (`credits.html`)
 - [ ] A test with real friends: duo, trio, team voice, raising, looting
 - [ ] Short trailer and pictures
 

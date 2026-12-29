@@ -1,0 +1,10 @@
+// Every name and text of the data has its Sinhala, and the words of the game's own screens do too.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), J = JSON.parse(read('data/si.json')), has = t => J.words[t] ?? J.words[t[0].toUpperCase() + t.slice(1)];
+test('names and texts of weapons, rounds, hunters and places are all translated', async () => {
+  const want = new Set(), walk = o => { for (const [k, v] of Object.entries(o)) if (v && typeof v === 'object') walk(v); else if (typeof v === 'string' && ['name', 'text'].includes(k)) want.add(v); }; walk(JSON.parse(read('data/hunt.json'))); walk(JSON.parse(read('data/shop.json'))); const { PEOPLE } = await import('../js/people.js'), { makeValley } = await import('../js/rules/valley.js'), V = makeValley(); for (const p of PEOPLE) want.add(p.name).add(p.trade).add(p.text); for (const p of [...V.places, ...V.exits]) want.add(p.name); assert.deepEqual([...want].filter(t => !has(t)), []);
+});
+test('the fixed words of the page are translated', () => {
+  const page = read('index.html').replace(/<(script|style|pre)[\s\S]*?<\/\1>/g, '').replace(/<title>.*?<\/title>/, '').replace(/<(\w+)[^>]*lang="si"[^>]*>[\s\S]*?<\/\1>/g, '').replace(/data-own>English</g, '><'), words = [...page.matchAll(/>([^<>]+)</g)].map(m => m[1].trim().replace(/&amp;/g, '&')).filter(t => /[A-Za-z]{2}/.test(t)); assert.deepEqual([...new Set(words)].filter(t => !has(t) && t !== 'Sohon Dadayama' && !J.forms.some(([a]) => a === t)), []);
+});
+test('a translation keeps every gap, and is not left in English', () => { for (const [a, b] of J.forms) { const n = (a.match(/\{#?\}/g) || []).length, m = new Set(b.match(/\{\d\}/g)).size; assert.equal(m, n, a); } for (const [k, v] of Object.entries(J.words)) assert.ok(v.trim(), k); });

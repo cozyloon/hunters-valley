@@ -8,6 +8,10 @@ A first-person hunt for computer and phone browsers. Sri Lanka, 1896: the dead o
 - `server/` is the game's own Cloudflare Worker: Google sign-in, records and money (`accounts.js`), teams and the search (`gate.js`), and the hunts themselves (`room.js`). Guests are kept only in their browser.
 - Online: `js/net.js` holds the lines, `js/online.js` shows a hunt as the server tells it, `js/match.js` runs the screens from "Hunt found" to the end, `js/party.js` the lobby and team voice. When page and server no longer fit together, raise `VERSION` in `js/rules/wire.js`.
 
+- Languages: the page is written in English and `js/tongue.js` puts in the Sinhala of `data/si.json`. A new text needs a line there; `sd.missing` in the console lists what has none.
+- Loading: made shapes and sounds are kept in the browser (`js/made.js`). When `tests/made.test.mjs` fails, raise `MADE` as it says, or players keep the old shapes.
+- `js/coach.js` is the practice hunt, `js/layout.js` moves the touch buttons. `_headers` and `ratelimits` in `wrangler.jsonc` protect the published game.
+
 ## Signing in with Google
 
 1. https://console.cloud.google.com/projectcreate - make a project.

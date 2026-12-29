@@ -1,7 +1,7 @@
 // Plays every sound from where it happens. The recorded ones (art/sound/rec) take over from the made ones (voices.js) as soon as they have arrived. No steady wind: the evening is insects, frogs and what walks.
 import { lerp } from './math.js';
 import { R, voices as names } from './voices.js';
-import { forge } from './forge.js';
+import { later } from './forge.js';
 import { settings } from './settings.js';
 
 /** How many takes there are of each recorded sound. */
@@ -12,7 +12,7 @@ const MADE = { bark: ['bark0', 'bark1', 'bark2'], moan: ['moan0', 'moan1', 'moan
 export function makeAudio() {
   let ctx = null, out, fx, amb, mus, space, B = {}, ready = false, owlAt = 9, frogAt = 4, bug = null, bugAt = 2, beat = 0; const raw = {}, live = []; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older phones */ }
   /** Asks for every sound. */
-  const make = () => Promise.all(names.map(async k => { raw[k] = await forge('utter', k); }));
+  let whole = null; const make = () => whole = Promise.all(names.map(async k => { raw[k] = await later('utter', k); })); // the menu does not wait for them
   /** Fetches the recordings and makes them ready. One that fails is asked for again at the next touch. */
   const takes = {}, last = {}; let asked = false;
   async function fetchTakes() { if (asked) return; asked = true; let lost = 0; const list = Object.entries(TAKES).flatMap(([k, n]) => Array.from({ length: n }, (_, i) => [k, i])).filter(([k, i]) => !(takes[k] && takes[k][i])); await Promise.all(Array.from({ length: 6 }, async () => { while (list.length) { const [k, i] = list.shift(); try { const r = await fetch(`art/sound/rec/${k}${i}.mp3`); if (!r.ok) throw 0; const b = await r.arrayBuffer(); (takes[k] ||= [])[i] = trim(await new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))); } catch { lost++; } } })); if (lost) asked = false; }
@@ -22,7 +22,9 @@ export function makeAudio() {
   function take(k) { const t = (takes[k] || []).filter(Boolean), L = t.length ? t : (MADE[k] || [k]).map(n => B[n]).filter(Boolean); if (!L.length) return null; let i = Math.random() * L.length | 0; if (L.length > 1 && L[i] === last[k]) i = (i + 1) % L.length; return last[k] = L[i]; }
   function wake() { if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); out = ctx.createGain(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.attack.value = 0.002; lim.release.value = 0.16; out.connect(lim); lim.connect(ctx.destination); fx = ctx.createGain(); amb = ctx.createGain(); mus = ctx.createGain(); for (const g of [fx, amb, mus]) g.connect(out);
       space = ctx.createGain(); space.gain.value = 0.32; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1700; for (const [t, g] of [[0.11, 0.5], [0.19, 0.36], [0.33, 0.22]]) { const d = ctx.createDelay(1), k = ctx.createGain(); d.delayTime.value = t; k.gain.value = g; space.connect(d); d.connect(k); k.connect(lp); } lp.connect(fx); // the far wall and the trees answer
-      for (const k of names) { const b = ctx.createBuffer(1, raw[k].length, R); b.copyToChannel(raw[k], 0); B[k] = b; } for (const [side, rate, from] of [[-0.75, 1, 0], [0.75, 0.963, 7.4]]) { const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = B.crickets; s.loop = true; s.playbackRate.value = rate; v.gain.value = 0.035; s.connect(v); let o = v; if (ctx.createStereoPanner) { o = ctx.createStereoPanner(); o.pan.value = side; v.connect(o); } o.connect(amb); s.start(0, from); } /* the same far insects on both sides, never at the same moment */ ready = true; level(); music(want); } fetchTakes(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); }
+      whole.then(stock).catch(() => {}); } fetchTakes(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); }
+  /** All sounds are there. */
+  function stock() { for (const k of names) { const b = ctx.createBuffer(1, raw[k].length, R); b.copyToChannel(raw[k], 0); B[k] = b; } for (const [side, rate, from] of [[-0.75, 1, 0], [0.75, 0.963, 7.4]]) { const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = B.crickets; s.loop = true; s.playbackRate.value = rate; v.gain.value = 0.035; s.connect(v); let o = v; if (ctx.createStereoPanner) { o = ctx.createStereoPanner(); o.pan.value = side; v.connect(o); } o.connect(amb); s.start(0, from); } /* the same far insects on both sides, never at the same moment */ ready = true; level(); music(want); }
   const level = () => { if (!ready) return; const t = ctx.currentTime, on = settings.sound ? 1 : 0; fx.gain.setTargetAtTime(on * settings.sfx, t, 0.03); amb.gain.setTargetAtTime(on * settings.ambient, t, 0.1); mus.gain.setTargetAtTime(on * settings.music, t, 0.2); };
   /** Recorded music: one piece fades into the other, and each begins again before its own end has died away. */
   const tunes = {}; let want = '', now = null;
