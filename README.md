@@ -19,3 +19,8 @@ Put the client ID from Google Cloud Console into `GOOGLE` in `js/config.js`. It 
 ## Useful addresses
 
 `?q=low`, `?q=medium` or `?q=high` picks the quality, `?seed=4` repeats the same hunt. The key left of 1 shows performance numbers.
+
+## Addresses
+
+- The game: https://sohon-dadayama.stormfist.workers.dev
+- https://cozyloon.github.io/sohon-dadayama/ (GitHub Pages, from `main`) only forwards to it: see the first script in `index.html`. The privacy page is readable at both.
