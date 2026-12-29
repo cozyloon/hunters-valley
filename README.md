@@ -17,9 +17,13 @@ A first-person hunt for computer and phone browsers. Sri Lanka, 1896: the dead o
 
 Put the client ID from Google Cloud Console into `GOOGLE` in `js/config.js`. It is public. While it is empty, everybody is a guest. `FAKE=1 node tests/serve.mjs 8121` stands in for Google, for tests.
 
+## Spoken story lines
+
+The lines are in `data/story.json`. `node tools/speak.mjs` lists the ones without a voice; with your own `ELEVENLABS_KEY`, `VOICE` and `MODEL` in the environment it makes them once as files. Never put the key in a file here.
+
 ## Useful addresses
 
-`?q=low`, `?q=medium` or `?q=high` picks the quality, `?seed=4` repeats the same hunt. The key left of 1 shows performance numbers.
+`?q=low`, `?q=medium` or `?q=high` picks the quality, `?seed=4` repeats the same hunt, `?boss=riri` or `?boss=mahasohona` picks the demon. The key left of 1 shows performance numbers.
 
 ## Addresses
 

@@ -1,0 +1,3 @@
+// Writes the two short pieces that end a hunt: art/sound/dirge.mp3 and dawn.mp3. node tools/ends.mjs   needs ffmpeg
+import { writeFileSync, unlinkSync } from 'node:fs'; import { execFileSync } from 'node:child_process'; import { pieces, R } from '../js/voices.js'; import { rng } from '../js/math.js';
+for (const k in pieces) { const d = pieces[k](rng(11)); writeFileSync(`${k}.raw`, Buffer.from(d.buffer)); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(R), '-ac', '1', '-i', `${k}.raw`, '-af', `afade=t=out:st=5.5:d=2`, '-b:a', '64k', new URL(`../art/sound/${k}.mp3`, import.meta.url).pathname.slice(1)]); unlinkSync(`${k}.raw`); }

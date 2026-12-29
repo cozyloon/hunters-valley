@@ -8,5 +8,5 @@ export const TAPS = {
   hound: [['growl', 0.32, 1]], pyre: [['moan', 0.3, 0.86], ['swing', 0.4, 0.35]], swarm: [['moan', 0.24, 0.95], ['hornets', 0.2, 1]], iron: [['roar', 0.3, 0.62], ['cock', 0.3, 0.4, 0.1]], drowned: [['splash', 0.34, 0.9], ['moan', 0.26, 0.7, 0.1]],
   round: [['insert', 0.5, 1.05]], fire: [['insert', 0.5, 1.05], ['swing', 0.4, 0.42, 0.1]], venom: [['insert', 0.5, 1.05], ['bandage', 0.2, 1.7, 0.12]], fill: [...coins, ['insert', 0.6, 0.95, 0.3], ['cock', 0.4, 0.9, 0.52]],
   person: [['earth', 0.32, 0.9], ['earth', 0.24, 1, 0.24]], hire: [...coins, ['earth', 0.45, 0.85, 0.32], ['cock', 0.36, 0.9, 0.5]], buy: [...coins, ['pick', 0.5, 0.9, 0.3]],
-  mahasohona: [['roar', 0.34, 0.46]], villager: [['moan', 0.34, 0.92]], cutter: [['moan', 0.3, 0.74], ['swing', 0.26, 1.2, 0.2]], torch: [['moan', 0.3, 1.05], ['swing', 0.36, 0.4]], enter: [['woodstep', 0.5, 0.7], ['lever', 0.5, 0.9, 0.12]]
+  mahasohona: [['roar', 0.34, 0.46]], riri: [['shriek', 0.24, 1]], villager: [['moan', 0.34, 0.92]], cutter: [['moan', 0.3, 0.74], ['swing', 0.26, 1.2, 0.2]], torch: [['moan', 0.3, 1.05], ['swing', 0.36, 0.4]], enter: [['woodstep', 0.5, 0.7], ['lever', 0.5, 0.9, 0.12]]
 };

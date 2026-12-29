@@ -1,0 +1,17 @@
+{
+  "voiced": [],
+  "mahasohona": {
+    "start": { "si": "සොහොන් ඇළේ මිනීවළක් ඇරිලා. ඇතුළෙන්.", "en": "A grave in Sohon Ela has opened. From the inside." },
+    "trace1": { "si": "පාගපු තැන පොළොව ගිලිලා. මිනිහෙක් මෙච්චර බර නෑ.", "en": "The ground has sunk where it stepped. No man is this heavy." },
+    "trace2": { "si": "සොහොන් ගල් උගුල්ලලා. අතින්.", "en": "Gravestones torn out. By hand." },
+    "trace3": { "si": "අඩි පාර ඉස්සරහට. මූණ පිටිපස්සට.", "en": "The tracks go forward. The face looked back." },
+    "down": { "si": "ආපහු පොළොවට. මේ පාර ගින්දරින්.", "en": "Back into the ground. This time by fire." }
+  },
+  "riri": {
+    "start": { "si": "ගමේ හරක් ඔක්කොම මැරිලා. එක ලේ බිංදුවක් නෑ.", "en": "Every cow in the village is dead. Not a drop of blood in any of them." },
+    "trace1": { "si": "ලේ පාරක්. ගලන්නේ කන්ද උඩට.", "en": "A trail of blood. It runs uphill." },
+    "trace2": { "si": "හෙවණැලි තුනයි. අඩි සලකුණු එකයි.", "en": "Three shadows. One set of footprints." },
+    "trace3": { "si": "මේ ලේ තාම උණුසුම්.", "en": "This blood is still warm." },
+    "down": { "si": "ඒක බිව්ව හැම බිංදුවක්ම ආපහු පොළොවට.", "en": "Every drop it drank goes back into the ground." }
+  }
+}

@@ -250,7 +250,7 @@ You approve each stage before the next one starts.
 | **2. The hunt** | Clues, Demon Sight, Mahasohona, banish, bounty and exits. A full solo hunt. Added on request: the full 1 km valley, climbing over fences and through windows, ladders, money, hired hunters, six guns, recoil, powder smoke, and a book of the dead |
 | **3. Online** | Hunters online now (done in stage 1). When a hunter dies, the camera follows living teammates; alone, back to the lobby (done). Bounty hunt and bounty clash. A lobby for 1, 2 or 3. Up to 6 players, revive, team voice, find hunt, codes. Real cost measured |
 | **4. The valley** | The other monsters (drowned, burning one, swarm carrier, iron-ribbed brute, dogs), the remaining weapons and tools, traps, bot hunters |
-| **5. Voices and music** | ElevenLabs speech and music, story lines, Riri Yaka |
+| **5. Voices and music** | Riri Yaka, story lines in Sinhala and English on the screen, its sounds, ends with their own music. Added on request: searching fallen enemies and taking their guns, faster running with the blade, Demon Sight while running, the demon on the clash map. Spoken lines wait for the owner's ElevenLabs account: `tools/speak.mjs` makes them |
 | **6. Progress** | Traits, levels, saved equipment, leaderboard. Money moves to the server in stage 3 |
 | **7. Finish** | Menus, Sinhala and English, phones and tablets, speed, public release |
 | **Later** | Mohini, Kalu Kumaraya, 12 players, seasons, ranks |

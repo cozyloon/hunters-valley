@@ -1,7 +1,7 @@
 {
   "note": "Every fighting value. Metres, seconds, health points. spread is the widest angle in degrees. full = no loss of damage up to here, none = the least damage from here on. noise = how far away the dead can hear it.",
   "hunter": {
-    "bars": [50, 50, 25, 25], "walk": 3.7, "sprint": 5.7, "crouch": 1.8, "aim": 1.9, "jump": 4.6, "gravity": 14,
+    "bars": [50, 50, 25, 25], "walk": 3.7, "sprint": 5.7, "blade": 1.1, "crouch": 1.8, "aim": 1.9, "jump": 4.6, "gravity": 14,
     "tall": 1.75, "low": 1.15, "eye": 1.62, "eyeLow": 1.0, "wide": 0.32,
     "stamina": 100, "staminaRate": 18, "staminaWait": 1.2, "staminaBack": 60, "spent": 0.72, "sprintCost": 6.5, "ladder": 2, "jumpCost": 14,
     "barWait": 6, "barRate": 4, "aid": 3, "aidHeals": 50, "aidTime": 3.2,
@@ -62,11 +62,15 @@
     "health": 2000, "walk": 0.9, "chase": 3.5, "rush": 9.6, "turn": 1.9, "see": 21, "leash": 62, "front": 0.65, "back": 1.45, "face": 2.6, "skull": 0.9, "arms": 0.5, "rage": 7, "tough": 0.75, "caught": 2.2, "reel": 330, "fire": 26, "venom": 0, "cut": 14, "stoneSpeed": 17,
     "damage": { "slam": 90, "sweep": 52, "back": 45, "rush": 75, "stone": 55 }, "time": { "slam": 0.85, "sweep": 0.6, "lift": 1.15, "daze": 2.6 }
   },
+  "riri": {
+    "health": 1450, "walk": 1.2, "chase": 5.0, "turn": 4, "see": 21, "leash": 62, "skull": 2.3, "arms": 0.7, "legs": 0.8, "rage": 6, "tough": 0.8, "caught": 1.8, "reel": 280, "fire": 24, "venom": 34, "cut": 0, "sick": 0.78, "jump": 12.5, "shy": 0.45,
+    "damage": { "claw": 34, "leap": 52, "copy": 12 }, "time": { "claw": 0.42 }, "split": { "first": 9, "again": 24, "copies": 2, "lasts": 13 }
+  },
   "trap": {
     "arm": 1.6, "lay": 1.3,
-    "jaws": { "name": "Boar jaws", "text": "Iron jaws on a chain. Whoever steps in is held fast and bleeds. It holds even Mahasohona for a breath or two, and it does not know its owner.", "damage": 60, "man": 45, "demon": 110, "wide": 0.5, "hold": 4, "cut": 9 },
+    "jaws": { "name": "Boar jaws", "text": "Iron jaws on a chain. Whoever steps in is held fast and bleeds. It holds even a demon for a breath or two, and it does not know its owner.", "damage": 60, "man": 45, "demon": 110, "wide": 0.5, "hold": 4, "cut": 9 },
     "mine": { "name": "Nail pot", "text": "A clay pot of powder and nails with a string across the path. Tears apart whatever stands around it. Loud, and it does not know its owner.", "damage": 190, "man": 120, "demon": 280, "wide": 0.9, "reach": 3.4, "cut": 9, "noise": 95 },
     "wire": { "name": "Bell wire", "text": "Thorned wire across the path, hung with tins. It scratches, it holds for a moment, and everybody hears who came. It does not know its owner.", "damage": 25, "man": 15, "demon": 5, "wide": 0.8, "hold": 1.3, "cut": 4, "noise": 50 }
   },
-  "task": { "clues": 3, "laid": 6, "search": 2.2, "rite": 2.5, "banish": 90, "wave": 17, "waveSize": 3, "bounties": 2, "reveal": 5, "seeMen": 125, "whisper": 50, "strike": 3, "leave": 25, "alarm": 26, "exits": 3, "sight": 0.35, "raise": 5, "time": 2700, "clash": { "banish": 45, "wave": 13, "bounties": 1, "time": 900, "ring": 118 } }
+  "task": { "clues": 3, "laid": 6, "search": 2.2, "rite": 2.5, "banish": 90, "wave": 17, "waveSize": 3, "bounties": 2, "reveal": 5, "seeMen": 125, "whisper": 50, "strike": 3, "leave": 25, "alarm": 26, "exits": 3, "sight": 0.35, "raise": 5, "loot": 1.8, "time": 2700, "clash": { "banish": 45, "wave": 13, "bounties": 1, "time": 900, "ring": 118 } }
 }

@@ -67,5 +67,5 @@ export function makeDemon({ S, space, D, say, hurt, noise, eye }) {
   function stones() { S.stones = S.stones.filter(p => { const v = Math.hypot(p.vx, p.vy, p.vz), len = v * DT, w = space.ray(p.x, p.y, p.z, p.vx / v, p.vy / v, p.vz / v, len + 0.2); for (const m of S.men) { if (!m.alive) continue; const y = clamp(p.y, m.y, eye(m)); if (Math.hypot(m.x - p.x, y - p.y, m.z - p.z) < 0.62) { hurt(m, K.damage.stone, p.x - p.vx, p.z - p.vz, { how: 'demon', what: 'stone' }); say('demon', { what: 'burst', x: p.x, y: p.y, z: p.z }); return false; } } if (w) { say('demon', { what: 'burst', x: w.x, y: w.y, z: w.z }); noise(w.x, w.z, 25); return false; } p.x += p.vx * DT; p.y += p.vy * DT; p.z += p.vz * DT; p.vy -= 9.8 * DT; return p.y > -5; }); }
   /** Where the middle of its head is. */
   const headAt = () => [o.x - Math.sin(o.yaw) * DEMON.head[0], o.y + DEMON.head[1], o.z - Math.cos(o.yaw) * DEMON.head[0]];
-  return { o, step, stones, wound, wake, hear, ignite, afflict, caught, headAt };
+  return { o, areas: DEMON, step, stones, wound, wake, hear, ignite, afflict, caught, headAt };
 }
