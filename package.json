@@ -1,0 +1,5 @@
+{
+  "name": "sohon-dadayama", "version": "0.1.0", "private": true, "type": "module",
+  "description": "Sohon Dadayama: a first-person hunt for computer and phone browsers. No build step.",
+  "scripts": { "start": "npx wrangler dev --port 8120 --ip 127.0.0.1", "plain": "node tests/serve.mjs 8120", "test": "node --test \"tests/*.test.mjs\"" }
+}

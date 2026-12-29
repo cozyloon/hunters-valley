@@ -1,0 +1,10 @@
+{
+  "name": "sohon-dadayama",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  // The whole game is served from here too, so players need only one address. .assetsignore says what is left out.
+  "assets": { "directory": ".", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }, { "name": "CROWD", "class_name": "Crowd" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Accounts", "Crowd"] }],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,23 @@
+{
+  "note": "Every fighting value. Metres, seconds, health points. spread is the widest angle in degrees. full = no loss of damage up to here, none = the least damage from here on. noise = how far away the dead can hear it.",
+  "hunter": {
+    "bars": [50, 50, 25, 25], "walk": 3.7, "sprint": 5.7, "crouch": 1.8, "aim": 1.9, "jump": 4.6, "gravity": 14,
+    "tall": 1.75, "low": 1.15, "eye": 1.62, "eyeLow": 1.0, "wide": 0.32,
+    "stamina": 100, "staminaRate": 16, "staminaWait": 1.2, "sprintCost": 7, "jumpCost": 8,
+    "barWait": 6, "barRate": 4, "aid": 3, "aidHeals": 50, "aidTime": 3.2,
+    "noise": { "walk": 7, "sprint": 14, "crouch": 1.6, "land": 9, "reload": 5 }
+  },
+  "guns": {
+    "rifle": { "name": "Lever rifle", "damage": 110, "mag": 12, "spare": 24, "cycle": 1.15, "full": 40, "none": 160, "least": 0.45, "speed": 400, "hip": 2.4, "aimed": 0.06, "moving": 1.0, "kick": 1.7, "insert": 0.62, "open": 0.45, "close": 0.4, "aimTime": 0.26, "noise": 90, "draw": 0.55, "butt": 34 },
+    "revolver": { "name": "Army revolver", "damage": 91, "mag": 7, "spare": 21, "cycle": 0.72, "full": 20, "none": 90, "least": 0.4, "speed": 270, "hip": 2.0, "aimed": 0.12, "moving": 0.9, "kick": 2.3, "insert": 0.72, "open": 0.5, "close": 0.4, "aimTime": 0.2, "noise": 75, "draw": 0.4, "butt": 27 }
+  },
+  "knife": { "name": "Manna knife", "slash": { "damage": 62, "time": 0.62, "at": 0.2, "reach": 1.75, "cost": 12 }, "chop": { "damage": 135, "time": 1.15, "at": 0.55, "reach": 1.85, "cost": 28 }, "behind": 3, "noise": 4, "draw": 0.35 },
+  "butt": { "time": 0.7, "at": 0.22, "reach": 1.6, "cost": 12 },
+  "zones": { "head": 9, "body": 1, "legs": 0.6 },
+  "dead": {
+    "villager": { "health": 125, "walk": 0.75, "chase": 2.7, "damage": 24, "windup": 0.55, "swing": 1.25, "reach": 1.65 },
+    "cutter": { "health": 140, "walk": 0.7, "chase": 2.4, "damage": 38, "windup": 0.7, "swing": 1.5, "reach": 1.9 },
+    "torch": { "health": 125, "walk": 0.8, "chase": 2.9, "damage": 28, "windup": 0.6, "swing": 1.35, "reach": 1.8 }
+  },
+  "senses": { "see": 17, "seeLow": 8, "cone": 0.35, "near": 2.2, "forget": 7 }
+}

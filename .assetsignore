@@ -1,0 +1,13 @@
+*
+!index.html
+!css
+!css/**
+!js
+!js/**
+!data
+!data/**
+!vendor
+!vendor/**
+!privacy.html
+!art
+!art/**

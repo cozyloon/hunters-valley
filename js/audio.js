@@ -1,0 +1,41 @@
+// Plays every sound from where it happens. The recorded ones (art/sound/rec) take over from the made ones (voices.js) as soon as they have arrived. No steady wind: the evening is insects, frogs and what walks.
+import { lerp } from './math.js';
+import { R, voices as names } from './voices.js';
+import { forge } from './forge.js';
+import { settings } from './settings.js';
+
+/** How many takes there are of each recorded sound. */
+export const TAKES = { rifle: 2, revolver: 2, lever: 1, cock: 1, insert: 2, scream: 3, hurt: 6, moan: 8, roar: 4, lunge: 4, die: 5, earth: 6, gravel: 6, stonestep: 6, woodstep: 6, flesh: 4, skull: 2 };
+/** What is heard until a recording is there. */
+const MADE = { moan: ['moan0', 'moan1', 'moan2', 'moan3'], roar: ['roar0', 'roar1', 'roar2'], scream: ['die'] };
+
+export function makeAudio() {
+  let ctx = null, out, fx, amb, mus, space, B = {}, ready = false, owlAt = 9, frogAt = 4, beat = 0; const raw = {}, live = []; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older phones */ }
+  /** Asks for every sound. */
+  const make = () => Promise.all(names.map(async k => { raw[k] = await forge('utter', k); }));
+  /** Fetches the recordings and makes them ready. One that fails is asked for again at the next touch. */
+  const takes = {}, last = {}; let asked = false;
+  async function fetchTakes() { if (asked) return; asked = true; let lost = 0; const list = Object.entries(TAKES).flatMap(([k, n]) => Array.from({ length: n }, (_, i) => [k, i])).filter(([k, i]) => !(takes[k] && takes[k][i])); await Promise.all(Array.from({ length: 6 }, async () => { while (list.length) { const [k, i] = list.shift(); try { const r = await fetch(`art/sound/rec/${k}${i}.mp3`); if (!r.ok) throw 0; const b = await r.arrayBuffer(); (takes[k] ||= [])[i] = trim(await new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))); } catch { lost++; } } })); if (lost) asked = false; }
+  /** Some browsers leave a short silence at the start of an mp3. A shot must not wait for it. */
+  function trim(b) { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < 0.012) i++; b.from = Math.max(0, i - 24) / b.sampleRate; return b; }
+  /** One take of a sound, never the same twice in a row. */
+  function take(k) { const t = (takes[k] || []).filter(Boolean), L = t.length ? t : (MADE[k] || [k]).map(n => B[n]).filter(Boolean); if (!L.length) return null; let i = Math.random() * L.length | 0; if (L.length > 1 && L[i] === last[k]) i = (i + 1) % L.length; return last[k] = L[i]; }
+  function wake() { if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); out = ctx.createGain(); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 6; lim.attack.value = 0.002; lim.release.value = 0.16; out.connect(lim); lim.connect(ctx.destination); fx = ctx.createGain(); amb = ctx.createGain(); mus = ctx.createGain(); for (const g of [fx, amb, mus]) g.connect(out);
+      space = ctx.createGain(); space.gain.value = 0.32; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1700; for (const [t, g] of [[0.11, 0.5], [0.19, 0.36], [0.33, 0.22]]) { const d = ctx.createDelay(1), k = ctx.createGain(); d.delayTime.value = t; k.gain.value = g; space.connect(d); d.connect(k); k.connect(lp); } lp.connect(fx); // the far wall and the trees answer
+      for (const k of names) { const b = ctx.createBuffer(1, raw[k].length, R); b.copyToChannel(raw[k], 0); B[k] = b; } for (const [k, g, bus] of [['crickets', 0.05, amb]]) { const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = B[k]; s.loop = true; v.gain.value = g; s.connect(v); v.connect(bus); s.start(); } ready = true; level(); music(want); } fetchTakes(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); }
+  const level = () => { if (!ready) return; const t = ctx.currentTime, on = settings.sound ? 1 : 0; fx.gain.setTargetAtTime(on * settings.sfx, t, 0.03); amb.gain.setTargetAtTime(on * settings.ambient, t, 0.1); mus.gain.setTargetAtTime(on * settings.music, t, 0.2); };
+  /** Recorded music: one piece fades into the other, and each begins again before its own end has died away. */
+  const tunes = {}; let want = '', now = null;
+  async function music(k) { want = k; if (!ready || !k || now && now.k === k) return; try { tunes[k] ||= fetch(`art/sound/${k}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))); const b = await tunes[k]; if (want !== k || now && now.k === k) return; stopTune(3); begin(k, b); } catch { delete tunes[k]; } }
+  function begin(k, b) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.connect(g); g.connect(mus); s.start(); now = { k, s, g, b, next: ctx.currentTime + b.duration - 4 }; }
+  function stopTune(sec) { if (!now) return; const t = ctx.currentTime; now.g.gain.setTargetAtTime(0, t, sec / 3); now.s.stop(t + sec * 2); now = null; }
+  /** at: where it happens, or nothing for the hunter's own hands. hush: 0 to 1, how much stands between. */
+  function play(k, { at = null, v = 1, rate = 1, far = 60, near = 2, echo = 0, hush = 0, wait = 0, pan = 0 } = {}) {
+    if (!ready || ctx.state !== 'running') return null; const b = take(k); if (!b) return null; if (live.length > 30) { const o = live.shift(); try { o.stop(); } catch { /* it has ended */ } } const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = rate * (0.95 + Math.random() * 0.1); g.gain.value = v * (1 - hush * 0.45); let e = s; if (hush > 0.05) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lerp(7000, 750, hush); s.connect(f); e = f; } e.connect(g);
+    if (at) { const p = ctx.createPanner(); p.panningModel = matchMedia('(pointer:coarse)').matches ? 'equalpower' : 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = near; p.maxDistance = far * 4; p.rolloffFactor = 1.15; if (p.positionX) { p.positionX.value = at.x; p.positionY.value = at.y; p.positionZ.value = at.z; } else p.setPosition(at.x, at.y, at.z); g.connect(p); p.connect(fx); if (echo) { const w = ctx.createGain(); w.gain.value = echo; p.connect(w); w.connect(space); } } else { let o = g; if (pan && ctx.createStereoPanner) { o = ctx.createStereoPanner(); o.pan.value = pan; g.connect(o); } o.connect(fx); if (echo) { const w = ctx.createGain(); w.gain.value = echo; g.connect(w); w.connect(space); } }
+    s.start(ctx.currentTime + wait, b.from || 0); live.push(s); s.onended = () => { const i = live.indexOf(s); if (i >= 0) live.splice(i, 1); }; return s;
+  }
+  return { make, wake, level, play, music, get tune() { return now && now.k; }, get ready() { return ready; }, get state() { return ctx ? ctx.state : 'none'; }, get playing() { return live.length; }, get takes() { return Object.fromEntries(Object.entries(takes).map(([k, t]) => [k, t.filter(Boolean).length])); }, sleep(v) { if (ctx) v ? ctx.suspend().catch(() => {}) : ctx.resume().catch(() => {}); },
+    /** Where the ears are, and the small sounds of the evening. low: how badly the hunter is hurt, 0 to 1. */
+    listen(c, yaw, dt, low) { if (!ready || ctx.state !== 'running') return; const L = ctx.listener, x = -Math.sin(yaw), z = -Math.cos(yaw); if (L.positionX) { L.positionX.value = c.x; L.positionY.value = c.y; L.positionZ.value = c.z; L.forwardX.value = x; L.forwardY.value = 0; L.forwardZ.value = z; L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0; } else { L.setPosition(c.x, c.y, c.z); L.setOrientation(x, 0, z, 0, 1, 0); } const around = R => { const a = Math.random() * 6.28; return { x: c.x + Math.sin(a) * R, y: 3, z: c.z + Math.cos(a) * R }; }; if (now && ctx.currentTime > now.next) begin(now.k, now.b); if ((owlAt -= dt) < 0) { owlAt = 24 + Math.random() * 40; play('owl', { at: around(28), v: 0.5 * settings.ambient, near: 9, echo: 0.6 }); } if ((frogAt -= dt) < 0) { frogAt = 2 + Math.random() * 9; const p = around(17), n = 1 + Math.random() * 3 | 0; for (let i = 0; i < n; i++) play('frog', { at: p, v: 0.24 * settings.ambient, near: 5, rate: 0.8 + Math.random() * 0.4, wait: i * 0.55 }); } if (low > 0 && (beat -= dt) < 0) { beat = 1.05 - low * 0.35; play('heart', { v: 0.35 + low * 0.5 }); } } };
+}

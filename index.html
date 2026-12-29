@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15110c">
+<title>Sohon Dadayama · සොහොන් දඩයම</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2315110c'/><path d='M9 28V13a7 7 0 0 1 14 0v15z' fill='%23c98a3e'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three-0.186.1.min.js"}}</script>
+</head>
+<body data-screen="load">
+<canvas id="view"></canvas>
+<div id="hurt"></div>
+<div id="hud">
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="vitals"><div id="bars"></div><div id="stamina"><i></i></div></div>
+  <div id="ammo"><span id="gun"></span><b id="mag"></b><span id="spare"></span><em id="aid"></em></div>
+  <p id="near" hidden></p><p id="note"></p><p id="left"></p>
+</div>
+<div id="pad">
+  <div id="ring"><i id="knob"></i></div>
+  <button data-b="FIRE" class="fire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+  <button data-b="AIM" class="aim" aria-label="Aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+  <button data-b="RELOAD" class="reload" aria-label="Load"><svg viewBox="0 0 24 24"><path d="M9 21V9l3-6 3 6v12zM9 17h6"/></svg></button>
+  <button data-b="BUTT" class="butt" aria-label="Strike"><svg viewBox="0 0 24 24"><path d="M4 20l5-5M7 13l4 4M10 14L20 3c0 6-2 11-7 14"/></svg></button>
+  <button data-b="JUMP" class="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M5 13l7-8 7 8M5 20l7-8 7 8"/></svg></button>
+  <button data-b="CROUCH" class="crouch" aria-label="Crouch"><svg viewBox="0 0 24 24"><path d="M5 9l7 8 7-8"/></svg></button>
+  <button data-b="NEXT" class="next" aria-label="Next weapon"><svg viewBox="0 0 24 24"><path d="M4 8h13l-4-4M20 16H7l4 4"/></svg></button>
+  <button data-b="AID" class="heal" aria-label="Heal"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-b="USE" class="take" aria-label="Take" hidden>Take</button>
+  <button data-b="PAUSE" class="stop" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+<section id="title">
+  <div class="shade"></div>
+  <header><h1><span lang="si">සොහොන් දඩයම</span></h1><nav class="tabs" aria-label="Menu"><button data-tab="hunt">Hunt</button><button data-tab="people">Hunters</button><button data-tab="gear">Equipment</button><button data-tab="record">Record</button></nav><div class="side"><button data-open="how">Help</button><button data-open="set">Settings</button><button id="chip"></button></div></header>
+  <main id="panel">
+    <div data-page="hunt"><p class="eyebrow">Sohon Ela, 1896</p><h2>The cemetery</h2><p>The dead no longer lie still. Put them back in the ground before dark.</p><dl class="facts"><div><dt>Hunters</dt><dd>Alone</dd></div><div><dt>The dead</dt><dd id="walkers"></dd></div><div><dt>Light</dt><dd>Dusk</dd></div></dl></div>
+    <div data-page="people"><h2>Hunters</h2><div id="roster" role="radiogroup" aria-label="Hunters"></div><p id="ptext"></p></div>
+    <div data-page="gear"><h2>Equipment</h2><div id="rack" role="radiogroup" aria-label="Equipment"></div><p id="gtext"></p><dl id="gstats"></dl></div>
+    <div data-page="record"><h2 id="rname"></h2><p id="rsay"></p><form id="nameform"><label>Name <input id="myname" maxlength="14" autocomplete="nickname" spellcheck="false" enterkeyhint="done"></label><button>Save</button></form><dl id="totals"></dl><div class="gbox"></div><p class="gsay" role="status"></p><p class="links"><button id="signout" hidden>Sign out</button><button id="forget">Delete my data</button><a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></div>
+  </main>
+  <p id="crowd" role="status" hidden></p>
+  <div id="plate"><b id="pname"></b><span id="ptrade"></span><div id="pbars"></div></div>
+  <footer><div id="strip"></div><button id="go" class="main">Enter the cemetery</button></footer>
+</section>
+<section id="entry" class="sheet over"><h1><span lang="si">සොහොන් දඩයම</span><small>Sohon Dadayama</small></h1><div class="gbox"></div><p>Your record is saved to your account, on every device.</p><nav><button id="asguest">Play as guest</button></nav><p>You get a guest name. Your record stays in this browser, and you can sign in later and keep it.</p><p class="gsay" role="status"></p><p class="links"><a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></section>
+<section id="pause" class="sheet"><h2>Paused</h2><nav><button id="on" class="main">Continue</button><button data-open="how">How to play</button><button data-open="set">Settings</button><button id="again">Start again</button><button id="quit">Leave</button></nav></section>
+<section id="end" class="sheet"><h2 id="verdict"></h2><p id="words"></p><dl id="tally"></dl><nav><button id="more" class="main">Hunt again</button><button id="home">Leave</button></nav></section>
+<section id="how" class="sheet over"><h2>How to play</h2><div class="cols"><table class="keys"><tr><td>Move</td><td>W A S D</td></tr><tr><td>Look, fire, aim</td><td>Mouse, left, right</td></tr><tr><td>Run, crouch, jump</td><td>Shift, C, Space</td></tr><tr><td>Load, one round at a time</td><td>R</td></tr><tr><td>Strike with the gun</td><td>F</td></tr><tr><td>Rifle, revolver, knife</td><td>1, 2, 3 or wheel</td></tr><tr><td>Bandage</td><td>H or 4</td></tr><tr><td>Take</td><td>E</td></tr><tr><td>Pause</td><td>Esc or P</td></tr></table><ul class="touch"><li>Left thumb walks. Push far up to run.</li><li>Drag anywhere on the right to look.</li><li>Hold the fire button and drag to aim while you shoot.</li></ul><ul><li>The dead hear you. Crouching is nearly silent, a shot wakes the yard.</li><li>One shot to the head is enough. The body takes two.</li><li>The knife kills in one cut from behind, if they have not noticed you. With the knife, the aim button is a heavy cut.</li><li>A bar of health that is empty stays empty until you use a bandage.</li></ul></div><nav><button data-close class="main">Done</button></nav></section>
+<section id="set" class="sheet over"><h2>Settings</h2><form id="form" class="cols"></form><nav><button data-close class="main">Done</button></nav></section>
+<div id="load"><h1><span lang="si">සොහොන් දඩයම</span><small>Sohon Dadayama</small></h1><div class="bar"><i></i></div><p>Digging the graves</p></div>
+<pre id="perf" hidden></pre>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
