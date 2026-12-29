@@ -28,7 +28,7 @@ export class Accounts extends DurableObject {
   signin(g, n, r) { return this.a.signin(g, n, r); }
   signout(k) { return this.a.signout(k); }
   me(k) { return this.a.me(k); }
-  name(k, n) { return this.a.name(k, n); }
+  rename(k, n) { return this.a.rename(k, n); }
   hunt(k, h) { return this.a.hunt(k, h); }
   forget(k) { return this.a.forget(k); }
 }
