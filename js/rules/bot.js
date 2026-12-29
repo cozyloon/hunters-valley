@@ -3,9 +3,9 @@
 import { B } from './hunt.js';
 import { clamp } from './math.js';
 const TAU = Math.PI * 2, wrap = a => { a = (a + Math.PI) % TAU; return a < 0 ? a + Math.PI : a - Math.PI; }, NAMES = ['Sirisena', 'Podi Mahaththaya', 'Gunapala', 'Heen Banda', 'Ran Menika', 'Somapala', 'Dingiri', 'Punchi Rala', 'Kiri Hami', 'Albert', 'Yasawathi', 'Muthu', 'Selvam', 'Podi Nona', 'Tikiri', 'Jayasena'];
-const LOADS = [['carbine', 'revolver'], ['rifle', 'revolver'], ['shotgun', 'heavy'], ['long', 'revolver'], ['double', 'revolver'], ['rifle', 'heavy'], ['carbine', 'heavy']];
+const LOADS = [['carbine', 'revolver'], ['rifle', 'revolver'], ['shotgun', 'heavy'], ['long', 'revolver'], ['double', 'revolver'], ['rifle', 'heavy'], ['carbine', 'heavy'], ['bolt', 'revolver'], ['repeater', 'heavy']];
 /** How many hunters there are when bots help out: enough to meet somebody, never more than fit. */
-export const CREW = { 1: 5, 2: 6, 3: 6 };
+export const CREW = { 1: 5, 2: 6, 3: 12 };
 /** seats: the players, with their teams. Fills up their teams and adds others. */
 export function crew(seats, side, rand = Math.random) {
   const L = [...seats], names = NAMES.map(n => [rand(), n]).sort((a, b) => a[0] - b[0]).map(q => q[1]), add = team => L.push({ bot: 1, token: null, name: `${names[L.length % names.length]} (bot)`, who: rand() * 6 | 0, team, acct: 0, card: null, load: { slots: [...LOADS[rand() * LOADS.length | 0], 'knife'], ammo: ['', ''], aid: 2, trap: '', traps: 0, bomb: '', bombs: 0 } });

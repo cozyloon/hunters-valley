@@ -15,6 +15,8 @@
     "double": { "slot": 0, "price": 150, "text": "Two barrels, two chances. After that you had better have moved." },
     "bow": { "slot": 0, "price": 110, "text": "Quiet. Nothing beyond the next wall hears who died. The arrow needs time, and so does the next one." },
     "rifle": { "slot": 0, "price": 130, "text": "Reaches across the whole yard. Slow between shots, and everything that walks will hear it." },
+    "repeater": { "slot": 0, "price": 150, "text": "Short, heavy and quick to the shoulder. Seven rounds, and the lever brings up the next one by itself." },
+    "bolt": { "slot": 0, "price": 230, "text": "Five rounds, and the bolt is worked after every shot. When it is empty, a clip fills it with one push." },
     "long": { "slot": 0, "price": 170, "text": "One round, one body, from further than you can see tonight." },
     "scope": { "slot": 0, "price": 200, "text": "The long rifle with a brass spyglass on top. It brings the far bank to your eye, and leaves you blind to what stands beside you." },
     "revolver": { "slot": 1, "price": 0, "text": "Quick to draw and quick to fire. Weak beyond the length of a room or two." },
@@ -24,6 +26,8 @@
     "hammer": { "slot": 2, "price": 45, "text": "Iron on a long handle. Breaks bones and lets nothing out: the right thing for the burning one." }
   },
   "ammo": {
+    "repeater": { "hard": 25, "fire": 40, "split": 30 },
+    "bolt": { "hard": 35, "fast": 40, "venom": 45 },
     "carbine": { "hard": 20, "fire": 35, "venom": 30, "split": 25 },
     "double": { "ball": 30, "fire": 45, "nails": 35 },
     "bow": { "fire": 25, "venom": 25 },

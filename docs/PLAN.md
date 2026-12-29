@@ -76,6 +76,8 @@ Hunt's figures below come from player guides that do not agree with each other, 
 | Our weapon | Damage | Shots | Seconds between shots | Drop in damage starts at | Compared with |
 |---|---|---|---|---|---|
 | Lever rifle | 110 | 12 | 1.2 | 40 m | Winfield M1873: 110 |
+| Seven-shot carbine | 123 | 7 | 1.3 | 30 m | Own values |
+| Bolt rifle | 136 | 5, by clip when empty | 1.8 | 60 m | [Mosin-Nagant](https://huntshowdown.fandom.com/wiki/Mosin-Nagant_M1891): 136, 5 rounds, 1.9 s |
 | Single-shot long rifle | 149 | 1 | 4.0 reload | 80 m | Sparks: 149 |
 | Army revolver | 91 | 7 | 1.1 | 20 m | Nagant: 91 |
 | Break shotgun | 200 in all | 1 | 3.0 reload | 10 m | Romero 77: about 200 |
@@ -133,7 +135,7 @@ The clash column follows the original's own announcement of October 2024 (15 min
 
 | | Hunters | Teams |
 |---|---|---|
-| Start | 6 | 6 solo, 3 duos or 2 trios |
+| Now | 6 solo or duo, 12 trio | 6 solo, 3 duos or 4 trios |
 | Later, if phones and the free plan allow | 12 | 12 solo, 6 duos or 4 trios |
 
 Hunt uses 12. The rules will be written for 12 from the start, so this is only a setting. **Bot hunters** fill empty places, because there will be few players at first. They are marked as bots.
@@ -193,7 +195,7 @@ Your own shot must show within 50 ms, and the game must be playable at 150 ms de
 
 - The server decides hits, health and rewards.
 - It only sends enemies who are near enough to be seen or heard. This saves data and stops most see-through-wall cheats.
-- Team voice is for teammates only. It is free, with no relay, so it may not connect on some mobile networks.
+- Team voice is for teammates only, in the lobby and in the hunt. The microphone starts off, the speaker on. It is free, with no relay, so it may not connect on some mobile networks.
 
 ## 12. Running cost
 
