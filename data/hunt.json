@@ -3,13 +3,27 @@
   "hunter": {
     "bars": [50, 50, 25, 25], "walk": 3.7, "sprint": 5.7, "crouch": 1.8, "aim": 1.9, "jump": 4.6, "gravity": 14,
     "tall": 1.75, "low": 1.15, "eye": 1.62, "eyeLow": 1.0, "wide": 0.32,
-    "stamina": 100, "staminaRate": 16, "staminaWait": 1.2, "sprintCost": 7, "jumpCost": 8,
+    "stamina": 100, "staminaRate": 16, "staminaWait": 1.2, "sprintCost": 0, "ladder": 2, "jumpCost": 8,
     "barWait": 6, "barRate": 4, "aid": 3, "aidHeals": 50, "aidTime": 3.2,
-    "noise": { "walk": 7, "sprint": 14, "crouch": 1.6, "land": 9, "reload": 5 }
+    "noise": { "walk": 7, "sprint": 14, "crouch": 1.6, "land": 9, "reload": 5, "ladder": 6 }
   },
   "guns": {
-    "rifle": { "name": "Lever rifle", "damage": 110, "mag": 12, "spare": 24, "cycle": 1.15, "full": 40, "none": 160, "least": 0.45, "speed": 400, "hip": 2.4, "aimed": 0.06, "moving": 1.0, "kick": 1.7, "insert": 0.62, "open": 0.45, "close": 0.4, "aimTime": 0.26, "noise": 90, "draw": 0.55, "butt": 34 },
-    "revolver": { "name": "Army revolver", "damage": 91, "mag": 7, "spare": 21, "cycle": 0.72, "full": 20, "none": 90, "least": 0.4, "speed": 270, "hip": 2.0, "aimed": 0.12, "moving": 0.9, "kick": 2.3, "insert": 0.72, "open": 0.5, "close": 0.4, "aimTime": 0.2, "noise": 75, "draw": 0.4, "butt": 27 }
+    "rifle": { "sound": ["rifle", 1], "name": "Lever rifle", "lever": 1, "damage": 110, "mag": 12, "spare": 24, "cycle": 1.15, "full": 40, "none": 160, "least": 0.45, "speed": 400, "hip": 2.4, "aimed": 0.06, "moving": 1.0, "kick": 1.7, "insert": 0.62, "open": 0.45, "close": 0.4, "aimTime": 0.26, "noise": 90, "draw": 0.55, "butt": 34 },
+    "carbine": { "sound": ["rifle", 0.93], "name": "Old carbine", "damage": 124, "mag": 1, "spare": 18, "cycle": 0.5, "full": 35, "none": 150, "least": 0.45, "speed": 330, "hip": 2.8, "aimed": 0.1, "moving": 1.1, "kick": 2.2, "insert": 1.0, "open": 0.7, "close": 0.6, "aimTime": 0.28, "noise": 85, "draw": 0.55, "butt": 34 },
+    "long": { "sound": ["rifle", 0.82], "name": "Long rifle", "damage": 149, "mag": 1, "spare": 16, "cycle": 0.5, "full": 80, "none": 300, "least": 0.6, "speed": 530, "hip": 3.2, "aimed": 0.03, "moving": 1.3, "kick": 2.9, "insert": 1.25, "open": 0.85, "close": 0.8, "aimTime": 0.36, "noise": 100, "draw": 0.65, "butt": 36 },
+    "scope": { "sound": ["rifle", 0.78], "name": "Far-sight rifle", "damage": 149, "mag": 1, "spare": 14, "cycle": 0.6, "full": 80, "none": 300, "least": 0.6, "speed": 533, "hip": 4.6, "aimed": 0.02, "moving": 1.6, "kick": 3.1, "insert": 1.6, "open": 1.2, "close": 1.1, "aimTime": 0.42, "noise": 100, "draw": 0.7, "butt": 34, "sway": 0.0024 },
+    "shotgun": { "sound": ["rifle", 0.7], "name": "Break shotgun", "damage": 24, "pellets": 10, "cone": 2.6, "mag": 1, "spare": 16, "cycle": 0.5, "full": 9, "none": 32, "least": 0.12, "speed": 340, "hip": 1.6, "aimed": 0.5, "moving": 0.5, "kick": 3.4, "insert": 0.95, "open": 0.65, "close": 0.6, "aimTime": 0.28, "noise": 95, "draw": 0.55, "butt": 34 },
+    "heavy": { "sound": ["revolver", 0.82], "name": "Planter's revolver", "damage": 107, "mag": 6, "spare": 18, "cycle": 0.95, "full": 22, "none": 95, "least": 0.4, "speed": 260, "hip": 2.2, "aimed": 0.12, "moving": 0.9, "kick": 3.0, "insert": 0.8, "open": 0.5, "close": 0.4, "aimTime": 0.22, "noise": 80, "draw": 0.42, "butt": 29 },
+    "revolver": { "sound": ["revolver", 1], "name": "Army revolver", "damage": 91, "mag": 7, "spare": 21, "cycle": 0.72, "full": 20, "none": 90, "least": 0.4, "speed": 270, "hip": 2.0, "aimed": 0.12, "moving": 0.9, "kick": 2.3, "insert": 0.72, "open": 0.5, "close": 0.4, "aimTime": 0.2, "noise": 75, "draw": 0.4, "butt": 27 }
+  },
+  "ammo": {
+    "hard": { "name": "Hard rounds", "text": "Full strength reaches further, and the bullet goes on through the first body.", "damage": 0.95, "full": 1.5, "none": 1.3, "spare": 0.85, "pierce": 1 },
+    "fast": { "name": "Fast rounds", "text": "Gets there sooner. Kicks harder, and there are fewer of them.", "speed": 1.35, "kick": 1.25, "spare": 0.7 },
+    "fire": { "name": "Fire rounds", "text": "Weaker, but sets alight whatever it hits.", "damage": 0.8, "spare": 0.6, "harm": "burn", "lasts": 5 },
+    "venom": { "name": "Poison rounds", "text": "Weaker, but the poison goes on working. Useless against what was never alive.", "damage": 0.85, "spare": 0.6, "harm": "venom", "lasts": 8 },
+    "split": { "name": "Split rounds", "text": "Opens a wound that keeps bleeding. Loses strength early.", "damage": 0.95, "full": 0.7, "none": 0.8, "spare": 0.75, "harm": "cut", "lasts": 9 },
+    "ball": { "name": "Single ball", "text": "One heavy ball in place of the pellets. Reaches three times as far, if you can aim it.", "damage": 7.6, "pellets": 1, "cone": 0, "full": 3, "none": 2.4, "spare": 0.6 },
+    "nails": { "name": "Cut nails", "text": "A tight bundle of nails. Less force, long bleeding.", "damage": 0.75, "cone": 0.8, "spare": 0.75, "harm": "cut", "lasts": 9 }
   },
   "knife": { "name": "Manna knife", "slash": { "damage": 62, "time": 0.62, "at": 0.2, "reach": 1.75, "cost": 12 }, "chop": { "damage": 135, "time": 1.15, "at": 0.55, "reach": 1.85, "cost": 28 }, "behind": 3, "noise": 4, "draw": 0.35 },
   "butt": { "time": 0.7, "at": 0.22, "reach": 1.6, "cost": 12 },
@@ -19,5 +33,17 @@
     "cutter": { "health": 140, "walk": 0.7, "chase": 2.4, "damage": 38, "windup": 0.7, "swing": 1.5, "reach": 1.9 },
     "torch": { "health": 125, "walk": 0.8, "chase": 2.9, "damage": 28, "windup": 0.6, "swing": 1.35, "reach": 1.8 }
   },
-  "senses": { "see": 17, "seeLow": 8, "cone": 0.35, "near": 2.2, "forget": 7 }
+  "senses": { "see": 17, "seeLow": 8, "cone": 0.35, "near": 2.2, "forget": 7 },
+  "vault": { "low": 0.42, "high": 1.5, "time": 0.72, "climb": 0.62, "cost": 10, "deep": 1.75, "noise": 9 },
+  "harm": { "bleed": 1.3, "heavy": 2.4, "burn": 7, "burnFor": 6, "bind": 1.8, "douse": 0.9, "fire": 34, "venom": 15, "cut": 12, "fireFor": 11, "fireWide": 1.7 },
+  "demon": {
+    "health": 2000, "walk": 0.9, "chase": 3.5, "rush": 9.6, "turn": 1.9, "see": 21, "leash": 62, "front": 0.65, "back": 1.45, "face": 2.6, "skull": 0.9, "arms": 0.5, "rage": 7, "tough": 0.75, "caught": 2.2, "reel": 330, "fire": 26, "venom": 0, "cut": 14, "stoneSpeed": 17,
+    "damage": { "slam": 90, "sweep": 52, "back": 45, "rush": 75, "stone": 55 }, "time": { "slam": 0.85, "sweep": 0.6, "lift": 1.15, "daze": 2.6 }
+  },
+  "trap": {
+    "arm": 1.6, "lay": 1.3,
+    "jaws": { "name": "Boar jaws", "text": "Iron jaws on a chain. Whoever steps in is held fast and bleeds. It holds even Mahasohona for a breath or two, and it does not know its owner.", "damage": 60, "man": 45, "demon": 110, "wide": 0.5, "hold": 4, "cut": 9 },
+    "mine": { "name": "Nail pot", "text": "A clay pot of powder and nails with a string across the path. Tears apart whatever stands around it. Loud, and it does not know its owner.", "damage": 190, "man": 120, "demon": 280, "wide": 0.9, "reach": 3.4, "cut": 9, "noise": 95 }
+  },
+  "task": { "clues": 3, "laid": 6, "search": 1.6, "rite": 2.5, "banish": 90, "wave": 17, "waveSize": 3, "bounties": 2, "reveal": 5, "seeMen": 125, "whisper": 50, "strike": 3, "leave": 25, "alarm": 26, "exits": 3, "sight": 0.35 }
 }

@@ -42,30 +42,42 @@ export function makeSpace(yard) {
   }
   function sees(ax, ay, az, bx, by, bz) { const x = bx - ax, y = by - ay, z = bz - az, l = Math.hypot(x, y, z) || 1; return !ray(ax, ay, az, x / l, y / l, z / l, l - 0.05); }
 
-  // the ways between things, on a grid of half metres
-  const N = Math.floor(yard.half * 2 / NAV), open = new Uint8Array(N * N), cx = i => (i + 0.5) * NAV - yard.half, ci = v => clamp(Math.floor((v + yard.half) / NAV), 0, N - 1), Y = new Float32Array(N * N);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = cx(i), z = cx(j), y = Y[j * N + i] = floor(x, z, 0.4, 0.05); open[j * N + i] = here(x, z).some(o => o.y1 > y + STEP && o.y0 < y + 1.6 && away(o, x, z) < 0.3) ? 0 : 1; }
-  const fields = new Map(), Q = new Int32Array(N * N);
-  /** Steps from every place to (x, z). The last 32 answers are kept. */
-  function field(x, z) {
-    let c = ci(z) * N + ci(x); if (!open[c]) { let b = 1e9, w = c; for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const a = ci(x) + i, e = ci(z) + j; if (a < 0 || e < 0 || a >= N || e >= N || !open[e * N + a]) continue; const d = i * i + j * j; if (d < b) { b = d; w = e * N + a; } } c = w; }
-    let F = fields.get(c); if (F) { fields.delete(c); fields.set(c, F); return F; } if (fields.size > 31) { const k = fields.keys().next().value; F = fields.get(k); fields.delete(k); } else F = new Uint16Array(N * N);
-    F.fill(65535); let h = 0, t = 0; Q[t++] = c; F[c] = 0; while (h < t) { const q = Q[h++], d = F[q] + 1, i = q % N; for (let k = 0; k < 4; k++) { const p = k === 0 ? (i ? q - 1 : -1) : k === 1 ? (i < N - 1 ? q + 1 : -1) : k === 2 ? q - N : q + N; if (p >= 0 && p < N * N && open[p] && F[p] > d && Math.abs(Y[p] - Y[q]) < 0.6) { F[p] = d; Q[t++] = p; } } } fields.set(c, F); return F;
+  // the ways between things, on a grid of half metres. A cell is looked at when somebody first needs it
+  const N = Math.floor(yard.half * 2 / NAV), known = new Uint8Array(N * N), cx = i => (i + 0.5) * NAV - yard.half, ci = v => clamp(Math.floor((v + yard.half) / NAV), 0, N - 1), Y = new Int16Array(N * N); // 0 not looked at, 1 free, 2 shut; heights in centimetres
+  function free(c) { const k = known[c]; if (k) return k === 1; const x = cx(c % N), z = cx(c / N | 0), y = floor(x, z, yard.wide ? Math.max(ground(x, z), 0) + 0.4 : 0.4, 0.05); Y[c] = y * 100; let shut = false; for (const o of here(x, z)) if (o.y1 > y + STEP && o.y0 < y + 1.6 && away(o, x, z) < 0.3) { shut = true; break; } known[c] = shut ? 2 : 1; return !shut; }
+  /** Looks ahead around a hunter, for at most so many milliseconds, so that nobody has to wait later. */
+  let wx = 1e9, wz = 1e9, ring = 0; function warm(x, z, ms) { if (Math.hypot(x - wx, z - wz) > 6) { wx = x; wz = z; ring = 0; } const end = performance.now() + ms, a = ci(wx), b = ci(wz); while (ring < 130 && performance.now() < end) { const r = ring++; for (let k = -r; k <= r; k++) for (const [i, j] of [[a + k, b - r], [a + k, b + r], [a - r, b + k], [a + r, b + k]]) if (i >= 0 && j >= 0 && i < N && j < N && !known[j * N + i]) free(j * N + i); } return ring >= 130; }
+  const WIN = 256, HW = WIN / 2, fields = new Map(), Q = new Int32Array(WIN * WIN), KEEP = 64;
+  /** Steps from every place around (x, z) to it, in a window of 128 metres. The last answers are kept. */
+  function field(x, z, far = 125) {
+    let i0 = ci(x), j0 = ci(z); if (!free(j0 * N + i0)) { let b = 1e9, w = null; for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const a = i0 + i, e = j0 + j, d = i * i + j * j; if (a < 0 || e < 0 || a >= N || e >= N || d >= b || !free(e * N + a)) continue; b = d; w = [a, e]; } if (w) [i0, j0] = w; }
+    const c = j0 * N + i0; let F = fields.get(c); if (F) { fields.delete(c); fields.set(c, F); return F; } if (fields.size >= KEEP) { const k = fields.keys().next().value; F = fields.get(k); fields.delete(k); } else F = new Uint16Array(WIN * WIN);
+    F.fill(65535); F.i = i0 - HW; F.j = j0 - HW; let h = 0, t = 0; Q[t++] = HW * WIN + HW; F[HW * WIN + HW] = 0; while (h < t) { const q = Q[h++], d = F[q] + 1; if (d > far) break; const u = q % WIN, v = q / WIN | 0, a = F.i + u, e = F.j + v, y = Y[e * N + a]; for (let k = 0; k < 4; k++) { const du = k === 0 ? -1 : k === 1 ? 1 : 0, dv = k === 2 ? -1 : k === 3 ? 1 : 0, U = u + du, W = v + dv, A = a + du, E = e + dv; if (U < 0 || W < 0 || U >= WIN || W >= WIN || A < 0 || E < 0 || A >= N || E >= N) continue; const p = W * WIN + U; if (F[p] <= d) continue; const n = E * N + A; if (!free(n) || Math.abs(Y[n] - y) > 60) continue; F[p] = d; Q[t++] = p; } } fields.set(c, F); return F;
   }
-  /** Which way to walk from (x, z) to get to (tx, tz): sets way[0], way[1]. False if there is no way. */
+  const steps = (F, i, j) => { const u = i - F.i, v = j - F.j; return u < 0 || v < 0 || u >= WIN || v >= WIN ? 65535 : F[v * WIN + u]; };
+  /** Which way to walk from (x, z) to get to (tx, tz): sets way[0], way[1]. False if there is no way, or it is too far. */
   const way = [0, 0];
   function lead(x, z, tx, tz) {
-    const F = field(tx, tz), i = ci(x), j = ci(z); let b = F[j * N + i], bi = i, bj = j; if (b === 0) { const l = Math.hypot(tx - x, tz - z) || 1; way[0] = (tx - x) / l; way[1] = (tz - z) / l; return true; }
-    for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const a = i + u, e = j + v; if (a < 0 || e < 0 || a >= N || e >= N) continue; const f = F[e * N + a]; if (f >= b) continue; if ((Math.abs(u) > 1 || Math.abs(v) > 1 || u && v) && !clear(i, j, a, e)) continue; b = f; bi = a; bj = e; }
+    { const l = Math.hypot(tx - x, tz - z); if (l < 14 && l > 0.01 && open(x, z, tx, tz, l)) { way[0] = (tx - x) / l; way[1] = (tz - z) / l; return true; } }
+    const F = field(tx, tz), i = ci(x), j = ci(z); let b = steps(F, i, j), bi = i, bj = j; if (b === 0) { const l = Math.hypot(tx - x, tz - z) || 1; way[0] = (tx - x) / l; way[1] = (tz - z) / l; return true; }
+    for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const a = i + u, e = j + v, f = steps(F, a, e); if (f >= b) continue; if ((Math.abs(u) > 1 || Math.abs(v) > 1 || u && v) && !clear(i, j, a, e)) continue; b = f; bi = a; bj = e; }
     if (b === 65535 || bi === i && bj === j) return false; const X = cx(bi) - x, Z = cx(bj) - z, l = Math.hypot(X, Z) || 1; way[0] = X / l; way[1] = Z / l; return true;
   }
-  function clear(i, j, a, e) { const k = Math.max(Math.abs(a - i), Math.abs(e - j)) * 2; for (let q = 1; q <= k; q++) { const u = i + (a - i) * q / k, v = j + (e - j) * q / k; if (!open[Math.floor(v + 0.499) * N + Math.floor(u + 0.499)] || !open[Math.ceil(v - 0.499) * N + Math.ceil(u - 0.499)]) return false; } return true; }
-  const walkable = (x, z) => !!open[ci(z) * N + ci(x)];
-  return { ground, floor, push, roof, ray, sees, lead, way, walkable, here, away, reach: (x, z, tx, tz) => field(tx, tz)[ci(z) * N + ci(x)] < 65535 };
+  /** Can one simply walk straight there? */
+  function open(x, z, tx, tz, l) { let y = -1e9; const nx = -(tz - z) / l * 0.2, nz = (tx - x) / l * 0.2; for (let d = 0; d <= l; d += 0.35) { const X = x + (tx - x) * d / l, Z = z + (tz - z) * d / l, c = ci(Z) * N + ci(X); if (!free(c) || !free(ci(Z + nz) * N + ci(X + nx)) || !free(ci(Z - nz) * N + ci(X - nx))) return false; if (y > -1e8 && Math.abs(Y[c] - y) > 45) return false; y = Y[c]; } return true; }
+  function clear(i, j, a, e) { const k = Math.max(Math.abs(a - i), Math.abs(e - j)) * 2; for (let q = 1; q <= k; q++) { const u = i + (a - i) * q / k, v = j + (e - j) * q / k; if (!free(Math.floor(v + 0.499) * N + Math.floor(u + 0.499)) || !free(Math.ceil(v - 0.499) * N + Math.ceil(u - 0.499))) return false; } return true; }
+  /** Everything that can be walked to from (x, z). For tests: it looks at the whole map. */
+  function flood(x, z) { const R = new Uint8Array(N * N), q = [ci(z) * N + ci(x)]; free(q[0]); R[q[0]] = 1; while (q.length) { const c = q.pop(), i = c % N; for (const n of [i ? c - 1 : -1, i < N - 1 ? c + 1 : -1, c - N, c + N]) if (n >= 0 && n < N * N && !R[n] && free(n) && Math.abs(Y[n] - Y[c]) <= 60) { R[n] = 1; q.push(n); } } return (a, b) => !!R[ci(b) * N + ci(a)]; }
+  const walkable = (x, z) => free(ci(z) * N + ci(x));
+  return { ground, floor, push, roof, ray, sees, lead, way, walkable, here, away, warm, flood, reach: (x, z, tx, tz) => flood(tx, tz)(x, z) };
 }
 
-/** The ground is worked out once, on a grid, and read in between: the picture and the rules use the same surface. */
+/** The ground is worked out on a grid and read in between: the picture and the rules use the same surface. A wide map is worked out in squares, when they are needed. */
 function heights(yard, size) {
+  if (yard.wide) {
+    const T = 32, n = Math.ceil(size * 2 / T), tiles = new Array(n * n); const make = (i, j) => { const H = new Float32Array(33 * 33); for (let b = 0; b < 33; b++) for (let a = 0; a < 33; a++) H[b * 33 + a] = yard.ground(i * T + a - size, j * T + b - size); return tiles[j * n + i] = H; };
+    return (x, z) => { const u = clamp(x + size, 0, size * 2 - 0.001), v = clamp(z + size, 0, size * 2 - 0.001), i = u / T | 0, j = v / T | 0, H = tiles[j * n + i] || make(i, j), p = u - i * T, q = v - j * T, a = p | 0, b = q | 0, s = p - a, t = q - b, k = b * 33 + a; return (H[k] * (1 - s) + H[k + 1] * s) * (1 - t) + (H[k + 33] * (1 - s) + H[k + 34] * s) * t; };
+  }
   const s = 0.5, n = Math.ceil(size * 2 / s) + 2, H = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) H[j * n + i] = yard.ground(i * s - size, j * s - size);
   return (x, z) => { const u = clamp((x + size) / s, 0, n - 1.001), v = clamp((z + size) / s, 0, n - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i; return (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + n] * (1 - a) + H[k + n + 1] * a) * b; };
 }

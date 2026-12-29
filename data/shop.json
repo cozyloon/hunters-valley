@@ -1,0 +1,33 @@
+{
+  "note": "Money in the game: rupees that are earned in hunts. They can never be bought. price 0 means always there. gear: what a hunter brings when hired.",
+  "start": 400,
+  "hunters": [
+    { "price": 0, "gear": ["carbine", "revolver"], "aid": 1 },
+    { "price": 140, "gear": ["shotgun", "revolver"], "aid": 2 },
+    { "price": 260, "gear": ["rifle", "heavy"], "aid": 3 },
+    { "price": 230, "gear": ["long", "revolver"], "aid": 2 },
+    { "price": 190, "gear": ["rifle", "revolver"], "aid": 2 },
+    { "price": 0, "gear": ["carbine", "revolver"], "aid": 1 }
+  ],
+  "guns": {
+    "carbine": { "slot": 0, "price": 0, "text": "What every village has over the door. One round at a time, but it hits hard." },
+    "shotgun": { "slot": 0, "price": 90, "text": "Ten pellets. Ends most things within a room, and frightens them beyond it." },
+    "rifle": { "slot": 0, "price": 130, "text": "Reaches across the whole yard. Slow between shots, and everything that walks will hear it." },
+    "long": { "slot": 0, "price": 170, "text": "One round, one body, from further than you can see tonight." },
+    "scope": { "slot": 0, "price": 200, "text": "The long rifle with a brass spyglass on top. It brings the far bank to your eye, and leaves you blind to what stands beside you." },
+    "revolver": { "slot": 1, "price": 0, "text": "Quick to draw and quick to fire. Weak beyond the length of a room or two." },
+    "heavy": { "slot": 1, "price": 85, "text": "Made to stop a wild boar. It kicks like one too." }
+  },
+  "ammo": {
+    "carbine": { "hard": 20, "fire": 35, "venom": 30, "split": 25 },
+    "shotgun": { "ball": 25, "fire": 40, "nails": 30 },
+    "rifle": { "hard": 25, "fast": 30, "fire": 45, "split": 30 },
+    "long": { "hard": 30, "fast": 35, "venom": 40 },
+    "scope": { "hard": 30, "fast": 35, "venom": 40 },
+    "revolver": { "hard": 15, "venom": 25, "split": 20 },
+    "heavy": { "hard": 20, "fire": 35, "split": 25 }
+  },
+  "traps": { "jaws": { "price": 25, "most": 2 }, "mine": { "price": 40, "most": 2 } },
+  "aid": { "price": 12, "most": 3 },
+  "pay": { "kill": 2, "head": 1, "clue": 20, "demon": 120, "banished": 80, "bounty": 150, "escape": 30, "dead": 0.5 }
+}

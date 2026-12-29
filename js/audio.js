@@ -26,7 +26,7 @@ export function makeAudio() {
   const level = () => { if (!ready) return; const t = ctx.currentTime, on = settings.sound ? 1 : 0; fx.gain.setTargetAtTime(on * settings.sfx, t, 0.03); amb.gain.setTargetAtTime(on * settings.ambient, t, 0.1); mus.gain.setTargetAtTime(on * settings.music, t, 0.2); };
   /** Recorded music: one piece fades into the other, and each begins again before its own end has died away. */
   const tunes = {}; let want = '', now = null;
-  async function music(k) { want = k; if (!ready || !k || now && now.k === k) return; try { tunes[k] ||= fetch(`art/sound/${k}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))); const b = await tunes[k]; if (want !== k || now && now.k === k) return; stopTune(3); begin(k, b); } catch { delete tunes[k]; } }
+  async function music(k) { want = k; if (ready && !k) stopTune(1.6); if (!ready || !k || now && now.k === k) return; try { tunes[k] ||= fetch(`art/sound/${k}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))); const b = await tunes[k]; if (want !== k || now && now.k === k) return; stopTune(3); begin(k, b); } catch { delete tunes[k]; } }
   function begin(k, b) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.connect(g); g.connect(mus); s.start(); now = { k, s, g, b, next: ctx.currentTime + b.duration - 4 }; }
   function stopTune(sec) { if (!now) return; const t = ctx.currentTime; now.g.gain.setTargetAtTime(0, t, sec / 3); now.s.stop(t + sec * 2); now = null; }
   /** at: where it happens, or nothing for the hunter's own hands. hush: 0 to 1, how much stands between. */

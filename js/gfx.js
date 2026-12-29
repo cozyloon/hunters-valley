@@ -5,6 +5,8 @@ export { THREE };
 
 const u = value => ({ value });
 /** Uniforms shared by every material. Changing one here changes the whole scene. */
+/** How far anybody can see, in metres. The same on every device, so that nobody sees further than another. */
+export const VIEW = 165;
 export const U = {
   uTime: u(0), uWind: u(0.35), uWet: u(0), uRain: u(0), uMist: u(0.2), uNoise: u(null), 
   uSun: u(new THREE.Vector3(0.4, 0.5, 0.6).normalize()), uSunCol: u(new THREE.Color(1, 0.9, 0.7)),
@@ -12,24 +14,27 @@ export const U = {
   uFog: u(new THREE.Color(0.7, 0.75, 0.75)), uGlow: u(new THREE.Color(0.8, 0.5, 0.2)), uFogK: u(new THREE.Vector3(0.002, 100, 0.03)), // density, base height, falloff
   uPop: u(new THREE.Vector4()), uPopCol: u(new THREE.Color(1, 0.6, 0.3)), // a flash of fire: position and strength
   uRoom: u(Array.from({ length: 3 }, () => new THREE.Vector4(0, 0, 0, 0))), // roofed places, where little sky light comes in: middle and half size
+  uTop: u([3.5, 3.5, 3.5]), uView: u(VIEW), uSight: u(0), // how high the roofs are, where the fog closes, and the sight of the demon
   uNight: u(0), uLamp: u(Array.from({ length: 6 }, () => new THREE.Vector4(0, -999, 0, 0))), // how dark it is, and the six nearest lamps: position and power
 };
 
 /** Exponential fog that is thicker in the valleys and glows towards the sun. */
 export const FOG = /* glsl */`
-uniform vec3 uFog, uGlow, uSun, uFogK;
+uniform vec3 uFog, uGlow, uSun, uFogK; uniform float uView, uSight;
 vec3 airlight(vec3 dir){ float m = max(dot(dir, uSun), 0.); return uFog + uGlow * (.30*m*m + .70*pow(m, 9.)); }
 float fogAmount(vec3 wp){
   vec3 d = wp - cameraPosition; float L = length(d), k = uFogK.z, dy = d.y;
   float start = exp(-clamp(k*(cameraPosition.y - uFogK.y), -2.5, 9.));
   float t = clamp(k*dy, -7., 9.), avg = abs(t) < .01 ? 1. : (1. - exp(-t))/t;
-  return 1. - exp(-uFogK.x * L * (.28 + start*avg));
+  return max(1. - exp(-uFogK.x * L * (.28 + start*avg)), smoothstep(uView*.62, uView*.98, length(d.xz)));
 }
-vec3 withFog(vec3 c, vec3 wp){ return mix(c, airlight(normalize(wp - cameraPosition)), clamp(fogAmount(wp), 0., 1.)); }`;
+/** With the sight of the demon the world turns grey and dim. */
+vec3 inSight(vec3 c){ return mix(c, dot(c, vec3(.3,.6,.1))*vec3(.42,.52,.66), uSight*.94); }
+vec3 withFog(vec3 c, vec3 wp){ return inSight(mix(c, airlight(normalize(wp - cameraPosition)), clamp(fogAmount(wp), 0., 1.))); }`;
 
 // every solid surface: the flash of fire close by, and lamps at night
 const NEAR = /* glsl */`
-for (int i = 0; i < 3; i++) { vec2 e = uRoom[i].zw - abs(vW.xz - uRoom[i].xy); float k = smoothstep(-.02, .5, min(e.x, e.y))*step(vW.y, 3.5); reflectedLight.indirectDiffuse *= 1. - k*.72; reflectedLight.indirectSpecular *= 1. - k*.8; }
+for (int i = 0; i < 3; i++) { vec2 e = uRoom[i].zw - abs(vW.xz - uRoom[i].xy); float k = smoothstep(-.02, .5, min(e.x, e.y))*step(vW.y, uTop[i]); reflectedLight.indirectDiffuse *= 1. - k*.72; reflectedLight.indirectSpecular *= 1. - k*.8; }
 if (uPop.w > .002) { vec3 pl = uPop.xyz - vW; float d2 = dot(pl, pl); if (d2 < 300.) reflectedLight.directDiffuse += diffuseColor.rgb*uPopCol*uPop.w*(max(dot(normal, (viewMatrix*vec4(pl, 0.)).xyz)/sqrt(d2 + .01), 0.)*.8 + .2)/(3. + d2*.8); }
 if (uNight > .01) for (int i = 0; i < 6; i++) { if (uLamp[i].w <= 0.) continue; vec3 pl = uLamp[i].xyz - vW; float d2 = dot(pl, pl); if (d2 > 576.) continue; float k = 1. - d2/576.; reflectedLight.directDiffuse += diffuseColor.rgb*vec3(1., .69, .38)*uLamp[i].w*k*k*(max(dot(normal, (viewMatrix*vec4(pl, 0.)).xyz)/sqrt(d2 + .01), 0.)*.85 + .15)/(6. + d2)*.32; }`;
 let nextId = 0;
@@ -45,7 +50,7 @@ export function mat(params = {}, h = {}) {
     let v = s.vertexShader, f = s.fragmentShader;
     v = put(v, 'common', shared + (h.vHead || '')); v = put(v, 'beginnormal_vertex', h.vNormal); v = put(v, 'begin_vertex', h.vPos);
     v = put(v, 'project_vertex', 'vW = cameraPosition + transpose(mat3(viewMatrix)) * mvPosition.xyz;' + (h.vEnd || ''));
-    f = put(f, 'common', shared + 'uniform float uNight; uniform vec4 uRoom[3]; uniform vec4 uLamp[6]; uniform vec4 uPop; uniform vec3 uPopCol;\n' + FOG + '\n' + (h.fHead || '')); f = put(f, 'map_fragment', h.fColor); f = put(f, 'roughnessmap_fragment', h.fRough);
+    f = put(f, 'common', shared + 'uniform float uNight, uTop[3]; uniform vec4 uRoom[3]; uniform vec4 uLamp[6]; uniform vec4 uPop; uniform vec3 uPopCol;\n' + FOG + '\n' + (h.fHead || '')); f = put(f, 'map_fragment', h.fColor); f = put(f, 'roughnessmap_fragment', h.fRough);
     f = put(f, 'normal_fragment_maps', h.fNormal); f = put(f, 'emissivemap_fragment', h.fGlow); f = put(f, 'lights_fragment_end', NEAR + (h.fLight || ''));
     f = put(f, 'tonemapping_fragment', 'gl_FragColor.rgb = withFog(gl_FragColor.rgb, vW);', true); // fog mixes in linear light
     s.vertexShader = v; s.fragmentShader = f;

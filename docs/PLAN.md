@@ -86,9 +86,20 @@ Hunt's figures below come from player guides that do not agree with each other, 
 - Melee: manna knife, axe, hammer.
 - Tools: oil lamp, bandage, trap wire, fire bottle, dynamite, decoy stone.
 
+**Kinds of rounds (built in stage 2).** Hard, fast, fire, poison and split rounds, and for the shotgun a single ball or cut nails. Which gun takes which is in `data/shop.json`, what they do is in `data/hunt.json`.
+
+| Demon | Fire | Poison | Bleeding |
+|---|---|---|---|
+| Mahasohona (built) | Fears it | Nothing | Slow |
+| Riri Yaka | Normal | Weak against it | Nothing: it is blood |
+| Mohini | Weak against it | Nothing: it is her own | Normal |
+| Kalu Kumaraya | Fears light, not heat | Normal | Weak against it |
+
+The last three are our own plan. No reliable table of the original's bosses could be found.
+
 ## 6. Map
 
-**Changed on 2026-12-29 by the user: the map and the objectives must be as big as in the original.** The target is now about 1 x 1 km with 16 places, built and drawn in squares so that phones only hold what is near. The nine places below come first. Matches get longer to suit (about 30 to 45 minutes).
+**Changed on 2026-12-29 by the user: the map and the objectives must be as big as in the original.** It is now 1 x 1 km with 16 places (built in stage 2), drawn in squares so that phones only hold what is near. Matches get longer to suit (about 30 to 45 minutes).
 
 **Sohon Ela valley:** first planned as 360 x 360 m, with nine places: tea factory, railway station, estate bungalow, lagoon village, old cemetery, gem mine, rubber store, kithul distillery and ferry landing.
 
@@ -96,6 +107,29 @@ Hunt's figures below come from player guides that do not agree with each other, 
 - Starting edges, boss lair and clues change every match.
 
 ## 7. Players in a match
+
+**Two ways to hunt (asked for by the user on 2026-12-29), both for 1, 2 or 3 hunters in a team:**
+
+| | Bounty hunt | Bounty clash |
+|---|---|---|
+| Where | The whole valley | One place and the land around it |
+| At the start | Traces lead to the demon | The demon is already dead; its ashes wait to be banished |
+| Banishing | 90 seconds | Faster, about 45 |
+| Bounties | 2 | 1, and only who carries it has Demon Sight |
+| Longest time | About 45 minutes | 15 minutes |
+| Ends | Get out through an exit | The same |
+
+**Online play, as asked for on 2026-12-29 (stage 3):**
+
+- **How a hunt begins.** Searching shows a clock counting. Then "Hunt found", and everybody loads the valley. Whoever is ready waits, able to look round but not to move, and sees how many are still loading. When all are in, 3, 2, 1 is counted and everybody can move at the same moment. If somebody's connection is bad, the wait ends after a time limit (to be set when it is measured, about 45 seconds) and the hunt starts without them; they may still come in for a short while. The server keeps the clock. The original publishes no numbers for its waiting time, so ours are our own.
+- **Where a hunter is hit counts.** Head, chest, belly, arms and legs each take a different share, and the hit areas follow the body: standing, crouching, climbing. The values are looked up when this is built, and the server decides every hit.
+- **Killed by another hunter:** a screen shows who did it: their hunter, name, gun, kind of round, distance and where it hit. From there: watch a living teammate, or leave. Nobody can ever watch another team. Alone, it leads back to the lobby.
+- **Other hunters are heard** by the rules in `js/rules/ears.js` (built and tested in stage 2): shots up to 420 m, running 48 m, walking 30 m, loading 24 m, crouching 7 m; less through walls. The original has never published its distances, so these are ours.
+
+- **Bounties are seen by all.** While the boss is banished the map shows a growing scorch mark, black when it is over. Lightning keeps striking on the map near whoever carries a bounty, and Dark Sight shows it too. A bounty gives five seconds of stronger sight, used only while looking, that shows other hunters within 125 m. The mark at the left blinks red when another hunter is near (rules `seen`, `mark`, `bolts` in `js/rules/hunt.js`, tested with two hunters; it needs online play to be seen).
+- **Leaving.** 25 seconds at a boat or a horse cart. An enemy hunter in the exit stops the clock; the horse screams or the boat blows its horn when one comes near. Each hunter leaves alone; teammates outside stay in the hunt.
+
+The clash column follows the original's own announcement of October 2024 (15 minutes, one place, one bounty, faster banishing, teams of up to three). How many players it holds was not stated. The bounty hunt wiki page could not be read. Our mode names are plain words and can still change. Both need other hunters, so they come in stage 3.
 
 | | Hunters | Teams |
 |---|---|---|
@@ -211,11 +245,11 @@ You approve each stage before the next one starts.
 | Stage | What you can play at the end |
 |---|---|
 | **1. Feel** | One place (the cemetery and its yard), first-person movement, two guns, a knife, walking dead, directional sound. Computer and touch. **This decides if the game is worth building** |
-| **2. The hunt** | Clues, Demon Sight, Mahasohona, banish, bounty and exits. A full solo hunt |
-| **3. Online** | Hunters online now (done in stage 1). When a hunter dies, the camera follows living teammates; alone, back to the lobby (done). Teams of 1 to 3, up to 6 players, revive, team voice, find hunt, codes. Real cost measured |
-| **4. The valley** | Full map, all monsters, all weapons, traps, bot hunters |
+| **2. The hunt** | Clues, Demon Sight, Mahasohona, banish, bounty and exits. A full solo hunt. Added on request: the full 1 km valley, climbing over fences and through windows, ladders, money, hired hunters, six guns, recoil, powder smoke, and a book of the dead |
+| **3. Online** | Hunters online now (done in stage 1). When a hunter dies, the camera follows living teammates; alone, back to the lobby (done). Bounty hunt and bounty clash. A lobby for 1, 2 or 3. Up to 6 players, revive, team voice, find hunt, codes. Real cost measured |
+| **4. The valley** | The other monsters (drowned, burning one, swarm carrier, iron-ribbed brute, dogs), the remaining weapons and tools, traps, bot hunters |
 | **5. Voices and music** | ElevenLabs speech and music, story lines, Riri Yaka |
-| **6. Progress** | Accounts, hunters, traits, arsenal, book of demons, leaderboard |
+| **6. Progress** | Traits, levels, saved equipment, leaderboard. Money moves to the server in stage 3 |
 | **7. Finish** | Menus, Sinhala and English, phones and tablets, speed, public release |
 | **Later** | Mohini, Kalu Kumaraya, 12 players, seasons, ranks |
 
@@ -235,4 +269,5 @@ You approve each stage before the next one starts.
 - [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)
 - [ElevenLabs models](https://elevenlabs.io/docs/overview/models), [pricing](https://elevenlabs.io/pricing), [music](https://elevenlabs.io/docs/overview/capabilities/music), [sound effects](https://elevenlabs.io/docs/overview/capabilities/sound-effects), [billing](https://elevenlabs.io/docs/overview/administration/billing.mdx)
 - Weapon figures: [Gamers Decide](https://gamersdecide.com/articles/hunt-showdown-weapons-guide), [Hunt: Showdown Wiki](https://huntshowdown.fandom.com/wiki/Weapons) (seen in search results only)
+- Bounty clash: [announcement](https://huntshowdown.com/news/bounty-clash)
 - Folklore: [Demons of Sri Lanka](https://en.wikipedia.org/wiki/Demons_of_Sri_Lanka), [Maha Sona](https://en.wikipedia.org/wiki/Maha_Sona)

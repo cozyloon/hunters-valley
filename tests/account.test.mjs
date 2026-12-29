@@ -11,7 +11,7 @@ test('only a real Google token for this game counts', async () => {
 test('a guest signs in, keeps the record, and finds it on another device', async () => {
   const ask = world(), a = await ask('signin', { token: await F.token('ann'), name: 'Guest 1234', record: { ...blank(), hunts: 3, kills: 20, best: 300 } }); assert.deepEqual([a.back, a.name, a.record.hunts, a.record.best], [false, 'Guest 1234', 3, 300]);
   await ask('name', { key: a.key, name: 'Ann<b>' }); const b = await ask('signin', { token: await F.token('ann'), name: 'Guest 9', record: { hunts: 1, kills: 5, best: 250 } }); assert.deepEqual([b.back, b.name, b.record.hunts, b.record.kills, b.record.best], [true, 'Annb', 4, 25, 250]); assert.notEqual(a.key, b.key); assert.equal((await ask('me', { key: a.key })).record.kills, 25);
-  const h = { id: id(1), kills: 7, heads: 2, fired: 9, hits: 8, cleared: 1, best: 200, hunts: 999 }; await ask('hunt', { key: b.key, hunt: h }); const r = (await ask('hunt', { key: b.key, hunt: h })).record; assert.deepEqual([r.hunts, r.kills, r.cleared, r.best], [5, 32, 1, 200], 'the same hunt sent twice counts once');
+  const h = { id: id(1), kills: 7, heads: 2, fired: 9, hits: 8, escaped: 1, best: 200, hunts: 999 }; await ask('hunt', { key: b.key, hunt: h }); const r = (await ask('hunt', { key: b.key, hunt: h })).record; assert.deepEqual([r.hunts, r.kills, r.escaped, r.best], [5, 32, 1, 200], 'the same hunt sent twice counts once');
   await ask('signout', { key: b.key }); assert.deepEqual(await ask('me', { key: b.key }), { why: 'gone' }); assert.ok((await ask('me', { key: a.key })).record);
 });
 test('nobody gets in with a wrong key, bad data does no harm, and old devices drop out', async () => {

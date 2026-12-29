@@ -6,25 +6,27 @@ export const HALF = 34; // inner side of the outer wall
 const HOUSE = { x: -18, z: 9, w: 11, d: 8 }, CRYPT = { x: 15, z: -20, w: 7, d: 8 }, SHED = { x: 21, z: 15, w: 6, d: 5 };
 const near = (x, z, b, pad) => { const dx = Math.max(Math.abs(x - b.x) - b.w / 2, 0), dz = Math.max(Math.abs(z - b.z) - b.d / 2, 0); return Math.hypot(dx, dz) < pad ? 1 - Math.hypot(dx, dz) / pad : 0; };
 /** Height of the bare ground. It is level under the buildings. */
-export function ground(x, z) {
+export function yardGround(x, z) {
   const flat = Math.max(near(x, z, { ...HOUSE, w: HOUSE.w + 5 }, 5), near(x, z, CRYPT, 5), near(x, z, SHED, 5));
   return (fbm(x * 0.055 + 40, z * 0.055 + 40, 3, 0, 77) - 0.5) * 1.5 * (1 - smooth(0, 0.8, flat));
 }
 /** How much of the trodden path lies here, 0 to 1. */
-export function path(x, z) {
+export function yardPath(x, z) {
   const line = (ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
   const d = Math.min(line(0, 34, -1, 8), line(-1, 8, -9.5, 9), line(-1, 8, 7, -8), line(7, -8, 15, -14.5), line(-1, 12, 17.5, 15)) + (fbm(x * 0.4, z * 0.4, 2, 0, 5) - 0.5) * 1.1;
   return smooth(1.7, 0.9, d);
 }
 
-export function makeYard() {
+/** breach: the gate stands open and the wall has fallen in three places, so that one can come and go. */
+export function makeYard({ ground = yardGround, path = yardPath, breach = false } = {}) {
   const solids = [], props = [], lamps = [], r = rng(1896), P = (k, x, z, o = {}) => { props.push({ k, x, z, y: o.y ?? ground(x, z), a: 0, ...o }); };
   /** A box. a turns it. m is what it is made of, for sounds and marks. */
   const box = (x, z, w, d, y0, y1, m, a = 0) => solids.push({ x, z, hx: w / 2, hz: d / 2, c: Math.cos(a), s: Math.sin(a), y0, y1, m, rad: Math.hypot(w, d) / 2 }), post = (x, z, rad, y0, y1, m) => solids.push({ x, z, r: rad, rad, y0, y1, m });
 
   // the outer wall, with the gate to the south
-  const W = HALF + 0.3; for (const [x, z, w, d] of [[0, -W, W * 2 + 0.6, 0.6], [-W, 0, 0.6, W * 2], [W, 0, 0.6, W * 2], [-W / 2 - 1.2, W, W - 2.4, 0.6], [W / 2 + 1.2, W, W - 2.4, 0.6]]) box(x, z, w, d, -2, 2.3, 'stone');
-  box(0, W, 4.8, 0.2, -1, 3, 'metal'); for (const s of [-1, 1]) { box(s * 2.6, W, 0.9, 0.9, -1, 3.2, 'stone'); P('pillar', s * 2.6, W, { y: 0 }); } P('gate', 0, W, { y: 0 });
+  const W = HALF + 0.3, lines = breach ? [[-W, -W, 3, -W], [9, -W, W, -W], [-W, W, -W, -5], [-W, -11, -W, -W], [W, -W, W, 1], [W, 7, W, W], [-W, W, -2.4, W], [2.4, W, W, W]] : [[-W, -W, W, -W], [-W, W, -W, -W], [W, -W, W, W], [-W, W, -2.4, W], [2.4, W, W, W]]; // from, to
+  for (const [ax, az, bx, bz] of lines) box((ax + bx) / 2, (az + bz) / 2, Math.abs(bx - ax) + 0.6, Math.abs(bz - az) + 0.6, -2, 2.3, 'stone');
+  if (!breach) box(0, W, 4.8, 0.2, -1, 3, 'metal'); else for (const s of [-1, 1]) box(s * 2.15, W + 1.1, 0.14, 2.1, -1, 3, 'metal'); for (const s of [-1, 1]) { box(s * 2.6, W, 0.9, 0.9, -1, 3.2, 'stone'); P('pillar', s * 2.6, W, { y: 0 }); } P('gate', 0, W, { y: 0, open: breach });
 
   /** Walls of a room with openings. side: 0 south, 1 north, 2 west, 3 east. An opening is [from the middle, width, bottom, top]. */
   function walls(b, h, t, m, floor, sides) {
@@ -69,5 +71,5 @@ export function makeYard() {
   // who lies in wait, and what can be found
   const dead = [[-6, 2, 'villager'], [4.5, 13, 'villager'], [13.5, 11, 'torch'], [-13, -4, 'villager'], [-22, -8, 'cutter'], [-26, -17, 'villager'], [-12, -18, 'villager'], [-5, -24, 'torch'], [6, -20, 'villager'], [15, -13, 'cutter'], [15, -18.2, 'villager'], [24, -14, 'villager'], [26, 2, 'villager'], [20.2, 15.6, 'cutter'], [-21.5, 7, 'villager'], [-15, 6.7, 'villager'], [-20, 20, 'torch'], [10, -2, 'villager']];
   const finds = [{ k: 'rounds', x: -15.6, y: 1.12, z: 10.15 }, { k: 'aid', x: -21.4, y: 0.89, z: 11.5 }, { k: 'rounds', x: 22.6, y: 0.86, z: 13.6 }, { k: 'aid', x: 15.2, y: 1.33, z: -21 }, { k: 'rounds', x: 14.8, y: 1.33, z: -21.8 }];
-  return { half: HALF, solids, props, lamps, dead, finds, start: { x: 0, z: 30.5, yaw: 0 }, ground, path };
+  return { half: HALF, solids, props, lamps, dead, finds, lines, kit: { box, post, walls, P }, start: { x: 0, z: 30.5, yaw: 0 }, ground, path };
 }
