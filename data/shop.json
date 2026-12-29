@@ -2,24 +2,31 @@
   "note": "Money in the game: rupees that are earned in hunts. They can never be bought. price 0 means always there. gear: what a hunter brings when hired.",
   "start": 400,
   "hunters": [
-    { "price": 0, "gear": ["carbine", "revolver"], "aid": 1 },
-    { "price": 140, "gear": ["shotgun", "revolver"], "aid": 2 },
-    { "price": 260, "gear": ["rifle", "heavy"], "aid": 3 },
-    { "price": 230, "gear": ["long", "revolver"], "aid": 2 },
-    { "price": 190, "gear": ["rifle", "revolver"], "aid": 2 },
-    { "price": 0, "gear": ["carbine", "revolver"], "aid": 1 }
+    { "price": 0, "gear": ["carbine", "revolver", "knife"], "aid": 1 },
+    { "price": 140, "gear": ["shotgun", "revolver", "knife"], "aid": 2 },
+    { "price": 260, "gear": ["rifle", "heavy", "axe"], "aid": 3 },
+    { "price": 230, "gear": ["long", "revolver", "knife"], "aid": 2 },
+    { "price": 190, "gear": ["rifle", "revolver", "hammer"], "aid": 2 },
+    { "price": 0, "gear": ["carbine", "revolver", "knife"], "aid": 1 }
   ],
   "guns": {
     "carbine": { "slot": 0, "price": 0, "text": "What every village has over the door. One round at a time, but it hits hard." },
     "shotgun": { "slot": 0, "price": 90, "text": "Ten pellets. Ends most things within a room, and frightens them beyond it." },
+    "double": { "slot": 0, "price": 150, "text": "Two barrels, two chances. After that you had better have moved." },
+    "bow": { "slot": 0, "price": 110, "text": "Quiet. Nothing beyond the next wall hears who died. The arrow needs time, and so does the next one." },
     "rifle": { "slot": 0, "price": 130, "text": "Reaches across the whole yard. Slow between shots, and everything that walks will hear it." },
     "long": { "slot": 0, "price": 170, "text": "One round, one body, from further than you can see tonight." },
     "scope": { "slot": 0, "price": 200, "text": "The long rifle with a brass spyglass on top. It brings the far bank to your eye, and leaves you blind to what stands beside you." },
     "revolver": { "slot": 1, "price": 0, "text": "Quick to draw and quick to fire. Weak beyond the length of a room or two." },
-    "heavy": { "slot": 1, "price": 85, "text": "Made to stop a wild boar. It kicks like one too." }
+    "heavy": { "slot": 1, "price": 85, "text": "Made to stop a wild boar. It kicks like one too." },
+    "knife": { "slot": 2, "price": 0, "text": "Quick, light and always there. From behind it needs only one stroke." },
+    "axe": { "slot": 2, "price": 45, "text": "Slow and heavy. A full stroke splits most of the dead. It opens what should stay shut in the burning one." },
+    "hammer": { "slot": 2, "price": 45, "text": "Iron on a long handle. Breaks bones and lets nothing out: the right thing for the burning one." }
   },
   "ammo": {
     "carbine": { "hard": 20, "fire": 35, "venom": 30, "split": 25 },
+    "double": { "ball": 30, "fire": 45, "nails": 35 },
+    "bow": { "fire": 25, "venom": 25 },
     "shotgun": { "ball": 25, "fire": 40, "nails": 30 },
     "rifle": { "hard": 25, "fast": 30, "fire": 45, "split": 30 },
     "long": { "hard": 30, "fast": 35, "venom": 40 },
@@ -27,7 +34,8 @@
     "revolver": { "hard": 15, "venom": 25, "split": 20 },
     "heavy": { "hard": 20, "fire": 35, "split": 25 }
   },
-  "traps": { "jaws": { "price": 25, "most": 2 }, "mine": { "price": 40, "most": 2 } },
+  "traps": { "jaws": { "price": 25, "most": 2 }, "wire": { "price": 12, "most": 3 }, "mine": { "price": 40, "most": 2 } },
+  "bombs": { "lamp": { "price": 10, "most": 3 }, "flask": { "price": 30, "most": 2 }, "dynamite": { "price": 45, "most": 2 }, "decoy": { "price": 6, "most": 4 } },
   "aid": { "price": 12, "most": 3 },
-  "pay": { "kill": 2, "head": 1, "man": 40, "clue": 20, "demon": 120, "banished": 80, "bounty": 150, "escape": 30, "dead": 0.5 }
+  "pay": { "kill": 2, "head": 1, "man": 40, "bot": 15, "clue": 20, "demon": 120, "banished": 80, "bounty": 150, "escape": 30, "dead": 0.5 }
 }

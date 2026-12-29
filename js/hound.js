@@ -1,0 +1,33 @@
+// How a hound of the dead stands, runs, leaps and falls. The same calls as for the others in dead.js.
+import { VIEW, THREE } from './gfx.js';
+import { HJ } from './houndbody.js';
+import { clamp, lerp, damp, smooth } from './math.js';
+import { SHAPE } from './rules/beasts.js';
+
+const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), e = new THREE.Euler(), eul = (q, x, y, z) => q.setFromEuler(e.set(x, y, z, 'YXZ')), R = HJ.map(p => new THREE.Vector3(...p)), a = V(), b = V(), c = V(), d = V(), q0 = Q(), q1 = Q();
+const LEGS = [5, 8, 11, 14].map(i => ({ i, u: R[i + 1].clone().sub(R[i]), w: R[i + 2].clone().sub(R[i + 1]), hind: i > 8, s: i % 6 === 5 ? 1 : -1 }));
+export function makeHounds({ group, near, far, material, q }) {
+  const all = new Map();
+  function figure(o) {
+    const root = new THREE.Group(), bones = R.map(p => { const n = new THREE.Bone(); n.position.copy(p); root.add(n); return n; }), mesh = new THREE.SkinnedMesh(near, material); mesh.castShadow = mesh.receiveShadow = true; mesh.boundingSphere = near.boundingSphere; root.add(mesh); root.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones)); group.add(root);
+    const f = { root, bones, mesh, ph: o.id, t: o.id * 1.7, sit: 0, low: 0, bark: 0, jaw: 0, head: V().set(0, SHAPE.hound.head[0][1], SHAPE.hound.head[0][0]), drawn: false, down: 0 }; all.set(o.id, f); return f;
+  }
+  function pose(o, x, y, z, yaw, dt, eye) {
+    const f = all.get(o.id) || figure(o), B = f.bones, dist = Math.hypot(x - eye.x, z - eye.z); f.t += dt; const g = dist * (eye.zoom || 1) < q.near ? near : far; if (f.mesh.geometry !== g) f.mesh.geometry = g; if (!g.index || dist > VIEW || dist > 34 && eye.ahead && eye.ahead(x, z) < 0) { f.root.visible = false; f.drawn = false; return f; } f.root.visible = f.drawn = true; f.mesh.castShadow = dist < (q.hq ? 30 : 11);
+    const T = o.t / 60, hunt = o.st === 'chase' || o.st === 'swing', gone = o.st === 'gone', sp = gone ? 0 : o.sp, run = clamp((sp - 1.6) / 3), sw = Math.min(1, sp / 0.8), K = lerp(3.2, 2.1, run); f.ph += sp * dt * K; const ph = f.ph, bark = f.bark = Math.max(0, f.bark - dt * 4.5); f.low = damp(f.low, hunt || bark ? 1 : 0, 6, dt);
+    const leap = o.st === 'swing' ? smooth(0.05, 0.3, T) * (1 - smooth(0.42, 0.75, T)) : 0, hurt = o.st === 'hit' ? Math.max(0, 1 - o.t / Math.max(1, o.stun)) : 0, dead = gone ? smooth(0, 0.42, T) : 0, br = Math.sin(f.t * (hunt ? 9 : 3)) * 0.006; f.jaw = damp(f.jaw, gone ? 0.35 : Math.max(bark > 0.35 ? 0.75 : 0, leap, hunt ? 0.35 + 0.12 * Math.sin(f.t * 11) : 0.08), 18, dt);
+    const bound = Math.sin(ph) * run, pitch = bound * 0.12 - leap * 0.13 + hurt * 0.2, up = -f.low * 0.03 * (1 - run) + Math.abs(Math.cos(ph)) * 0.05 * run + leap * 0.03 - hurt * 0.1 - dead * 0.08;
+    eul(B[0].quaternion, pitch - bound * 0.35 * run, Math.sin(ph) * 0.05 * sw * (1 - run), 0); B[0].position.copy(R[0]); B[0].position.y += up - leap * 0.1 + br; const mid = a.set(0, 0.64, -0.05); eul(B[1].quaternion, pitch + bound * 0.2 * run + f.low * 0.04, -Math.sin(ph) * 0.05 * sw * (1 - run), 0); B[1].position.copy(R[1]).sub(mid).applyQuaternion(B[1].quaternion).add(mid); B[1].position.y += up + br;
+    // the head keeps to the place that the rules give it
+    const H = SHAPE.hound.head[hunt ? 1 : 0], k = 1 - Math.exp(-10 * dt); f.head.x = lerp(f.head.x, Math.sin(f.t * 0.7 + o.id) * 0.03 * (1 - f.low), k); f.head.y = lerp(f.head.y, H[1] + bark * 0.05 + (gone ? -0.12 : 0) + (hunt ? 0 : Math.sin(f.t * 0.9 + o.id * 2) * 0.02), k); f.head.z = lerp(f.head.z, H[0], k); eul(B[3].quaternion, (hunt ? 0.12 : 0.08) - bark * 0.45 - leap * 0.5 - f.jaw * 0.12, Math.sin(f.t * 0.6 + o.id * 3) * 0.3 * (1 - f.low), Math.sin(f.t * 1.1) * 0.06); c.set(0, 0.0, 0.1).applyQuaternion(B[3].quaternion); B[3].position.copy(f.head).sub(c); B[2].position.copy(R[2]).sub(R[1]).applyQuaternion(B[1].quaternion).add(B[1].position); b.copy(R[3]).sub(R[2]).normalize(); c.copy(B[3].position).sub(B[2].position).normalize(); B[2].quaternion.setFromUnitVectors(b, c); c.copy(B[3].position).sub(B[2].position); { const l = c.length(), most = 0.215; if (l > most) { c.multiplyScalar((l - most) / l); B[2].position.addScaledVector(c, 0.75); } } eul(q1, f.jaw * 0.75, 0, 0); B[17].quaternion.copy(B[3].quaternion).multiply(q1); B[17].position.copy(R[17]).sub(R[3]).applyQuaternion(B[3].quaternion).add(B[3].position);
+    B[4].position.copy(R[4]).sub(R[0]).applyQuaternion(B[0].quaternion).add(B[0].position); eul(q1, -run * 0.9 - f.low * 0.25 + Math.sin(f.t * 2.2) * 0.06, Math.sin(f.t * (hunt ? 6 : 1.7) + o.id) * 0.18, 0); B[4].quaternion.copy(B[0].quaternion).multiply(q1);
+    LEGS.forEach((L, n) => {
+      const P = B[L.hind ? 0 : 1], i = L.i; B[i].position.copy(R[i]).sub(R[L.hind ? 0 : 1]).applyQuaternion(P.quaternion).add(P.position); const off = run > 0.5 ? [0.25, 0.75, 3.5, 4.0][n] : [0, 3.14, 3.14, 0][n], u = ph + off, len = lerp(0.13, 0.27, run) * sw, lift = Math.max(0, Math.cos(u)) * lerp(0.06, 0.15, run) * sw, brace = (L.hind ? -1 : 1) * 0.05 * f.low * (1 - sw);
+      a.copy(R[i + 2]); a.x += L.s * 0.02 * f.low; a.z += Math.sin(u) * len + brace + leap * (L.hind ? -0.2 : 0.24); a.y += lift + leap * (L.hind ? 0.02 : 0.36); if (dead) a.lerp(b.set(R[i + 2].x * 1.1, 0.14 + (n % 2) * 0.05, R[i + 2].z + (L.hind ? -0.14 : 0.16) * (n % 2 ? 1 : 0.4)), dead);
+      const p = B[i].position, A = L.u.length(), C = L.w.length(); c.copy(a).sub(p); const D = clamp(c.length(), Math.abs(A - C) + 0.01, (A + C) * 0.995); c.normalize(); const cs = clamp((A * A + D * D - C * C) / (2 * A * D), -1, 1), sn = Math.sqrt(1 - cs * cs), pole = d.set(0, 0, L.hind ? 1 : -1).addScaledVector(c, -(L.hind ? 1 : -1) * c.z).normalize(); B[i + 1].position.copy(p).addScaledVector(c, cs * A).addScaledVector(pole, sn * A); B[i + 2].position.copy(p).addScaledVector(c, D);
+      B[i].quaternion.setFromUnitVectors(a.copy(L.u).normalize(), b.copy(B[i + 1].position).sub(p).normalize()); B[i + 1].quaternion.setFromUnitVectors(a.copy(L.w).normalize(), b.copy(B[i + 2].position).sub(B[i + 1].position).normalize()); eul(B[i + 2].quaternion, lift * 5 + dead * 0.5, 0, 0);
+    });
+    f.root.position.set(x, y, z); f.root.quaternion.copy(eul(q0, 0, yaw + Math.PI, 0)); if (dead) { const s = o.side || 1, an = dead * 1.5 + Math.sin(smooth(0.35, 0.6, T) * 3.14) * 0.05 * (T < 0.6 ? 1 : 0); f.root.quaternion.multiply(q1.setFromAxisAngle(a.set(0, 0, 1), an * s)); b.set(s * 0.34 * dead, 0.1 * dead, 0).applyQuaternion(q0); f.root.position.add(b); } return f;
+  }
+  return { pose, all, bark(id) { const f = all.get(id); if (f) f.bark = 1; }, hide(id) { const f = all.get(id); if (f) f.root.visible = false; }, clear() { for (const f of all.values()) { group.remove(f.root); f.mesh.skeleton.dispose(); } all.clear(); } };
+}

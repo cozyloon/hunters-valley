@@ -7,7 +7,7 @@ import { settings } from './settings.js';
 /** How many takes there are of each recorded sound. */
 export const TAKES = { rifle: 2, revolver: 2, lever: 1, cock: 1, insert: 2, scream: 3, hurt: 6, moan: 8, roar: 4, lunge: 4, die: 5, earth: 6, gravel: 6, stonestep: 6, woodstep: 6, flesh: 4, skull: 2 };
 /** What is heard until a recording is there. */
-const MADE = { moan: ['moan0', 'moan1', 'moan2', 'moan3'], roar: ['roar0', 'roar1', 'roar2'], scream: ['die'], frog: ['frog0', 'frog1', 'frog2'], cricket: ['cricket0', 'cricket1', 'cricket2'] };
+const MADE = { bark: ['bark0', 'bark1', 'bark2'], moan: ['moan0', 'moan1', 'moan2', 'moan3'], roar: ['roar0', 'roar1', 'roar2'], scream: ['die'], frog: ['frog0', 'frog1', 'frog2'], cricket: ['cricket0', 'cricket1', 'cricket2'] };
 
 export function makeAudio() {
   let ctx = null, out, fx, amb, mus, space, B = {}, ready = false, owlAt = 9, frogAt = 4, bug = null, bugAt = 2, beat = 0; const raw = {}, live = []; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older phones */ }

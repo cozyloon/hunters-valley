@@ -1,4 +1,4 @@
-// The two traps, as they lie on the ground: iron jaws, and a pot of nails with its string.
+// The traps, as they lie on the ground: iron jaws, a pot of nails with its string, and thorned wire hung with tins.
 import { THREE, mat, Mesh3 } from './gfx.js';
 let M = null, G = null;
 function build() {
@@ -7,9 +7,12 @@ function build() {
   const base = m => { m.paint(0.13, 0.1, 0.085).box(0, 0.012, 0, 0.46, 0.012, 0.035).box(0, 0.016, 0, 0.035, 0.012, 0.3).lathe([[0.001, 0.034], [0.06, 0.032], [0.066, 0.02]], 14); for (const s of [-1, 1]) m.box(s * 0.23, 0.03, 0, 0.03, 0.04, 0.07); for (let i = 0; i < 6; i++) m.box(0.27 + i * 0.045, 0.014, Math.sin(i) * 0.02, 0.04, 0.012, i % 2 ? 0.03 : 0.012); return m; };
   const pot = new Mesh3(); pot.paint(0.30, 0.13, 0.07).lathe([[0.05, 0.25], [0.062, 0.245], [0.052, 0.215], [0.085, 0.17], [0.112, 0.11], [0.1, 0.05], [0.066, 0.0]], 18).paint(0.4, 0.34, 0.22).lathe([[0.001, 0.275], [0.03, 0.268], [0.052, 0.245]], 12).tube([[0, 0.23, 0, 0.066], [0, 0.222, 0, 0.066]], 14).paint(0.25, 0.24, 0.23); for (let i = 0; i < 14; i++) { const a = i * 2.4, y = 0.06 + (i * 0.618 % 1) * 0.12, r = 0.095; pot.tube([[Math.cos(a) * r, y, Math.sin(a) * r, 0.004], [Math.cos(a) * (r + 0.05), y + 0.012, Math.sin(a) * (r + 0.05), 0.0015]], 5); }
   pot.paint(0.2, 0.14, 0.08); for (const s of [-1, 1]) pot.tube([[s * 0.8, -0.05, 0, 0.014], [s * 0.8, 0.2, 0, 0.011]], 6, { cap: true }); pot.paint(0.45, 0.4, 0.28).tube([[-0.8, 0.15, 0, 0.0028], [-0.05, 0.13, 0.06, 0.0028]], 4).tube([[0.05, 0.13, 0.06, 0.0028], [0.8, 0.15, 0, 0.0028]], 4);
-  G = { jaws: base(jaw(0.12)).build(), shut: base(jaw(1.35)).build(), mine: pot.build() };
+  const wire = new Mesh3(); for (const s of [-1, 1]) wire.paint(0.17, 0.12, 0.07).tube([[s * 0.8, -0.1, 0, 0.02], [s * 0.78, 0.42, 0.02 * s, 0.014]], 7, { cap: true });
+  for (let k = 0; k < 3; k++) { const coil = t => [-0.78 + t * 1.56, 0.13 + k * 0.1 + Math.sin(t * 26 + k * 2) * 0.075, Math.cos(t * 26 + k * 2) * 0.09]; wire.paint(0.21, 0.13, 0.09).tube(Array.from({ length: 58 }, (_, i) => [...coil(i / 57), 0.0032]), 4); wire.paint(0.34, 0.27, 0.22); for (let i = 1; i < 26; i++) { const [x, y, z] = coil(i / 26), a = i * 2.4; wire.tube([[x - Math.cos(a) * 0.02, y - 0.015, z - Math.sin(a) * 0.02, 0.0008], [x, y, z, 0.0035], [x + Math.cos(a) * 0.02, y + 0.015, z + Math.sin(a) * 0.02, 0.0008]], 4); } }
+  for (let i = 0; i < 4; i++) { const x = -0.54 + i * 0.36, q = 0.03 + (i % 2) * 0.006; wire.paint(0.4, 0.35, 0.25).tube([[x, 0.36, 0, 0.002], [x, 0.31, 0, 0.002]], 4).paint(0.27, 0.23, 0.19).lathe([[0.001, 0], [q, 0], [q, -0.08], [q * 0.9, -0.08], [q * 0.9, -0.004]], 11, new THREE.Matrix4().makeRotationZ(i % 2 ? 0.16 : -0.12).setPosition(x, 0.31, 0)); }
+  G = { wire: wire.build(), jaws: base(jaw(0.12)).build(), shut: base(jaw(1.35)).build(), mine: pot.build() };
 }
-/** which: jaws, shut or mine. */
+/** which: jaws, shut, mine or wire. */
 export function trapModel(which) { if (!G) build(); const o = new THREE.Mesh(G[which], M); o.castShadow = o.receiveShadow = true; return o; }
 /** Keeps the drawn traps the same as those in the rules. */
-export function makeTraps(scene) { const all = new Map(); return { reset() { for (const o of all.values()) scene.remove(o); all.clear(); }, update(S) { for (const q of S.traps) { const k = q.id + (q.shut ? 's' : ''); if (all.has(k)) continue; const o = trapModel(q.k === 'mine' ? 'mine' : q.shut ? 'shut' : 'jaws'); o.position.set(q.x, q.y + 0.01, q.z); o.rotation.y = q.yaw; scene.add(o); all.set(k, o); } if (all.size > S.traps.length) for (const [k, o] of all) if (!S.traps.some(q => q.id + (q.shut ? 's' : '') === k)) { scene.remove(o); all.delete(k); } } }; }
+export function makeTraps(scene) { const all = new Map(); return { reset() { for (const o of all.values()) scene.remove(o); all.clear(); }, update(S) { for (const q of S.traps) { const k = q.id + (q.shut ? 's' : ''); if (all.has(k)) continue; const o = trapModel(q.k !== 'jaws' ? q.k : q.shut ? 'shut' : 'jaws'); o.position.set(q.x, q.y + 0.01, q.z); o.rotation.y = q.yaw; scene.add(o); all.set(k, o); } if (all.size > S.traps.length) for (const [k, o] of all) if (!S.traps.some(q => q.id + (q.shut ? 's' : '') === k)) { scene.remove(o); all.delete(k); } } }; }

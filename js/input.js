@@ -2,7 +2,7 @@
 import { B } from './rules/hunt.js';
 import { settings } from './settings.js';
 import { clamp } from './math.js';
-const KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', Space: B.JUMP, ShiftLeft: B.SPRINT, ShiftRight: B.SPRINT, KeyC: B.CROUCH, KeyR: B.RELOAD, KeyV: B.BUTT, KeyF: B.USE, KeyE: B.SIGHT, KeyT: B.TRAP, KeyG: B.THROW, Digit6: B.THROW, Digit5: B.TRAP, KeyH: B.AID, Digit4: B.AID, Digit1: B.ONE, Digit2: B.TWO, Digit3: B.THREE, KeyQ: B.SIGHT, Mouse0: B.FIRE, Mouse2: B.AIM };
+const KEYS = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', Space: B.JUMP, ShiftLeft: B.SPRINT, ShiftRight: B.SPRINT, KeyC: B.CROUCH, KeyR: B.RELOAD, KeyV: B.BUTT, KeyF: B.USE, KeyE: B.SIGHT, KeyT: B.TRAP, KeyX: B.BOMB, Digit7: B.BOMB, KeyG: B.THROW, Digit6: B.THROW, Digit5: B.TRAP, KeyH: B.AID, Digit4: B.AID, Digit1: B.ONE, Digit2: B.TWO, Digit3: B.THREE, KeyQ: B.SIGHT, Mouse0: B.FIRE, Mouse2: B.AIM };
 
 export function makeInput(canvas, pad, on) {
   const down = new Set(), T = { stick: null, look: new Map(), mx: 0, mz: 0, b: 0, run: false, low: false, aim: false, sight: false }; let live = false, tapped = 0, lookX = 0, lookY = 0, kind = matchMedia('(pointer:coarse)').matches ? 'touch' : 'keys', wheel = 0, crouched = false, aimed = false; const LOWER = B.SPRINT | B.JUMP | B.ONE | B.TWO | B.THREE | B.AID | B.SIGHT; // what ends aiming

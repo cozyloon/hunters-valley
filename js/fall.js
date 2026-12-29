@@ -17,7 +17,7 @@ const x = V(), y = V(), z = V(), m4 = new THREE.Matrix4(), frame = (X, Y, q) => 
 const a = V(), b = V(), c = V(), F = V(), restHip = frame(sub(a, J[11], J[14]), sub(b, J[2], J[0]), Q()).invert(), restChest = frame(sub(a, J[5], J[8]), sub(b, J[2], J[0]), Q()).invert(), restHead = frame(a.set(1, 0, 0), sub(b, SKULL, J[4]), Q()).invert();
 
 /** root, B: the figure as it was drawn last. o: the dead one, with o.fall. tool: what it holds, or nothing. limb, follow: from dead.js. */
-export function makeFall({ root, B, o, tool, space, limb, follow }) {
+export function makeFall({ root, B, o, tool, space, limb, follow, size = 1 }) {
   const P = new Float64Array(N * 3), W = new Float64Array(N * 3), floor = new Float64Array(N), f = o.fall, blast = f.k === 3, burnt = f.k === 4, head = f.k === 1 || f.head === true, power = f.n ?? 1, r = (() => { let s = (o.id * 7919 + 13) % 2147483647 || 1; for (let i = 0; i < 4; i++) s = s * 16807 % 2147483647; return () => (s = s * 16807 % 2147483647) / 2147483647; })(), way = r(), turn = (r() - 0.5) * 2, l = Math.hypot(f.x, f.z) || 1, dx = f.x / l, dz = f.z / l, y0 = root.position.y, hy = y0 + (f.h ?? 1.2);
   root.updateMatrix(); const put = (i, v) => { v.applyMatrix4(root.matrix); P[i * 3] = W[i * 3] = v.x; P[i * 3 + 1] = W[i * 3 + 1] = v.y; P[i * 3 + 2] = W[i * 3 + 2] = v.z; }; for (const i of USED) if (i !== TOP) put(i, a.copy(B[i].position)); put(TOP, a.set(0, 0.2, 0).applyQuaternion(B[4].quaternion).add(B[4].position));
   const gap = (i, j) => Math.hypot(P[i * 3] - P[j * 3], P[i * 3 + 1] - P[j * 3 + 1], P[i * 3 + 2] - P[j * 3 + 2]), tone = TONE.map(([i, j]) => [i, j, gap(i, j)]), strong = blast ? 0.05 : head ? 0.06 + r() * 0.16 : burnt ? 0.8 : 0.25 + r() * 0.75, knees = !head && !blast && way < 0.42, steps = !head && !blast && !knees && way > 0.68, clutch = !head && !blast && r() < 0.6, late = r() < 0.4 ? 1.3 + r() * 1.2 : 99;
@@ -25,7 +25,7 @@ export function makeFall({ root, B, o, tool, space, limb, follow }) {
   const kick = (i, vx, vy, vz) => { W[i * 3] -= vx * H; W[i * 3 + 1] -= vy * H; W[i * 3 + 2] -= vz * H; }; const walk = Math.min(3, o.sp || 0), fx = -Math.sin(o.yaw) * walk, fz = -Math.cos(o.yaw) * walk, spin = (turn * (blast ? 5 : head ? 1.6 : 3.4)) * Math.min(1.3, 0.5 + power * 0.6);
   for (const i of USED) { const Y = P[i * 3 + 1], near = Math.exp(-(((Y - hy) / 0.3) ** 2)), v = blast ? 3.2 + r() * 2.2 : (head ? (i === TOP || i === 4 ? 4.4 : 0.35) : 0.35 + near * (1 + power * 2.1)) * (burnt ? 0.25 : 1), X = P[i * 3] - P[0], Z = P[i * 3 + 2] - P[2]; kick(i, fx * 0.8 + dx * v - Z * spin, blast ? 2.2 + r() * 1.8 : f.k === 2 && i > 11 ? 0.8 : 0, fz * 0.8 + dz * v + X * spin); }
   const T = tool ? { p: tool.position.clone(), w: tool.position.clone(), q: V(), v: V(), len: 0.42, off: 0.12 + r() * 0.5 } : null; if (T) { T.q.set(0, 0, -T.len).applyQuaternion(tool.quaternion).add(T.p); T.v.copy(T.q); }
-  let t = 0, spare = 0, calm = 0, n = 0; const S = { done: false, step, get t() { return t; }, P };
+  let t = 0, spare = 0, calm = 0, n = 0; const big = FAT.map(v => v * size); const S = { done: false, step, get t() { return t; }, P };
   const probe = { x: 0, y: 0, z: 0 };
   function tick() {
     t += H; n++; const drag = t > 1.6 ? 0.955 : 0.994; let most = 0;
@@ -36,11 +36,11 @@ export function makeFall({ root, B, o, tool, space, limb, follow }) {
     if (clutch && t < strong + 0.3) for (const i of [7, 10]) { const k = 0.05; P[i * 3] += (P[6] * 0.6 + P[0] * 0.4 + dx * -0.12 - P[i * 3]) * k; P[i * 3 + 1] += (Math.min(hy, P[7]) - P[i * 3 + 1]) * k; P[i * 3 + 2] += (P[8] * 0.6 + P[2] * 0.4 + dz * -0.12 - P[i * 3 + 2]) * k; }
     for (let pass = 0; pass < 7; pass++) {
       if (s > 0) for (let q = 0; q < TONE.length; q++) { const [i, j, d0] = tone[q], k = q < 2 ? (knees ? Math.max(0, 1 - t / 0.12) : s) * 0.45 : s * 0.3; pull(i, j, d0, k); }
-      for (const R of RODS) { if (R.least) { if (gap(R.a, R.b) < R.l * R.least) pull(R.a, R.b, R.l * R.least, R.k); } else pull(R.a, R.b, R.l, R.k); }
+      for (const R of RODS) { if (R.least) { if (gap(R.a, R.b) < R.l * size * R.least) pull(R.a, R.b, R.l * size * R.least, R.k); } else pull(R.a, R.b, R.l * size, R.k); }
       facing(); for (const [i, j, k, sg] of [[11, 12, 13, 1], [14, 15, 16, 1], [5, 6, 7, -1], [8, 9, 10, -1]]) bend(i, j, k, sg);
-      for (const i of USED) { const k = i * 3; if (pass === 0 && (n + i) % 3 === 0 || n === 1 && !pass) floor[i] = space.floor(P[k], P[k + 2], P[k + 1] - FAT[i], 0.03); const g = floor[i] + FAT[i]; if (P[k + 1] < g) { P[k + 1] = g; const grip = 0.32; W[k] += (P[k] - W[k]) * grip; W[k + 2] += (P[k + 2] - W[k + 2]) * grip; W[k + 1] = Math.min(W[k + 1], g + 0.004); if (W[k + 1] < g) W[k + 1] = g; } }
+      for (const i of USED) { const k = i * 3; if (pass === 0 && (n + i) % 3 === 0 || n === 1 && !pass) floor[i] = space.floor(P[k], P[k + 2], P[k + 1] - big[i], 0.03); const g = floor[i] + big[i]; if (P[k + 1] < g) { P[k + 1] = g; const grip = 0.32; W[k] += (P[k] - W[k]) * grip; W[k + 2] += (P[k + 2] - W[k + 2]) * grip; W[k + 1] = Math.min(W[k + 1], g + 0.004); if (W[k + 1] < g) W[k + 1] = g; } }
     }
-    for (const i of USED) if ((n + i) % 2 === 0) { const k = i * 3; probe.x = P[k]; probe.y = P[k + 1] - FAT[i]; probe.z = P[k + 2]; if (space.push(probe, FAT[i], FAT[i] * 2)) { P[k] = probe.x; P[k + 2] = probe.z; } }
+    for (const i of USED) if ((n + i) % 2 === 0) { const k = i * 3; probe.x = P[k]; probe.y = P[k + 1] - big[i]; probe.z = P[k + 2]; if (space.push(probe, big[i], big[i] * 2)) { P[k] = probe.x; P[k + 2] = probe.z; } }
     if (T) { for (const [p, w] of [[T.p, T.w], [T.q, T.v]]) { c.copy(p).sub(w).multiplyScalar(0.992); w.copy(p); p.add(c); p.y -= 9.8 * H * H; } const held = t < T.off; for (let k = 0; k < 3; k++) { if (held) { T.p.set(P[30], P[31], P[32]); } c.copy(T.q).sub(T.p); const d = c.length() || 1; c.multiplyScalar((d - T.len) / d * (held ? 1 : 0.5)); T.q.sub(c); if (!held) T.p.add(c); for (const [p, w] of [[T.p, T.w], [T.q, T.v]]) { const g = space.floor(p.x, p.z, p.y, 0.02) + 0.025; if (p.y < g) { p.y = g; w.y = Math.max(w.y, g); w.x += (p.x - w.x) * 0.25; w.z += (p.z - w.z) * 0.25; } } } }
     calm = most < 0.0012 ? calm + 1 : 0; if (t > 1.2 && calm > 15 && t > (late < 9 ? late + 0.6 : 0) || t > 6) S.done = true;
   }
@@ -51,7 +51,7 @@ export function makeFall({ root, B, o, tool, space, limb, follow }) {
   function bend(i, j, k, sg) { v3(a, k, i); const d = a.length() || 1; a.divideScalar(d); v3(b, j, i); b.addScaledVector(a, -b.dot(a)); const h = b.dot(F) * sg; if (h < 0) { const e = -h * 0.35 * sg; P[j * 3] += F.x * e; P[j * 3 + 1] += F.y * e; P[j * 3 + 2] += F.z * e; } }
   const q0 = Q(), q1 = Q();
   function show() {
-    root.position.set(P[0], P[1] - 0.9, P[2]); root.quaternion.identity(); const pos = (i, k = i) => B[i].position.set(P[k * 3] - root.position.x, P[k * 3 + 1] - root.position.y, P[k * 3 + 2] - root.position.z); for (const i of USED) if (i !== TOP) pos(i);
+    root.position.set(P[0], P[1] - 0.9 * size, P[2]); root.quaternion.identity(); const pos = (i, k = i) => B[i].position.set((P[k * 3] - root.position.x) / size, (P[k * 3 + 1] - root.position.y) / size, (P[k * 3 + 2] - root.position.z) / size); for (const i of USED) if (i !== TOP) pos(i);
     frame(v3(a, 11, 14), v3(b, 2, 0), q0).multiply(restHip); B[0].quaternion.copy(q0); v3(b, 2, 0).normalize().multiplyScalar(0.65); b.add(v3(c, 4, 2).normalize().multiplyScalar(0.35)); v3(a, 5, 8); frame(a.clone(), b, q1).multiply(restChest); B[2].quaternion.copy(q1); follow(B, 1, 0, q0.clone().slerp(q1, 0.5)); follow(B, 3, 2);
     frame(v3(a, 5, 8).clone(), v3(b, TOP, 4), q0).multiply(restHead); B[4].quaternion.copy(q0); B[3].quaternion.slerp(q0, 0.4); facing(); const f0 = F.clone();
     for (const [n4, i, j, k, sg] of [[2, 11, 12, 13, 1], [3, 14, 15, 16, 1], [0, 5, 6, 7, -1], [1, 8, 9, 10, -1]]) { v3(a, k, i).normalize(); v3(b, j, i); b.addScaledVector(a, -b.dot(a)); limb(B, n4, b.multiplyScalar(12).addScaledVector(f0, sg * 0.25)); if (sg > 0) B[k].quaternion.multiply(q1.setFromAxisAngle(c.set(1, 0, 0), 0.55)); }

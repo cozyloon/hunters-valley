@@ -4,18 +4,19 @@
 import { EARLY } from '../js/rules/hunt.js';
 import { carry } from '../js/rules/ears.js';
 import { wages } from '../js/rules/shop.js';
+import { makeBot } from '../js/rules/bot.js';
 import { unpack, freeze, showMan, showDead, showDemon, slim, VERSION } from '../js/rules/wire.js';
 
 /** Milliseconds. LOAD: the longest wait for slow players. LATE: how long after the start somebody can still come in. AWAY: how long a broken line may take to come back. */
 export const LOAD = 45e3, COUNT = 3000, LATE = 60e3, AWAY = 60e3, STAY = 120e3, TICK = 50, FAR = 168;
 const IDLE = 30, near = (a, b, r) => Math.abs(a.x - b.x) < r && Math.abs(a.z - b.z) < r && Math.hypot(a.x - b.x, a.z - b.z) < r;
 /** How far away the things that belong to nobody are told. */
-const REACH = { moan: 60, roar: 75, lunge: 40, miss: 30, mark: 95, wound: 170, burnt: 90, caught: 90, sick: 90, rise: 120, spill: 150, trap: 110, demon: 150, alarm: 150, alight: 60, doused: 30, raised: 60 }, ALL = new Set(['banishing', 'banished', 'bolt', 'bounty']);
+const REACH = { moan: 60, roar: 75, lunge: 40, miss: 30, mark: 95, wound: 170, burnt: 90, caught: 90, sick: 90, rise: 120, spill: 150, burst: 120, surface: 40, bark: 90, scare: 130, blast: 260, smash: 90, knock: 30, decoy: 260, swarm: 60, leech: 14, trap: 110, demon: 150, alarm: 150, alight: 60, doused: 30, raised: 60 }, ALL = new Set(['banishing', 'banished', 'bolt', 'bounty']);
 
-/** spec: { code, mode, seed, seats: [{ token, name, who, load, team, acct }] }. hunt(spec) gives the rules. on.send(seat, message), on.shut(seat, why), on.pay(seat, result) returns what the player gets, or nothing. */
+/** spec: { code, mode, seed, seats: [{ token, name, who, load, team, acct, bot }] }. hunt(spec) gives the rules. on.send(seat, message), on.shut(seat, why), on.pay(seat, result) returns what the player gets, or nothing. */
 export function makeRoom({ spec, hunt, D, P, yard, now, on }) {
-  const seats = spec.seats.map(s => ({ ...s, on: false, off: now(), came: false, loaded: false, queue: [], seq: 0, credit: 0, quiet: 0, sent: new Map(), said: {}, seenAt: {}, past: [], watch: -1, ended: false })), H = hunt(spec), S = H.S; S.own = -1;
-  for (const s of seats) H.addMan(undefined, { ...s.load, team: s.team, name: s.name, who: s.who }); const born = now(); let phase = 'load', at = 0, t0 = 0, doneAt = 0, beats = 0;
+  const seats = spec.seats.map(s => ({ ...s, on: false, off: now(), came: false, loaded: !!s.bot, queue: [], seq: 0, credit: 0, quiet: 0, sent: new Map(), said: {}, seenAt: {}, past: [], watch: -1, ended: false })), H = hunt(spec), S = H.S; S.own = -1;
+  for (const s of seats) H.addMan(undefined, { ...s.load, team: s.team, name: s.name, who: s.who, bot: s.bot }); const bots = seats.map((s, i) => (s.bot ? makeBot(H, i, { yard, space: H.space, D }) : null)); const born = now(); let phase = 'load', at = 0, t0 = 0, doneAt = 0, beats = 0;
   const men = S.men, say = (i, m) => { if (seats[i].on) on.send(i, m); }, all = m => seats.forEach((s, i) => say(i, m)), mates = i => men.filter(o => o.i !== i && o.team === men[i].team);
   const waiting = () => ({ t: 'wait', in: seats.map(s => (s.loaded ? 2 : s.on ? 1 : 0)), left: Math.max(0, LOAD - (now() - born)) }), tellWait = () => { if (phase === 'load') all(waiting()); };
   const secs = () => Math.max(0, (S.T.time || 0) - S.t / 60);
@@ -39,34 +40,35 @@ export function makeRoom({ spec, hunt, D, P, yard, now, on }) {
   }
   /** Parts of the world that change seldom. Each is sent only when it is different from last time. */
   function world(i, c) {
-    const s = seats[i], m = men[i], b = H.club(m), w = { task: S.task, rite: S.task === 'rite' ? Math.floor(S.rite) : 0, took: S.yard.filter(q => !S.finds.some(f => f.id === q)), loot: S.finds.filter(f => f.k === 'bounty' || f.k === 'blade' && near(f, c, 60)).map(f => [f.id, f.x, f.y, f.z, f.k === 'blade' ? 1 : 0].map(v => Math.round(v * 100) / 100)), traps: S.traps.filter(q => near(q, c, 90)).map(q => [q.id, q.k, q.x, q.y, q.z, q.yaw, q.by, q.shut].map(v => (typeof v === 'number' ? Math.round(v * 100) / 100 : v))), fires: S.fires.map(f => f.id), out: S.out.size, bolts: S.bolts.map(q => [Math.round(q.x), Math.round(q.z), q.i, q.t]), done: [...b.done], mark: H.mark(m), scorch: S.scorch || 0, team: men.filter(o => o.team === m.team).map(o => [o.i, Math.round(o.hp), Math.round(o.max), o.away ? 3 : o.alive ? 0 : o.down ? 1 : 2]) }, r = {}; let any = false;
+    const s = seats[i], m = men[i], b = H.club(m), w = { task: S.task, rite: S.task === 'rite' ? Math.floor(S.rite) : 0, took: S.yard.filter(q => !S.finds.some(f => f.id === q)), loot: S.finds.filter(f => f.k === 'bounty' || f.k === 'blade' && near(f, c, 60)).map(f => [f.id, f.x, f.y, f.z, f.k === 'blade' ? 1 : 0].map(v => Math.round(v * 100) / 100)), flown: (yard.scares || []).flatMap((q, k) => (q.k === 'crows' && S.off[k] > S.t ? [k] : [])), traps: S.traps.filter(q => near(q, c, 90)).map(q => [q.id, q.k, q.x, q.y, q.z, q.yaw, q.by, q.shut].map(v => (typeof v === 'number' ? Math.round(v * 100) / 100 : v))), fires: S.fires.map(f => f.id), out: S.out.size, bolts: S.bolts.map(q => [Math.round(q.x), Math.round(q.z), q.i, q.t]), done: [...b.done], mark: H.mark(m), scorch: S.scorch || 0, team: men.filter(o => o.team === m.team).map(o => [o.i, Math.round(o.hp), Math.round(o.max), o.away ? 3 : o.alive ? 0 : o.down ? 1 : 2]) }, r = {}; let any = false;
     for (const k in w) { const j = JSON.stringify(w[k]); if (s.said[k] !== j) { s.said[k] = j; r[k] = k === 'fires' ? S.fires.map(f => [f.id, f.x, f.y, f.z, f.t]) : k === 'out' ? [...S.out] : w[k]; any = true; } } return any ? r : null;
   }
   function tell(i, ev) {
     const s = seats[i], m = men[i], c = eyes(i), r = { t: 's', n: S.t }; if (beats % 2 === 0) { r.a = s.seq; r.me = freeze(m, yard); r.left = Math.round(secs()); const w = world(i, c); if (w) r.w = w; if (m.sight > 0.01) r.see = H.seen(m).map(q => [Math.round(q.x), Math.round(q.y), Math.round(q.z), q.k === 'bolt' ? 1 : 0]); }
     if (c !== m) r.c = c.i; const L = []; for (const o of men) { if (o === m || seats[o.i].missing) continue; if (o.team === m.team || shows(i, c, o)) L.push(showMan(o)); } r.m = L; const Q = []; if (beats % 2 === 0) { for (const o of S.dead) { if (Math.abs(o.x - c.x) > FAR || Math.abs(o.z - c.z) > FAR) continue; const k = o.st === 'idle' || o.st === 'gone' ? `${o.st}${o.kneel > 0 && o.kneel < 1 ? o.kneel : ''}|${o.x.toFixed(2)}|${o.z.toFixed(2)}|${o.burn > 0}|${o.up > 0 ? o.up : 0}` : '' + S.t; if (s.sent.get(o.id) === k) continue; s.sent.set(o.id, k); Q.push(showDead(o)); } if (Q.length) r.d = Q; }
     const o = H.demon && H.demon.o; if (o && near(o, c, FAR) && (o.st !== 'gone' || s.gone !== true)) { r.b = showDemon(o); s.gone = o.st === 'gone'; if (S.stones.length) r.q = S.stones.map(p => [p.id, p.x, p.y, p.z, p.vx, p.vy, p.vz].map(v => Math.round(v * 100) / 100)); }
+    { const L = S.bombs.filter(p => near(p, c, 120)); if (L.length) r.o = L.map(p => [p.id, p.k, ...[p.x, p.y, p.z, p.vx, p.vy, p.vz].map(v => Math.round(v * 100) / 100), p.still ? 1 : 0]); const Z = S.swarms.filter(p => near(p, c, 70)); if (Z.length) r.h = Z.map(p => [p.id, ...[p.x, p.y, p.z].map(v => Math.round(v * 100) / 100)]); }
     const E = ev.filter(e => hears(i, c, e)).map(e => { const x = slim(e); if (x.x === undefined && e.i !== undefined && e.i !== i) { const q = men[e.i]; x.x = Math.round(q.x * 10) / 10; x.y = Math.round(q.y * 10) / 10; x.z = Math.round(q.z * 10) / 10; } return x; }); if (E.length) r.e = E; say(i, r);
   }
 
   // --- how it ends for each ---
   function finish(i, out) {
-    const s = seats[i], m = men[i]; if (s.ended) return; s.ended = true; if (!s.came) return; const r = { ...wages(P, m, out), out, id: spec.code + i, acct: s.acct, who: s.who, m: { kills: m.kills, heads: m.heads, men: m.men || 0, assists: m.assists, clues: m.clues, demons: m.demons, banished: m.banished, bounty: m.bounty, fired: m.fired, hits: Math.min(m.hits, m.fired), aid: m.aid, trap: m.trap, traps: m.traps, raised: m.raised }, secs: Math.round(S.t / 60), found: H.club(m).found };
+    const s = seats[i], m = men[i]; if (s.ended) return; s.ended = true; if (!s.came) return; const r = { ...wages(P, m, out), out, id: spec.code + i, acct: s.acct, who: s.who, m: { kills: m.kills, heads: m.heads, men: m.men || 0, bots: m.bots || 0, assists: m.assists, clues: m.clues, demons: m.demons, banished: m.banished, bounty: m.bounty, fired: m.fired, hits: Math.min(m.hits, m.fired), aid: m.aid, trap: m.trap, traps: m.traps, bomb: m.bomb, bombs: m.bombs, raised: m.raised }, secs: Math.round(S.t / 60), found: H.club(m).found };
     s.end = { t: 'end', out, lines: r.lines, sum: r.sum, m: r.m, secs: r.secs, found: r.found, exit: m.exit ? m.exit.name : '', boat: !!(m.exit && m.exit.boat) }; Promise.resolve(on.pay ? on.pay(i, r) : null).then(p => { if (p) s.end.purse = p.purse, s.end.record = p.record; say(i, s.end); }).catch(() => say(i, s.end));
   }
-  function check() { men.forEach((m, i) => { const s = seats[i]; if (s.missing || s.ended) return; if (m.away) finish(i, true); else if (!m.alive && !m.down) finish(i, false); }); if (phase === 'hunt' && seats.every(s => s.ended || s.missing)) { phase = 'done'; doneAt = now(); all({ t: 'over' }); } }
+  function check() { men.forEach((m, i) => { const s = seats[i]; if (s.missing || s.ended) return; if (m.away) finish(i, true); else if (!m.alive && !m.down) finish(i, false); }); if (phase === 'hunt' && seats.every(s => s.ended || s.missing || s.bot)) { phase = 'done'; doneAt = now(); all({ t: 'over' }); } }
 
   function run() {
     const want = Math.min(15, Math.floor((now() - t0) * 0.06) - S.t); if (want >= 15) t0 = now() - (S.t + 15) / 0.06; const ev = [];
     for (let k = 0; k < want; k++) {
-      H.step(seats.map((s, i) => { s.credit = Math.min(45, s.credit + 1); const n = Math.min(s.queue.length, s.queue.length > 9 ? 2 : 1, Math.floor(s.credit)); if (n) { s.quiet = 0; s.credit -= n; const L = s.queue.splice(0, n); s.seq += n; for (const q of L) q.back = S.t + 1 - q.seen; return L; } if (++s.quiet < IDLE) return []; s.credit = Math.max(0, s.credit - 1); return null; })); for (const e of S.ev) ev.push({ ...e });
+      H.step(seats.map((s, i) => { if (bots[i]) return [bots[i].think()]; s.credit = Math.min(45, s.credit + 1); const n = Math.min(s.queue.length, s.queue.length > 9 ? 2 : 1, Math.floor(s.credit)); if (n) { s.quiet = 0; s.credit -= n; const L = s.queue.splice(0, n); s.seq += n; for (const q of L) q.back = S.t + 1 - q.seen; return L; } if (++s.quiet < IDLE) return []; s.credit = Math.max(0, s.credit - 1); return null; })); for (const e of S.ev) ev.push({ ...e });
       if (S.over === 'lost' || S.over === 'left') S.over = seats.some(s => s.missing) ? '' : S.over; }
     seats.forEach((s, i) => { if (s.on && s.loaded && !s.missing) tell(i, ev); }); beats++; check();
   }
   return {
     H, seats, get phase() { return phase; }, get seconds() { return S.t / 60; }, get dead() { return phase === 'done' && (now() - doneAt > STAY || !seats.some(s => s.on)); },
-    join(m) { if (m.v !== VERSION) return 'old'; const i = seats.findIndex(s => s.token === m.token); if (i < 0) return 'none'; if (phase === 'done') return 'over'; const s = seats[i]; if (s.on) on.shut(i, 'twice'); s.on = true; s.came = true; s.sent.clear(); s.said = {}; s.seenAt = {}; s.gone = false; return i; },
-    greet(i) { const s = seats[i]; say(i, { t: 'hunt', you: i, mode: spec.mode, side: spec.side, seed: spec.seed, code: spec.code, phase, seats: seats.map((q, j) => ({ name: q.name, who: q.who, team: q.team, load: q.team === s.team ? q.load : { slots: q.load.slots }, ...(q.team === s.team && q.card ? { card: q.card } : {}) })), left: Math.max(0, LOAD - (now() - born)) }); if (s.end) say(i, s.end); tellWait(); },
+    join(m) { if (m.v !== VERSION) return 'old'; const i = seats.findIndex(s => !s.bot && s.token === m.token); if (i < 0) return 'none'; if (phase === 'done') return 'over'; const s = seats[i]; if (s.on) on.shut(i, 'twice'); s.on = true; s.came = true; s.sent.clear(); s.said = {}; s.seenAt = {}; s.gone = false; return i; },
+    greet(i) { const s = seats[i]; say(i, { t: 'hunt', you: i, mode: spec.mode, side: spec.side, seed: spec.seed, code: spec.code, phase, seats: seats.map((q, j) => ({ name: q.name, who: q.who, team: q.team, ...(q.bot ? { bot: 1 } : {}), load: q.team === s.team ? q.load : { slots: q.load.slots }, ...(q.team === s.team && q.card ? { card: q.card } : {}) })), left: Math.max(0, LOAD - (now() - born)) }); if (s.end) say(i, s.end); tellWait(); },
     text(i, m) {
       const s = seats[i]; if (!m || typeof m !== 'object') return; switch (m.t) {
         case 'ready': if (s.loaded) { if (phase === 'hunt') say(i, { t: 'go', again: 1 }); break; } if (phase === 'hunt' && s.missing && now() - t0 > LATE) { say(i, { t: 'bye', why: 'late' }); on.shut(i, 'late'); break; } s.loaded = true; if (phase === 'load') { tellWait(); if (seats.every(q => q.loaded)) count(); } else if (phase === 'count') say(i, { t: 'count', ms: Math.max(0, at - now()) }); else late(i); break;
@@ -80,8 +82,8 @@ export function makeRoom({ spec, hunt, D, P, yard, now, on }) {
     drop(i) { const s = seats[i]; if (!s.on) return; s.on = false; s.off = now(); s.queue.length = 0; if (phase === 'load') tellWait(); },
     /** Called about 20 times a second. */
     tick() {
-      const n = now(); if (phase === 'load') { const live = seats.filter(s => !s.gone2); if (n - born > LOAD) { if (live.some(s => s.loaded && s.on)) count(); else if (n - born > LOAD * 2) { phase = 'done'; doneAt = n; } } } else if (phase === 'count' && n >= at) begin();
-      else if (phase === 'hunt') { run(); seats.forEach((s, i) => { if (!s.on && !s.ended && !s.missing && n - s.off > AWAY) H.quit(men[i]); if (s.missing && n - t0 > LATE) { s.ended = true; } }); check(); if (!seats.some(s => s.on) && seats.every(s => n - s.off > AWAY)) { phase = 'done'; doneAt = n; } }
+      const n = now(); if (phase === 'load') { const live = seats.filter(s => !s.gone2 && !s.bot); if (n - born > LOAD) { if (live.some(s => s.loaded && s.on)) count(); else if (n - born > LOAD * 2) { phase = 'done'; doneAt = n; } } } else if (phase === 'count' && n >= at) begin();
+      else if (phase === 'hunt') { run(); seats.forEach((s, i) => { if (!s.bot && !s.on && !s.ended && !s.missing && n - s.off > AWAY) H.quit(men[i]); if (s.missing && n - t0 > LATE) { s.ended = true; } }); check(); if (!seats.some(s => s.on) && seats.every(s => s.bot || n - s.off > AWAY)) { phase = 'done'; doneAt = n; } }
     },
   };
 }

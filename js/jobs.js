@@ -4,5 +4,6 @@ import { build } from './bodies.js';
 import { person } from './people.js';
 import { meshVolumes, join } from './sdf.js';
 import { brute } from './brutebody.js';
+import { hound } from './houndbody.js';
 import { utter } from './voices.js';
-export const jobs = { paint, body: build, brute, person, volumes: (V, cell) => join([meshVolumes(V, cell)]), utter };
+export const jobs = { paint, body: build, brute, hound, person, volumes: (V, cell) => join([meshVolumes(V, cell)]), utter };

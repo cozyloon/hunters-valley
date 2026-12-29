@@ -12,6 +12,8 @@
     "carbine": { "sound": ["rifle", 0.93], "name": "Old carbine", "damage": 124, "mag": 1, "spare": 18, "cycle": 0.5, "full": 35, "none": 150, "least": 0.45, "speed": 330, "hip": 2.8, "aimed": 0.1, "moving": 1.1, "kick": 2.2, "insert": 1.0, "open": 0.7, "close": 0.6, "aimTime": 0.28, "noise": 85, "draw": 0.55, "butt": 34 },
     "long": { "sound": ["rifle", 0.82], "name": "Long rifle", "damage": 149, "mag": 1, "spare": 16, "cycle": 0.5, "full": 80, "none": 300, "least": 0.6, "speed": 530, "hip": 3.2, "aimed": 0.03, "moving": 1.3, "kick": 2.9, "insert": 1.25, "open": 0.85, "close": 0.8, "aimTime": 0.36, "noise": 100, "draw": 0.65, "butt": 36 },
     "scope": { "sound": ["rifle", 0.78], "name": "Far-sight rifle", "damage": 149, "mag": 1, "spare": 14, "cycle": 0.6, "full": 80, "none": 300, "least": 0.6, "speed": 533, "hip": 4.6, "aimed": 0.02, "moving": 1.6, "kick": 3.1, "insert": 1.6, "open": 1.2, "close": 1.1, "aimTime": 0.42, "noise": 100, "draw": 0.7, "butt": 34, "sway": 0.0024 },
+    "double": { "sound": ["rifle", 0.64], "name": "Double shotgun", "damage": 19, "pellets": 10, "cone": 3.1, "mag": 2, "spare": 16, "cycle": 0.6, "full": 8, "none": 28, "least": 0.1, "speed": 340, "hip": 1.6, "aimed": 0.6, "moving": 0.5, "kick": 3.9, "insert": 0.85, "open": 0.7, "close": 0.6, "aimTime": 0.3, "noise": 95, "draw": 0.6, "butt": 34, "wood": 0.6 },
+    "bow": { "sound": ["bow", 1], "name": "Hunting bow", "quiet": 1, "damage": 120, "mag": 1, "spare": 14, "cycle": 0.3, "full": 25, "none": 80, "least": 0.5, "speed": 74, "hip": 2.4, "aimed": 0.12, "moving": 1.0, "kick": 0.5, "insert": 1.2, "open": 0.35, "close": 0.35, "aimTime": 0.42, "noise": 13, "draw": 0.5, "butt": 18, "harm": "cut", "lasts": 4 },
     "shotgun": { "sound": ["rifle", 0.7], "name": "Break shotgun", "damage": 24, "pellets": 10, "cone": 2.6, "mag": 1, "spare": 16, "cycle": 0.5, "full": 9, "none": 32, "least": 0.12, "speed": 340, "hip": 1.6, "aimed": 0.5, "moving": 0.5, "kick": 3.4, "insert": 0.95, "open": 0.65, "close": 0.6, "aimTime": 0.28, "noise": 95, "draw": 0.55, "butt": 34 },
     "heavy": { "sound": ["revolver", 0.82], "name": "Planter's revolver", "damage": 107, "mag": 6, "spare": 18, "cycle": 0.95, "full": 22, "none": 95, "least": 0.4, "speed": 260, "hip": 2.2, "aimed": 0.12, "moving": 0.9, "kick": 3.0, "insert": 0.8, "open": 0.5, "close": 0.4, "aimTime": 0.22, "noise": 80, "draw": 0.42, "butt": 29 },
     "revolver": { "sound": ["revolver", 1], "name": "Army revolver", "damage": 91, "mag": 7, "spare": 21, "cycle": 0.72, "full": 20, "none": 90, "least": 0.4, "speed": 270, "hip": 2.0, "aimed": 0.12, "moving": 0.9, "kick": 2.3, "insert": 0.72, "open": 0.5, "close": 0.4, "aimTime": 0.2, "noise": 75, "draw": 0.4, "butt": 27 }
@@ -26,14 +28,32 @@
     "nails": { "name": "Cut nails", "text": "A tight bundle of nails. Less force, long bleeding.", "damage": 0.75, "cone": 0.8, "spare": 0.75, "harm": "cut", "lasts": 9 }
   },
   "knife": { "name": "Manna knife", "slash": { "damage": 62, "time": 0.62, "at": 0.2, "reach": 1.75, "cost": 12 }, "chop": { "damage": 135, "time": 1.15, "at": 0.55, "reach": 1.85, "cost": 28 }, "behind": 3, "noise": 4, "draw": 0.35 },
+  "arms": {
+    "axe": { "name": "Wood axe", "slash": { "damage": 105, "time": 0.95, "at": 0.34, "reach": 1.9, "cost": 20 }, "chop": { "damage": 240, "time": 1.5, "at": 0.72, "reach": 1.95, "cost": 38 }, "behind": 2, "noise": 6, "draw": 0.5 },
+    "hammer": { "name": "Quarry hammer", "blunt": 1, "slash": { "damage": 98, "time": 1.0, "at": 0.38, "reach": 1.85, "cost": 20 }, "chop": { "damage": 250, "time": 1.6, "at": 0.78, "reach": 1.9, "cost": 38 }, "behind": 2, "noise": 8, "draw": 0.55 }
+  },
   "toss": { "name": "Throwing knives", "count": 3, "most": 5, "damage": 130, "full": 14, "none": 40, "least": 0.6, "speed": 25, "time": 0.68, "at": 0.24, "noise": 4 },
   "butt": { "time": 0.7, "at": 0.22, "reach": 1.6, "cost": 12 },
+  "wood": { "thick": 0.18, "keep": 0.62, "times": 2 },
+  "scare": { "crows": 60, "shot": 40, "back": 150, "glass": 26, "creep": 11, "tins": 34 },
+  "bomb": {
+    "time": 0.8, "at": 0.4, "speed": 14,
+    "lamp": { "name": "Oil lamp", "text": "The lamp from your own belt. Throw it: it breaks, burns for a while, and lights up whatever comes.", "fires": 1, "burns": 16, "noise": 20 },
+    "flask": { "name": "Fire bottle", "text": "A bottle of kerosene and a rag. The ground burns where it breaks, and so does everybody who stands there.", "fires": 6, "burns": 13, "noise": 24 },
+    "dynamite": { "name": "Quarry stick", "text": "From the stone quarry. Throw it, and be somewhere else in three seconds. Nothing near it stays whole.", "fuse": 3.2, "damage": 420, "man": 170, "demon": 420, "reach": 5.5, "cut": 5, "noise": 130 },
+    "decoy": { "name": "Echo stone", "text": "A hollow stone with a cap inside. Where it lands it sounds like a rifle. The dead go to look, and so may others.", "noise": 90 }
+  },
   "zones": { "head": 9, "body": 1, "legs": 0.6 },
   "men": { "head": 3.85, "chest": 1, "belly": 0.92, "arms": 0.69, "legs": 0.62 },
   "dead": {
     "villager": { "health": 125, "walk": 0.75, "chase": 2.7, "damage": 24, "windup": 0.55, "swing": 1.25, "reach": 1.65 },
-    "cutter": { "health": 140, "walk": 0.7, "chase": 2.4, "damage": 38, "windup": 0.7, "swing": 1.5, "reach": 1.9 },
-    "torch": { "health": 125, "walk": 0.8, "chase": 2.9, "damage": 28, "windup": 0.6, "swing": 1.35, "reach": 1.8 }
+    "cutter": { "health": 140, "walk": 0.7, "chase": 2.4, "damage": 38, "windup": 0.7, "swing": 1.5, "reach": 1.9, "bleed": 0.6 },
+    "torch": { "health": 125, "walk": 0.8, "chase": 2.9, "damage": 28, "windup": 0.6, "swing": 1.35, "reach": 1.8, "burn": 0.35 },
+    "hound": { "health": 62, "walk": 1.3, "chase": 6.2, "damage": 19, "windup": 0.32, "swing": 0.85, "reach": 1.7, "bleed": 0.35, "pack": 18, "see": 22, "near": 4, "eyes": 0.7, "zones": { "head": 5, "body": 1, "legs": 0.8 } },
+    "pyre": { "health": 170, "walk": 0.8, "chase": 2.6, "damage": 26, "windup": 0.55, "swing": 1.25, "reach": 1.7, "burn": 0.5, "rush": 4.7, "burns": 9, "burst": 2.7, "heat": 45, "zones": { "head": 4, "body": 1, "legs": 0.6 } },
+    "swarm": { "health": 105, "walk": 0.7, "chase": 1.7, "damage": 18, "windup": 0.6, "swing": 1.4, "reach": 1.6, "keep": 9, "send": 8, "life": 13, "fly": 4.1, "stings": 7, "venom": 2.5, "see": 21 },
+    "iron": { "health": 800, "walk": 0.65, "chase": 2.6, "damage": 68, "windup": 0.85, "swing": 1.9, "reach": 2.3, "wide": 0.38, "stagger": 180, "eyes": 1.9, "leeches": 6, "zones": { "head": 4, "body": 0.6, "legs": 0.6 } },
+    "drowned": { "health": 120, "walk": 0, "chase": 3.3, "damage": 30, "windup": 0.42, "swing": 1.35, "reach": 1.75, "see": 9, "hold": 1.1, "again": 30 }
   },
   "senses": { "see": 17, "seeLow": 8, "cone": 0.35, "near": 2.2, "forget": 7 },
   "vault": { "low": 0.42, "high": 1.5, "time": 0.72, "climb": 0.62, "cost": 10, "deep": 1.75, "noise": 9 },
@@ -45,7 +65,8 @@
   "trap": {
     "arm": 1.6, "lay": 1.3,
     "jaws": { "name": "Boar jaws", "text": "Iron jaws on a chain. Whoever steps in is held fast and bleeds. It holds even Mahasohona for a breath or two, and it does not know its owner.", "damage": 60, "man": 45, "demon": 110, "wide": 0.5, "hold": 4, "cut": 9 },
-    "mine": { "name": "Nail pot", "text": "A clay pot of powder and nails with a string across the path. Tears apart whatever stands around it. Loud, and it does not know its owner.", "damage": 190, "man": 120, "demon": 280, "wide": 0.9, "reach": 3.4, "cut": 9, "noise": 95 }
+    "mine": { "name": "Nail pot", "text": "A clay pot of powder and nails with a string across the path. Tears apart whatever stands around it. Loud, and it does not know its owner.", "damage": 190, "man": 120, "demon": 280, "wide": 0.9, "reach": 3.4, "cut": 9, "noise": 95 },
+    "wire": { "name": "Bell wire", "text": "Thorned wire across the path, hung with tins. It scratches, it holds for a moment, and everybody hears who came. It does not know its owner.", "damage": 25, "man": 15, "demon": 5, "wide": 0.8, "hold": 1.3, "cut": 4, "noise": 50 }
   },
   "task": { "clues": 3, "laid": 6, "search": 2.2, "rite": 2.5, "banish": 90, "wave": 17, "waveSize": 3, "bounties": 2, "reveal": 5, "seeMen": 125, "whisper": 50, "strike": 3, "leave": 25, "alarm": 26, "exits": 3, "sight": 0.35, "raise": 5, "time": 2700, "clash": { "banish": 45, "wave": 13, "bounties": 1, "time": 900, "ring": 118 } }
 }
