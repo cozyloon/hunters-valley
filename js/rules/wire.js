@@ -1,0 +1,38 @@
+// What travels between a hunter's browser and the match server. Both sides use this file, so they cannot disagree.
+/** Rises whenever page and server would no longer understand each other. */
+export const VERSION = 'sohon-3a', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
+const TAU = Math.PI * 2;
+/** Input as it arrives after the journey. The browser plays by these rounded values too, so both get the same result. */
+export const round = q => ({ mx: Math.round(q.mx * 100) / 100, mz: Math.round(q.mz * 100) / 100, yaw: Math.round((((q.yaw % TAU) + TAU) % TAU) / TAU * 65535) / 65535 * TAU, pitch: Math.round(q.pitch * 10000) / 10000, b: q.b & 65535 });
+/** from: the number of the first step. seen: the step of the server that the picture showed. */
+export function pack(from, seen, list) {
+  const v = new DataView(new ArrayBuffer(10 + list.length * 8)); v.setUint8(0, 1); v.setUint32(1, from, true); v.setUint32(5, Math.max(0, seen), true); v.setUint8(9, list.length);
+  list.forEach((q, i) => { const p = 10 + i * 8; v.setUint16(p, q.b, true); v.setInt8(p + 2, Math.round(q.mx * 100)); v.setInt8(p + 3, Math.round(q.mz * 100)); v.setUint16(p + 4, Math.round(q.yaw / TAU * 65535), true); v.setInt16(p + 6, Math.round(q.pitch * 10000), true); }); return v.buffer;
+}
+export function unpack(buf) {
+  if (!(buf instanceof ArrayBuffer) || buf.byteLength < 10) return null; const v = new DataView(buf), n = v.getUint8(9); if (v.getUint8(0) !== 1 || n < 1 || n > 60 || buf.byteLength !== 10 + n * 8) return null;
+  const list = []; for (let i = 0; i < n; i++) { const p = 10 + i * 8, c = k => Math.max(-1, Math.min(1, v.getInt8(k) / 100)); list.push({ b: v.getUint16(p, true), mx: c(p + 2), mz: c(p + 3), yaw: v.getUint16(p + 4, true) / 65535 * TAU, pitch: Math.max(-1.5, Math.min(1.5, v.getInt16(p + 6, true) / 10000)) }); } return { from: v.getUint32(1, true), seen: v.getUint32(5, true), list };
+}
+const r2 = v => Math.round(v * 100) / 100, r4 = v => Math.round(v * 10000) / 10000;
+/** Everything that a hunter's own next step depends on, in this order. */
+const OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'low', 'ground', 'alive', 'sta', 'rest', 'calm', 'slot', 'next', 'act', 'at', 'stage', 'stop', 'struck', 'aim', 'was', 'aid', 'trap', 'traps', 'walked', 'sprint', 'bleed', 'burn', 'venom', 'caught', 'sight', 'bounty', 'reveal', 'leave', 'held', 'away', 'down', 'rung', 'swing', 'kills', 'heads', 'men', 'clues', 'demons', 'banished', 'raised', 'fired', 'hits', 'hurt'];
+export function freeze(m, yard) { return [OWN.map(k => { const v = m[k]; return typeof v === 'number' ? r4(v) : typeof v === 'boolean' ? +v : v ?? 0; }), m.bars.map(r2), m.caps, m.slots.filter(k => m.guns[k]).map(k => [m.guns[k].mag, m.guns[k].spare]), m.vault ? { ...m.vault } : 0, m.ladder ? yard.ladders.indexOf(m.ladder) : -1, m.on ? (m.on.o ? { k: 'raise', i: m.on.o.i } : { k: m.on.k, id: m.on.id }) : 0]; }
+const YES = new Set(['ground', 'alive', 'sprint', 'held', 'away', 'down']);
+export function thaw(m, a, S, yard) { OWN.forEach((k, i) => { m[k] = YES.has(k) ? !!a[0][i] : a[0][i]; }); if (!m.act) m.act = ''; m.bars = [...a[1]]; m.caps = [...a[2]]; m.hp = m.bars.reduce((x, y) => x + y, 0); m.max = m.caps.reduce((x, y) => x + y, 0); m.slots.filter(k => m.guns[k]).forEach((k, i) => { m.guns[k].mag = a[3][i][0]; m.guns[k].spare = a[3][i][1]; }); m.vault = a[4] ? { ...a[4] } : null; m.ladder = a[5] >= 0 ? yard.ladders[a[5]] : null; const o = a[6]; m.on = !o ? null : o.k === 'raise' ? { k: 'raise', o: S.men[o.i] } : o.k === 'clue' ? S.clues[o.id] : { k: o.k }; }
+
+const ACTS = ['', 'draw', 'stow', 'shot', 'cycle', 'load', 'aid', 'bind', 'douse', 'lay', 'clue', 'rite', 'raise', 'slash', 'chop', 'butt'];
+/** Another hunter, as far as one can see them. */
+export const showMan = m => [m.i, r2(m.x), r2(m.y), r2(m.z), r2(m.yaw), r2(m.pitch), r2(m.low), m.slot, (m.alive ? 1 : 0) | (m.sprint ? 2 : 0) | (m.down ? 4 : 0) | (m.ladder ? 8 : 0) | (m.vault ? 16 : 0) | (m.burn > 0 ? 32 : 0) | (m.bounty ? 64 : 0) | (m.away ? 128 : 0) | (m.ground ? 256 : 0), ACTS.indexOf(m.act), r2(m.at), r2(m.aim), Math.round(m.hp), r2(m.sight)];
+export const readMan = a => ({ i: a[0], x: a[1], y: a[2], z: a[3], yaw: a[4], pitch: a[5], low: a[6], slot: a[7], alive: !!(a[8] & 1), sprint: !!(a[8] & 2), down: !!(a[8] & 4), ladder: !!(a[8] & 8), vault: !!(a[8] & 16), burn: a[8] & 32 ? 1 : 0, bounty: a[8] & 64 ? 1 : 0, away: !!(a[8] & 128), ground: !!(a[8] & 256), act: ACTS[a[9]] || '', at: a[10], aim: a[11], hp: a[12], sight: a[13] });
+const ST = ['idle', 'roam', 'seek', 'chase', 'swing', 'hit', 'gone'], KIND = ['villager', 'cutter', 'torch'];
+/** One of the dead. */
+export const showDead = o => { const a = [o.id, KIND.indexOf(o.kind), ST.indexOf(o.st), r2(o.x), r2(o.y), r2(o.z), r2(o.yaw), r2(o.sp), r2(o.kneel), r2(o.up), o.burn > 0 ? 1 : 0, o.t | 0]; if (o.st === 'hit') a.push(o.stun, r2(o.px || 0), r2(o.pz || 0)); if (o.st === 'gone' && o.fall) a.push(r2(o.fall.x || 0), r2(o.fall.z || 0), o.fall.head ? 1 : 0, r2(o.fall.y || 0)); return a; };
+export const readDead = a => { const st = ST[a[2]], o = { id: a[0], kind: KIND[a[1]], st, x: a[3], y: a[4], z: a[5], yaw: a[6], sp: a[7], kneel: a[8], up: a[9], burn: a[10], t: a[11] }; if (st === 'hit') { o.stun = a[12]; o.px = a[13]; o.pz = a[14]; } if (st === 'gone' && a.length > 12) o.fall = { x: a[12], z: a[13], head: !!a[14], y: a[15] }; return o; };
+export const showDemon = o => [o.st, r2(o.t), r2(o.x), r2(o.y), r2(o.z), r2(o.yaw), r2(o.sp), o.burn > 0 ? 1 : 0, o.rage > 0 ? 1 : 0, Math.round(o.hp)];
+export const readDemon = a => ({ st: a[0], t: a[1], x: a[2], y: a[3], z: a[4], yaw: a[5], sp: a[6], burn: a[7], rage: a[8], hp: a[9] });
+export const slim = o => { const r = {}; for (const k in o) { const v = o[k]; if (v !== undefined && v !== '') r[k] = typeof v === 'number' ? r2(v) : v; } return r; };
+/** Makes sure that what somebody wants to carry exists and may be carried. P: data/shop.json. */
+export function fit(l, P) {
+  const g = [0, 1].map(k => { const q = l && Array.isArray(l.slots) && l.slots[k]; return typeof q === 'string' && Object.hasOwn(P.guns, q) && P.guns[q].slot === k ? q : ['rifle', 'revolver'][k]; }), n = (v, m) => Math.max(0, Math.min(m, Math.floor(Number(v) || 0))), t = l && typeof l.trap === 'string' && Object.hasOwn(P.traps, l.trap) ? l.trap : '';
+  return { slots: [...g, 'knife'], ammo: g.map((k, i) => { const a = l && Array.isArray(l.ammo) && l.ammo[i]; return typeof a === 'string' && Object.hasOwn(P.ammo[k] || {}, a) ? a : ''; }), aid: n(l && l.aid, P.aid.most), trap: t, traps: t ? n(l.traps, P.traps[t].most) : 0 };
+}

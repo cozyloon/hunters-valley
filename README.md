@@ -4,8 +4,9 @@ A first-person hunt for computer and phone browsers. Sri Lanka, 1896: the dead o
 
 - `npm start` runs the game and its server with Cloudflare's Wrangler at http://127.0.0.1:8120/ (`npm run plain` does without it, but shows no online count), `npm test` checks the rules and the accounts.
 - No build step. `docs/PLAN.md` holds the plan and its stages. The numbers of every fight are in `data/hunt.json`. Prices, hunters, guns and which rounds fit them are in `data/shop.json`. The money is earned in hunts only and is kept in the browser until the server decides hunts (stage 3).
-- `js/rules/` holds the rules without graphics or sound, so the match server can run the same files later.
-- `server/` is the game's own Cloudflare Worker: Google sign-in and records. Guests are kept only in their browser.
+- `js/rules/` holds the rules without graphics or sound, and the match server runs the same files.
+- `server/` is the game's own Cloudflare Worker: Google sign-in, records and money (`accounts.js`), teams and the search (`gate.js`), and the hunts themselves (`room.js`). Guests are kept only in their browser.
+- Online: `js/net.js` holds the lines, `js/online.js` shows a hunt as the server tells it, `js/match.js` runs the screens from "Hunt found" to the end, `js/party.js` the lobby and team voice. When page and server no longer fit together, raise `VERSION` in `js/rules/wire.js`.
 
 ## Signing in with Google
 

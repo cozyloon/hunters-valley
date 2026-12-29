@@ -2,6 +2,8 @@
 // No page or storage here, so the server can use the same rules later. A "store" is plain data; every function changes it and says whether it could.
 const whole = (v, most = 1e9) => Math.max(0, Math.min(most, Math.floor(Number(v) || 0)));
 
+/** How many different hunters there are. */
+export const PEOPLE_COUNT = 6;
 export const open = P => tidy({ money: P.start, men: P.hunters.map(() => null), stock: {}, who: 0 }, P);
 const bring = (P, i) => ({ gear: [...P.hunters[i].gear], aid: P.hunters[i].aid, ammo: ['', ''], trap: '', traps: 0, hunts: 0 });
 const held = (P, m) => { const k = Object.hasOwn(P.traps, String(m.trap)) ? m.trap : '', n = k ? whole(m.traps, P.traps[k].most) : 0; return { trap: n ? k : '', traps: n }; };
@@ -21,6 +23,11 @@ export function bandage(s, P) { const m = s.men[s.who]; if (!m || m.aid >= P.aid
 /** One more trap. A hunter carries one kind: the other kind is sold back for what it cost. */
 export function snare(s, P, k) { const m = s.men[s.who], T = P.traps[k]; if (!m || !T || m.trap === k && m.traps >= T.most) return false; const back = m.trap && m.trap !== k ? m.traps * P.traps[m.trap].price : 0; if (s.money + back < T.price) return false; s.money += back - T.price; m.traps = (m.trap === k ? m.traps : 0) + 1; m.trap = k; return true; }
 /** What a hunt paid, line by line. m: the hunter from the rules. out: got away alive. */
-export function wages(P, m, out) { const W = P.pay, k = out ? 1 : W.dead, L = [['The dead', (m.kills * W.kill + m.heads * W.head) * k], ['Traces', m.clues * W.clue * k], ['Mahasohona', m.demons * W.demon * k + m.banished * W.banished * k], ['Bounty', out ? m.bounty * W.bounty : 0], ['Escape', out ? W.escape : 0]].map(([n, v]) => [n, Math.round(v)]).filter(l => l[1] > 0); return { lines: L, sum: L.reduce((a, l) => a + l[1], 0) }; }
-/** After a hunt. The dead leave everything behind. */
-export function settle(s, P, m, out) { const w = wages(P, m, out), i = s.who; s.money = whole(s.money + w.sum); if (out) { s.men[i].aid = Math.min(P.aid.most, m.aid); Object.assign(s.men[i], held(P, m)); s.men[i].hunts++; } else s.men[i] = P.hunters[i].price ? null : bring(P, i); if (!s.men[s.who]) s.who = s.men.findIndex(Boolean); if (out && !P.hunters[i].price) s.men[i].aid = Math.max(s.men[i].aid, P.hunters[i].aid); return w; }
+export function wages(P, m, out) { const W = P.pay, k = out ? 1 : W.dead, L = [['The dead', (m.kills * W.kill + m.heads * W.head) * k], ['Hunters', (m.men || 0) * (W.man || 0) * k], ['Traces', m.clues * W.clue * k], ['Mahasohona', m.demons * W.demon * k + m.banished * W.banished * k], ['Bounty', out ? m.bounty * W.bounty : 0], ['Escape', out ? W.escape : 0]].map(([n, v]) => [n, Math.round(v)]).filter(l => l[1] > 0); return { lines: L, sum: L.reduce((a, l) => a + l[1], 0) }; }
+/** What a hunter takes along, in the way the hunt wants it. */
+export const pack = (s, i = s.who) => { const m = s.men[i]; return m && { slots: [...m.gear, 'knife'], aid: m.aid, ammo: [...m.ammo], trap: m.trap, traps: m.traps }; };
+/** Everything a player may do with money, by name. The server runs the same list for those who are signed in. */
+export const DEEDS = { hire, choose, equip, fill, bandage, snare };
+export function deed(s, P, d) { return Array.isArray(d) && Object.hasOwn(DEEDS, String(d[0])) && d.slice(1).every(v => typeof v === 'number' || typeof v === 'string' && v.length < 20) ? DEEDS[d[0]](s, P, ...d.slice(1)) : false; }
+/** After a hunt. The dead leave everything behind. i: who went. */
+export function settle(s, P, m, out, i = s.who) { const w = wages(P, m, out); if (!s.men[i]) { s.money = whole(s.money + w.sum); return w; } s.money = whole(s.money + w.sum); if (out) { s.men[i].aid = Math.min(P.aid.most, m.aid); Object.assign(s.men[i], held(P, m)); s.men[i].hunts++; } else s.men[i] = P.hunters[i].price ? null : bring(P, i); if (!s.men[s.who]) s.who = s.men.findIndex(Boolean); if (out && !P.hunters[i].price) s.men[i].aid = Math.max(s.men[i].aid, P.hunters[i].aid); return w; }

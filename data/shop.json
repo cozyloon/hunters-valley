@@ -29,5 +29,5 @@
   },
   "traps": { "jaws": { "price": 25, "most": 2 }, "mine": { "price": 40, "most": 2 } },
   "aid": { "price": 12, "most": 3 },
-  "pay": { "kill": 2, "head": 1, "clue": 20, "demon": 120, "banished": 80, "bounty": 150, "escape": 30, "dead": 0.5 }
+  "pay": { "kill": 2, "head": 1, "man": 40, "clue": 20, "demon": 120, "banished": 80, "bounty": 150, "escape": 30, "dead": 0.5 }
 }

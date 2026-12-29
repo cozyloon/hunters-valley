@@ -57,8 +57,8 @@ export function makeSpace(yard) {
   const steps = (F, i, j) => { const u = i - F.i, v = j - F.j; return u < 0 || v < 0 || u >= WIN || v >= WIN ? 65535 : F[v * WIN + u]; };
   /** Which way to walk from (x, z) to get to (tx, tz): sets way[0], way[1]. False if there is no way, or it is too far. */
   const way = [0, 0];
-  function lead(x, z, tx, tz) {
-    { const l = Math.hypot(tx - x, tz - z); if (l < 14 && l > 0.01 && open(x, z, tx, tz, l)) { way[0] = (tx - x) / l; way[1] = (tz - z) / l; return true; } }
+  function lead(x, z, tx, tz, stroll) {
+    { const l = Math.hypot(tx - x, tz - z); if (l < 14 && l > 0.01 && open(x, z, tx, tz, l)) { way[0] = (tx - x) / l; way[1] = (tz - z) / l; return true; } if (stroll) return false; } // only a few steps for no reason: not worth a search
     const F = field(tx, tz), i = ci(x), j = ci(z); let b = steps(F, i, j), bi = i, bj = j; if (b === 0) { const l = Math.hypot(tx - x, tz - z) || 1; way[0] = (tx - x) / l; way[1] = (tz - z) / l; return true; }
     for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const a = i + u, e = j + v, f = steps(F, a, e); if (f >= b) continue; if ((Math.abs(u) > 1 || Math.abs(v) > 1 || u && v) && !clear(i, j, a, e)) continue; b = f; bi = a; bj = e; }
     if (b === 65535 || bi === i && bj === j) return false; const X = cx(bi) - x, Z = cx(bj) - z, l = Math.hypot(X, Z) || 1; way[0] = X / l; way[1] = Z / l; return true;

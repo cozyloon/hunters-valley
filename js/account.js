@@ -1,8 +1,9 @@
 // "Continue with Google". Google's own script draws the button and gives the page a token. The game's server checks it.
 import { GOOGLE } from './config.js';
+import { cleanName } from './name.js';
 export const canGoogle = !!GOOGLE;
-/** The first name in Google's token, only to suggest it. Nothing is stored unless the player confirms it. */
-export function firstName(token) { try { const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)))); return String(c.given_name || c.name || '').replace(/[^\p{L}\p{M}\p{N} _.\-]/gu, '').trim().slice(0, 14); } catch { return ''; } }
+/** The name in Google's token, only to suggest it: the whole one if it fits, otherwise the first name. Nothing is stored unless the player confirms it. */
+export function googleName(token) { try { const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)))); const all = String(c.name || '').trim(); return cleanName(all && [...all].length <= 14 ? all : c.given_name || all); } catch { return ''; } }
 let script = null, told = () => {}, ready = false;
 const load = () => script ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client?hl=en'; s.async = true; s.onload = ok; s.onerror = () => { script = null; s.remove(); no(new Error('blocked')); }; document.head.append(s); });
 /** Puts the button into a box. then(token) is called once the player has chosen an account. */

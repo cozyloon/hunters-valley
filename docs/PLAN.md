@@ -119,9 +119,9 @@ The last three are our own plan. No reliable table of the original's bosses coul
 | Longest time | About 45 minutes | 15 minutes |
 | Ends | Get out through an exit | The same |
 
-**Online play, as asked for on 2026-12-29 (stage 3):**
+**Online play, as asked for on 2026-12-29 (built in stage 3):**
 
-- **How a hunt begins.** Searching shows a clock counting. Then "Hunt found", and everybody loads the valley. Whoever is ready waits, able to look round but not to move, and sees how many are still loading. When all are in, 3, 2, 1 is counted and everybody can move at the same moment. If somebody's connection is bad, the wait ends after a time limit (to be set when it is measured, about 45 seconds) and the hunt starts without them; they may still come in for a short while. The server keeps the clock. The original publishes no numbers for its waiting time, so ours are our own.
+- **How a hunt begins.** Searching shows a clock counting. Then "Hunt found", and everybody loads the valley. Whoever is ready waits, able to look round but not to move, and sees how many are still loading. When all are in, 3, 2, 1 is counted and everybody can move at the same moment. If somebody's connection is bad, the wait ends after a time limit (45 seconds) and the hunt starts without them; they may still come in for another 60 seconds. A full hunt of six starts at once, two or more teams after 20 seconds, and one team that nobody came to meet after 30. A player who searches alone keeps waiting, and can stop and hunt alone instead. The server keeps the clock. The original publishes no numbers for its waiting time, so ours are our own.
 - **Where a hunter is hit counts.** Head, chest, belly, arms and legs each take a different share, and the hit areas follow the body: standing, crouching, climbing. The values are looked up when this is built, and the server decides every hit.
 - **Killed by another hunter:** a screen shows who did it: their hunter, name, gun, kind of round, distance and where it hit. From there: watch a living teammate, or leave. Nobody can ever watch another team. Alone, it leads back to the lobby.
 - **Other hunters are heard** by the rules in `js/rules/ears.js` (built and tested in stage 2): shots up to 420 m, running 48 m, walking 30 m, loading 24 m, crouching 7 m; less through walls. The original has never published its distances, so these are ours.
@@ -129,7 +129,7 @@ The last three are our own plan. No reliable table of the original's bosses coul
 - **Bounties are seen by all.** While the boss is banished the map shows a growing scorch mark, black when it is over. Lightning keeps striking on the map near whoever carries a bounty, and Dark Sight shows it too. A bounty gives five seconds of stronger sight, used only while looking, that shows other hunters within 125 m. The mark at the left blinks red when another hunter is near (rules `seen`, `mark`, `bolts` in `js/rules/hunt.js`, tested with two hunters; it needs online play to be seen).
 - **Leaving.** 25 seconds at a boat or a horse cart. An enemy hunter in the exit stops the clock; the horse screams or the boat blows its horn when one comes near. Each hunter leaves alone; teammates outside stay in the hunt.
 
-The clash column follows the original's own announcement of October 2024 (15 minutes, one place, one bounty, faster banishing, teams of up to three). How many players it holds was not stated. The bounty hunt wiki page could not be read. Our mode names are plain words and can still change. Both need other hunters, so they come in stage 3.
+The clash column follows the original's own announcement of October 2024 (15 minutes, one place, one bounty, faster banishing, teams of up to three). How many players it holds was not stated. The bounty hunt wiki page could not be read. Our mode names are plain words and can still change. Both can be played online or alone. In ours six hunters fit in a clash as well.
 
 | | Hunters | Teams |
 |---|---|---|
@@ -197,7 +197,9 @@ Your own shot must show within 50 ms, and the game must be playable at 150 ms de
 
 ## 12. Running cost
 
-Cloudflare's free plan gives 100,000 requests and 13,000 GB-seconds a day. Incoming game messages count as one request per 20, and outgoing ones are free. Cloudflare's page does not clearly say the 20 to 1 rule covers the free plan, so stage 3 must measure it.
+Cloudflare's free plan gives 100,000 requests and 13,000 GB-seconds a day. Incoming game messages count as one request per 20, and outgoing ones are free. Cloudflare's page does not clearly say the 20 to 1 rule covers the free plan, so the bill of the first weeks has to show it.
+
+Measured in stage 3 on this computer with six players: 10 messages a second from each and about 6 to 8 kB a second to each. The server needs under a tenth of a second of computing for each second of play. A full 45-minute bounty hunt of six therefore costs about 8,100 requests and 340 GB-seconds, so about 12 of them fit in a free day, or about 35 clashes of 15 minutes. Waiting in the lobby costs almost nothing.
 
 My estimate for a 15-minute match, with 10 messages a second from each player:
 
