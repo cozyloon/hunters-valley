@@ -10,6 +10,7 @@ A first-person hunt for computer and phone browsers. Sri Lanka, 1896: the dead o
 
 - Languages: the page is written in English and `js/tongue.js` puts in the Sinhala of `data/si.json`. A new text needs a line there; `sd.missing` in the console lists what has none.
 - Loading: made shapes and sounds are kept in the browser (`js/made.js`). When `tests/made.test.mjs` fails, raise `MADE` as it says, or players keep the old shapes.
+- Speed: `js/grass.js` lights the grass per blade, `js/place.js` draws everything that grows in a few calls, hidden figures cost nothing (`js/gfx.js`), and `js/quality.js` makes the picture coarser before it gets jerky.
 - `js/coach.js` is the practice hunt, `js/layout.js` moves the touch buttons. `_headers` and `ratelimits` in `wrangler.jsonc` protect the published game.
 
 ## Signing in with Google

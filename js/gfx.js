@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import { TAU } from './math.js';
 export { THREE };
 
+// What is hidden needs no places worked out: hundreds of the dead keep their bones while nobody sees them. force (a parent has moved, or somebody asks) still does it.
+{ const O = THREE.Object3D.prototype, all = O.updateMatrixWorld; O.updateMatrixWorld = function (force) { if (this.visible || force) all.call(this, force); }; }
+
 const u = value => ({ value });
 /** Uniforms shared by every material. Changing one here changes the whole scene. */
 /** How far anybody can see, in metres. The same on every device, so that nobody sees further than another. */

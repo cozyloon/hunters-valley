@@ -70,9 +70,9 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 
 **Speed**
 - [x] Shorter loading. In Chrome on the test computer, high quality: first visit about 18 to 24 seconds (before: 21 to 24), later visits about 9 (before: 21 to 24). Later visits are quick once a visit has lasted about a minute
-- [ ] Fewer draw calls on phones. High quality needs about 200 to 290, inside the target of 350 (the 540 written here before was counted twice). Low quality needs about 200, the target for phones is 120
-- [x] Measure frame times. Test laptop with Intel Iris Xe graphics, other programs running, 1568 x 745: low 32, medium 18, high 11 pictures a second. The version before stage 7 gave 10 on high
-- [ ] **Raise those frame rates.** They are far below the plan on built-in graphics
+- [x] Fewer draw calls: about 85 to 225 on high (target 350), about 60 to 180 on low. Low is still above the phone target of 120 in the villages, about 120 elsewhere
+- [x] Faster pictures. Test laptop on battery (Intel Iris Xe), pictures a second before and after: automatic 35 and 60, low 49 and 60, medium 26 and 47, high 21 and 32
+- [ ] **Owner:** see how it runs on a real phone
 - [ ] Watch memory during a full 45-minute hunt. Four minutes of game time through many places stayed near 105 to 118 MB
 
 **Safety and cost**
