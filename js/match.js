@@ -26,14 +26,14 @@ export function makeMatch({ D, yard, space, others, party, note, sound, game }) 
       case 'count': clearInterval(tick); held = true; count(m.ms); game.play(true); break;
       case 'go': clearInterval(tick); $('#count').hidden = true; held = false; if (m.again) net.resume(); came = true; if (!end) game.play(false); break;
       case 's': if (net) { const a = net.me, x = a.x, y = a.y, z = a.z; net.text(m); game.moved(a.x - x, a.y - y, a.z - z); } break;
-      case 'end': if (end || !net) break; end = m; store(null); if (m.out || !living().length) setTimeout(over, m.out ? 1100 : 2600); else paintCard(); break;
+      case 'end': if (end || !net) break; end = m; store(null); if (m.out || !living().length) setTimeout(over, m.out ? 1100 : 3500); else paintCard(); break;
       case 'voice': party.voice.hear(m.d); break;
     }
   }
   function count(ms) { const t = performance.now() + ms, el = $('#count'); let was = 0; el.hidden = false; const go = () => { if (el.hidden || !held) return; const n = Math.ceil((t - performance.now()) / 1000); if (n !== was && n > 0) { was = n; el.firstElementChild.textContent = n; el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); sound.play('thud', { v: 0.9, rate: 0.7 }); } setTimeout(go, 60); }; go(); }
   function over() { if (!net) return; const e = end || { out: false, lines: [], sum: 0, m: {}, secs: Math.round(net.S.t / 60), found: net.S.found }, k = dead; stop(); game.over(e, k); }
   // --- after falling ---
-  function fell(e) { dead = killer(e, net.seats, D, net.you); card = 0; if (!living().length) return; setTimeout(() => { if (net && !net.me.alive && living().length) { document.body.classList.add('fallen'); game.free(); paintCard(); } }, 1900); }
+  function fell(e) { dead = killer(e, net.seats, D, net.you); card = 0; if (!living().length) return; setTimeout(() => { if (net && !net.me.alive && living().length) { document.body.classList.add('fallen'); game.free(); paintCard(); } }, 2700); }
   function paintCard() { if (!document.body.classList.contains('fallen')) return; fillKiller($('#fkill'), dead); const w = net.S.men[net.watched], L = living(); $('#fsay').textContent = net.me.down ? 'Your team can still raise you' : 'Nobody can raise you any more'; $('#fwatch').textContent = w && w !== net.me ? `Watching ${w.name}` : ''; $('#fnext').hidden = L.length < 2; }
   $('#fnext').onclick = () => { if (line) line.say({ t: 'watch' }); setTimeout(() => net && paintCard(), 200); }; $('#fleave').onclick = () => leave();
   /** Leaves the hunt for good. */
@@ -42,7 +42,7 @@ export function makeMatch({ D, yard, space, others, party, note, sound, game }) 
     enter, leave, get net() { return net; }, get held() { return held; }, get on() { return !!line; }, living, fell,
     raised() { dead = null; document.body.classList.remove('fallen'); game.play(false); },
     /** A few times a second. */
-    watch() { if (!net || !came) return; if (!net.me.alive && end && !end.out && !living().length && !card) { card = 1; setTimeout(over, 2200); } if (document.body.classList.contains('fallen')) { if (net.me.alive) this.raised(); else paintCard(); } },
+    watch() { if (!net || !came) return; if (!net.me.alive && end && !end.out && !living().length && !card) { card = 1; setTimeout(over, 3500); } if (document.body.classList.contains('fallen')) { if (net.me.alive) this.raised(); else paintCard(); } },
     /** The page was loaded again in the middle of a hunt. */
     again() { try { const r = JSON.parse(sessionStorage.getItem(K) || 'null'); if (r && Date.now() - r.at < 45 * 60e3) { enter({ room: r.room, token: r.token }); $('#gather h2 small').textContent = 'Back to the hunt'; return true; } } catch { /* nothing kept */ } return false; },
   };

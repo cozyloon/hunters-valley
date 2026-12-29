@@ -1,6 +1,6 @@
 // What travels between a hunter's browser and the match server. Both sides use this file, so they cannot disagree.
 /** Rises whenever page and server would no longer understand each other. */
-export const VERSION = 'sohon-4a', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
+export const VERSION = 'sohon-4b', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
 const TAU = Math.PI * 2;
 /** Input as it arrives after the journey. The browser plays by these rounded values too, so both get the same result. */
 export const round = q => ({ mx: Math.round(q.mx * 100) / 100, mz: Math.round(q.mz * 100) / 100, yaw: Math.round((((q.yaw % TAU) + TAU) % TAU) / TAU * 65535) / 65535 * TAU, pitch: Math.round(q.pitch * 10000) / 10000, b: q.b & 65535 });
@@ -15,12 +15,12 @@ export function unpack(buf) {
 }
 const r2 = v => Math.round(v * 100) / 100, r4 = v => Math.round(v * 10000) / 10000;
 /** Everything that a hunter's own next step depends on, in this order. */
-const OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'low', 'ground', 'alive', 'sta', 'rest', 'calm', 'slot', 'next', 'act', 'at', 'stage', 'stop', 'struck', 'aim', 'was', 'aid', 'knives', 'trap', 'traps', 'bomb', 'bombs', 'walked', 'sprint', 'bleed', 'burn', 'venom', 'caught', 'sight', 'bounty', 'reveal', 'leave', 'held', 'away', 'down', 'rung', 'swing', 'kills', 'heads', 'men', 'bots', 'assists', 'clues', 'demons', 'banished', 'raised', 'fired', 'hits', 'hurt'];
+const OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'low', 'ground', 'alive', 'sta', 'spent', 'rest', 'calm', 'slot', 'next', 'act', 'at', 'stage', 'stop', 'struck', 'aim', 'was', 'aid', 'knives', 'trap', 'traps', 'bomb', 'bombs', 'walked', 'sprint', 'bleed', 'burn', 'venom', 'caught', 'sight', 'bounty', 'reveal', 'leave', 'held', 'away', 'down', 'rung', 'swing', 'kills', 'heads', 'men', 'bots', 'assists', 'clues', 'demons', 'banished', 'raised', 'fired', 'hits', 'hurt'];
 export function freeze(m, yard) { return [OWN.map(k => { const v = m[k]; return typeof v === 'number' ? r4(v) : typeof v === 'boolean' ? +v : v ?? 0; }), m.bars.map(r2), m.caps, m.slots.filter(k => m.guns[k]).map(k => [m.guns[k].mag, m.guns[k].spare]), m.vault ? { ...m.vault } : 0, m.ladder ? yard.ladders.indexOf(m.ladder) : -1, m.on ? (m.on.o ? { k: 'raise', i: m.on.o.i } : { k: m.on.k, id: m.on.id }) : 0]; }
-const YES = new Set(['ground', 'alive', 'sprint', 'held', 'away', 'down']);
+const YES = new Set(['spent', 'ground', 'alive', 'sprint', 'held', 'away', 'down']);
 export function thaw(m, a, S, yard) { OWN.forEach((k, i) => { m[k] = YES.has(k) ? !!a[0][i] : a[0][i]; }); if (!m.act) m.act = ''; m.bars = [...a[1]]; m.caps = [...a[2]]; m.hp = m.bars.reduce((x, y) => x + y, 0); m.max = m.caps.reduce((x, y) => x + y, 0); m.slots.filter(k => m.guns[k]).forEach((k, i) => { m.guns[k].mag = a[3][i][0]; m.guns[k].spare = a[3][i][1]; }); m.vault = a[4] ? { ...a[4] } : null; m.ladder = a[5] >= 0 ? yard.ladders[a[5]] : null; const o = a[6]; m.on = !o ? null : o.k === 'raise' ? { k: 'raise', o: S.men[o.i] } : o.k === 'clue' ? S.clues[o.id] : { k: o.k }; }
 
-const ACTS = ['', 'draw', 'stow', 'shot', 'cycle', 'load', 'aid', 'bind', 'douse', 'lay', 'clue', 'rite', 'raise', 'slash', 'chop', 'butt', 'toss', 'hurl'];
+const ACTS = ['', 'draw', 'stow', 'shot', 'cycle', 'load', 'aid', 'bind', 'douse', 'lay', 'clue', 'rite', 'raise', 'slash', 'chop', 'butt', 'toss', 'hurl', 'poise'];
 /** Another hunter, as far as one can see them. */
 export const showMan = m => [m.i, r2(m.x), r2(m.y), r2(m.z), r2(m.yaw), r2(m.pitch), r2(m.low), m.slot, (m.alive ? 1 : 0) | (m.sprint ? 2 : 0) | (m.down ? 4 : 0) | (m.ladder ? 8 : 0) | (m.vault ? 16 : 0) | (m.burn > 0 ? 32 : 0) | (m.bounty ? 64 : 0) | (m.away ? 128 : 0) | (m.ground ? 256 : 0), ACTS.indexOf(m.act), r2(m.at), r2(m.aim), Math.round(m.hp), r2(m.sight)];
 export const readMan = a => ({ i: a[0], x: a[1], y: a[2], z: a[3], yaw: a[4], pitch: a[5], low: a[6], slot: a[7], alive: !!(a[8] & 1), sprint: !!(a[8] & 2), down: !!(a[8] & 4), ladder: !!(a[8] & 8), vault: !!(a[8] & 16), burn: a[8] & 32 ? 1 : 0, bounty: a[8] & 64 ? 1 : 0, away: !!(a[8] & 128), ground: !!(a[8] & 256), act: ACTS[a[9]] || '', at: a[10], aim: a[11], hp: a[12], sight: a[13] });

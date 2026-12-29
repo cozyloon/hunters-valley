@@ -3,7 +3,7 @@
   "hunter": {
     "bars": [50, 50, 25, 25], "walk": 3.7, "sprint": 5.7, "crouch": 1.8, "aim": 1.9, "jump": 4.6, "gravity": 14,
     "tall": 1.75, "low": 1.15, "eye": 1.62, "eyeLow": 1.0, "wide": 0.32,
-    "stamina": 100, "staminaRate": 18, "staminaWait": 1.2, "sprintCost": 6.5, "ladder": 2, "jumpCost": 14,
+    "stamina": 100, "staminaRate": 18, "staminaWait": 1.2, "staminaBack": 60, "spent": 0.72, "sprintCost": 6.5, "ladder": 2, "jumpCost": 14,
     "barWait": 6, "barRate": 4, "aid": 3, "aidHeals": 50, "aidTime": 3.2,
     "noise": { "walk": 7, "sprint": 14, "crouch": 1.6, "land": 9, "reload": 5, "ladder": 6 }
   },
@@ -27,10 +27,10 @@
     "ball": { "name": "Single ball", "text": "One heavy ball in place of the pellets. Reaches three times as far, if you can aim it.", "damage": 7.6, "pellets": 1, "cone": 0, "full": 3, "none": 2.4, "spare": 0.6 },
     "nails": { "name": "Cut nails", "text": "A tight bundle of nails. Less force, long bleeding.", "damage": 0.75, "cone": 0.8, "spare": 0.75, "harm": "cut", "lasts": 9 }
   },
-  "knife": { "name": "Manna knife", "slash": { "damage": 62, "time": 0.62, "at": 0.2, "reach": 1.75, "cost": 12 }, "chop": { "damage": 135, "time": 1.15, "at": 0.55, "reach": 1.85, "cost": 28 }, "behind": 3, "noise": 4, "draw": 0.35 },
+  "knife": { "name": "Manna knife", "slash": { "damage": 62, "time": 0.62, "at": 0.2, "reach": 1.75, "cost": 12 }, "chop": { "damage": 135, "time": 0.78, "at": 0.16, "reach": 1.95, "cost": 28 }, "behind": 3, "noise": 4, "draw": 0.35 },
   "arms": {
-    "axe": { "name": "Wood axe", "slash": { "damage": 105, "time": 0.95, "at": 0.34, "reach": 1.9, "cost": 20 }, "chop": { "damage": 240, "time": 1.5, "at": 0.72, "reach": 1.95, "cost": 38 }, "behind": 2, "noise": 6, "draw": 0.5 },
-    "hammer": { "name": "Quarry hammer", "blunt": 1, "slash": { "damage": 98, "time": 1.0, "at": 0.38, "reach": 1.85, "cost": 20 }, "chop": { "damage": 250, "time": 1.6, "at": 0.78, "reach": 1.9, "cost": 38 }, "behind": 2, "noise": 8, "draw": 0.55 }
+    "axe": { "name": "Wood axe", "slash": { "damage": 105, "time": 0.95, "at": 0.34, "reach": 1.9, "cost": 20 }, "chop": { "damage": 240, "time": 1.1, "at": 0.24, "reach": 1.95, "cost": 38 }, "behind": 2, "noise": 6, "draw": 0.5 },
+    "hammer": { "name": "Quarry hammer", "blunt": 1, "slash": { "damage": 98, "time": 1.0, "at": 0.38, "reach": 1.85, "cost": 20 }, "chop": { "damage": 250, "time": 1.2, "at": 0.26, "reach": 1.9, "cost": 38 }, "behind": 2, "noise": 8, "draw": 0.55 }
   },
   "toss": { "name": "Throwing knives", "count": 3, "most": 5, "damage": 130, "full": 14, "none": 40, "least": 0.6, "speed": 25, "time": 0.68, "at": 0.24, "noise": 4 },
   "butt": { "time": 0.7, "at": 0.22, "reach": 1.6, "cost": 12 },
