@@ -5,7 +5,7 @@ import { later } from './forge.js';
 import { settings } from './settings.js';
 
 /** How many takes there are of each recorded sound. */
-export const TAKES = { rifle: 2, revolver: 2, lever: 1, cock: 1, insert: 2, scream: 3, hurt: 6, moan: 8, roar: 4, lunge: 4, die: 5, earth: 6, gravel: 6, stonestep: 6, woodstep: 6, flesh: 4, skull: 2 };
+export const TAKES = { rifle: 2, revolver: 2, lever: 1, cock: 1, insert: 2, scream: 3, hurt: 6, moan: 8, roar: 4, lunge: 4, die: 5, earth: 6, gravel: 6, stonestep: 6, woodstep: 6, flesh: 4, skull: 2, crows: 4 };
 /** What is heard until a recording is there. */
 const MADE = { bark: ['bark0', 'bark1', 'bark2'], moan: ['moan0', 'moan1', 'moan2', 'moan3'], roar: ['roar0', 'roar1', 'roar2'], scream: ['die'], frog: ['frog0', 'frog1', 'frog2'], cricket: ['cricket0', 'cricket1', 'cricket2'] };
 

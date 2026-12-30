@@ -1,5 +1,5 @@
 // The credits: who made the game, and whose free work is in it. They roll by like the end of a film.
-const MAKER = 'Chathumal Sangeeth', DID = 'Idea, design and development', THANKS = 'Thank you for playing', BACK = 'Back to the valley', CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
+const MAKER = 'Chathumal Sangeeth', DID = 'Idea, design and development', THANKS = 'Thank you for playing', BACK = 'Back to the valley', CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/', BYSA = 'https://creativecommons.org/licenses/by-sa/4.0/';
 const heading = () => { const h = el('h1'), a = el('span', '', 'සොහොන් දඩයම'), b = el('small', '', 'Sohon Dadayama', 1); a.lang = 'si'; h.append(a, b); return h; };
 const SECTIONS = [
   ['The game', 'The demons come from Sri Lankan folk belief and are told freely here.', () => [['Story, hunters and places', LINE(MAKER)], ['Models, monsters and weapons', LINE(MAKER, 'Made in code for this game')], ['Programming and online play', LINE(MAKER)]]],
@@ -10,7 +10,8 @@ const SECTIONS = [
     ['Voices of the hunters', LINE('thebardofblasphemy', 'Grunts of male death and pain', 'https://opengameart.org/content/grunts-male-death-and-pain', 'CC0 1.0', CC0), LINE('qubodup', '15 vocal male strain/hurt/pain/jump sounds', 'https://opengameart.org/content/15-vocal-male-strainhurtpainjump-sounds', 'CC0 1.0', CC0)],
     ['Voices of the dead', LINE('artisticdude', 'Zombies Sound Pack', 'https://opengameart.org/content/zombies-sound-pack', 'CC0 1.0', CC0), LINE('Darsycho', 'Hungry ghoul', 'https://opengameart.org/content/hungry-ghoul', 'CC0 1.0', CC0), LINE('AntumDeluge', 'Undead Moans', 'https://opengameart.org/content/undead-moans', 'CC0 1.0', CC0)],
     ['Footsteps', LINE('Fantozzi', 'Fantozzi\'s Footsteps', 'https://opengameart.org/content/fantozzis-footsteps-grasssand-stone', 'CC0 1.0', CC0), LINE('Corsica_S', '42 Snow and Gravel Footsteps', 'https://opengameart.org/content/42-snow-and-gravel-footsteps', 'CC0 1.0', CC0)],
-    ['Blows', LINE('Independent.nu', '8 wet squish, slurp impacts', 'https://opengameart.org/content/8-wet-squish-slurp-impacts', 'CC0 1.0', CC0)]]],
+    ['Blows', LINE('Independent.nu', '8 wet squish, slurp impacts', 'https://opengameart.org/content/8-wet-squish-slurp-impacts', 'CC0 1.0', CC0)],
+    ['Crows', LINE('Manoj Karingamadathil', 'House Crow From Kuniyan Wetlands, Kerala', 'https://commons.wikimedia.org/wiki/File:House_Crow_From_Kuniyan_Wetlands,_Kerala_220507-000.wav', 'CC BY-SA 4.0', BYSA), LINE('Ganesh Mohan T', 'Crow 01', 'https://commons.wikimedia.org/wiki/File:Crow_01.wav', 'CC BY-SA 4.0', BYSA), LINE('Vis M', 'Crow 01a', 'https://commons.wikimedia.org/wiki/File:Crow_01a.wav', 'CC BY-SA 4.0', BYSA)]]],
   ['Letters and code', '', () => [['Letters', LINE('The Abhaya Libre Project Authors', 'Abhaya Libre', 'https://fonts.google.com/specimen/Abhaya+Libre', 'SIL Open Font License 1.1', 'vendor/ABHAYA-LIBRE-LICENSE.txt')], ['3D graphics', LINE('The three.js authors', 'three.js', 'https://threejs.org', 'MIT License', 'vendor/THREE-LICENSE.txt')]]],
   ['Services', '', () => [['Game server and team voice', LINE('Cloudflare')], ['Sign in', LINE('Google')]]],
 ];
