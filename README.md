@@ -31,6 +31,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 - Sinhala and English.
 - A practice hunt in nine steps, offered after the first login.
 - Keyboard and mouse, or touch buttons that can be moved and resized. Aim help on touch screens, and a choice to meet only the same kind of device.
+- Full screen on browsers that allow it, with a button in the menu and in the pause screen.
 - Picture quality that adapts to the device.
 
 Still to come: levels, traits, saved equipment and a leaderboard. See `docs/PENDING.md`.
