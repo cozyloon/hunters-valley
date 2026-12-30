@@ -21,7 +21,7 @@
     "revolver": { "size": "small", "sound": ["revolver", 1], "name": "Army revolver", "damage": 91, "mag": 7, "spare": 21, "cycle": 0.72, "full": 20, "none": 90, "least": 0.4, "speed": 270, "flat": 65, "hip": 2.0, "aimed": 0.12, "moving": 0.9, "kick": 2.3, "insert": 0.72, "open": 0.5, "close": 0.4, "aimTime": 0.2, "noise": 75, "draw": 0.4, "butt": 27 }
   },
   "ammo": {
-    "hard": { "name": "Hard rounds", "text": "Full metal jacket. Goes through wood and through the first body and keeps most of its strength. Reaches further.", "damage": 0.95, "full": 1.5, "none": 1.3, "spare": 0.85, "pierce": 1 },
+    "hard": { "name": "Hard rounds", "text": "Full metal jacket. Goes through wood, thin mud walls and the first body, and keeps most of its strength. Reaches further.", "damage": 0.95, "full": 1.5, "none": 1.3, "spare": 0.85, "pierce": 1 },
     "fast": { "name": "Fast rounds", "text": "Gets there sooner. Kicks harder, and there are fewer of them.", "speed": 1.35, "kick": 1.25, "spare": 0.7 },
     "fire": { "name": "Fire rounds", "text": "Weaker, but sets alight whatever it hits. A hunter bleeds, and burns until the fire is put out, and burnt health does not come back.", "damage": 0.8, "spare": 0.6, "harm": "burn", "lasts": 5 },
     "venom": { "name": "Poison rounds", "text": "Weaker, but the poison goes on working in the dead. A poisoned hunter cannot heal and sees badly. Useless against what was never alive.", "damage": 0.85, "spare": 0.6, "harm": "venom", "lasts": 8 },
@@ -36,6 +36,7 @@
   },
   "toss": { "name": "Throwing knives", "count": 3, "most": 5, "damage": 130, "full": 14, "none": 40, "least": 0.6, "speed": 25, "time": 0.68, "at": 0.24, "noise": 4 },
   "butt": { "time": 0.7, "at": 0.22, "reach": 1.6, "cost": 12 },
+  "mud": { "small": { "thick": [0, 0.34], "keep": [0, 0.65] }, "medium": { "thick": [0, 0.4], "keep": [0, 0.73] }, "long": { "thick": [0, 0.5], "keep": [0, 0.8] } },
   "wood": { "board": 0.16, "times": [3, 5], "tired": [12, 4], "stray": [0.05, 0.012], "small": { "thick": [0.18, 0.3], "keep": [0.63, 0.84] }, "medium": { "thick": [0.2, 0.36], "keep": [0.72, 0.87] }, "long": { "thick": [0.24, 0.42], "keep": [0.77, 0.9] } },
   "cage": { "dogs": { "near": 14, "creep": 6, "noise": 60 }, "hens": { "near": 9, "creep": 3.5, "noise": 45 }, "calm": 4, "burns": 14, "cry": 50 },
   "scare": { "crows": 60, "shot": 40, "back": 150, "glass": 26, "creep": 11, "tins": 34 },
