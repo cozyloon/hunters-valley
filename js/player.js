@@ -13,9 +13,9 @@ const gone = r => { if (r.why !== 'gone') return false; part(); return true; };
 
 // The purse: hunters, guns and money. A guest's stays in this browser. For those who are signed in the server has it, and this is a copy that runs ahead.
 const PK = 'sohon.purse', GUEST = 'sohon.guest', LEFT = 'sohon.left'; export const P = await (await fetch('data/shop.json')).json(); const had = load(PK, null);
-export const purse = had ? shop.tidy(had, P) : shop.open(P); export const keepPurse = () => store(PK, purse); keepPurse(); /* so that loading the page again does not bring another free hunter */ const swap = s => { for (const k in purse) delete purse[k]; Object.assign(purse, shop.tidy(s, P)); keepPurse(); };
+export const purse = had ? shop.tidy(had, P, player.record) : shop.open(P); export const keepPurse = () => store(PK, purse); keepPurse(); /* so that loading the page again does not bring another free hunter */ const swap = s => { for (const k in purse) delete purse[k]; Object.assign(purse, shop.tidy(s, P, player.record)); keepPurse(); };
 /** Told whenever the server has changed the purse. */ let told = () => {}; export const onPurse = f => { told = f; };
-/** Everything the player does with money goes through here: hire, choose, equip, fill, bandage, snare. */
+/** Everything the player does with money goes through here: hire, choose, equip, fill, bandage, snare, stash, and the saved sets. */
 export function spend(...d) { if (!shop.deed(purse, P, d)) return false; keepPurse(); if (player.key && player.synced !== false || starting) { const q = player.deeds, l = q[q.length - 1]; if (d[0] === 'choose' && l && l[0] === 'choose') q.pop(); q.push(d); keep(); } soon(); return true; }
 let timer = 0; const soon = () => { if (!player.key) return; clearTimeout(timer); timer = setTimeout(() => sync().catch(() => {}), 1500); };
 /** Sends what was done, takes back what the account has, and does again whatever has not been sent yet. */
@@ -26,7 +26,7 @@ let starting = false, going = null; export const sync = () => going ||= (async (
   }
 })().finally(() => { going = null; });
 /** A hunt played here is over: what it paid. */
-export function settle(m, out) { const who = purse.who, w = shop.settle(purse, P, m, out); keepPurse(); if (player.key && player.synced) { player.deeds.push(['hunt', { id: id16(), out: !!out, who, m: { kills: m.kills, heads: m.heads, clues: m.clues, demons: m.demons, banished: m.banished, bounty: m.bounty, aid: m.aid, trap: m.trap, traps: m.traps } }]); keep(); soon(); } return w; }
+export function settle(m, out) { const who = purse.who, w = shop.settle(purse, P, m, out); keepPurse(); if (player.key && player.synced) { player.deeds.push(['hunt', { id: id16(), out: !!out, who, m: { kills: m.kills, heads: m.heads, clues: m.clues, demons: m.demons, banished: m.banished, bounty: m.bounty, aid: m.aid, trap: m.trap, traps: m.traps, bomb: m.bomb, bombs: m.bombs } }]); keep(); soon(); } return w; }
 /** A hunt online is over: the server has already written it down. */
 export function settled(r) { if (r.purse) { const s = r.purse; for (const d of [...(player.batch ? player.batch.list : []), ...player.deeds]) d[0] === 'hunt' ? shop.settle(s, P, d[1].m, d[1].out, d[1].who) : shop.deed(s, P, d); swap(s); } if (r.record) take({ record: r.record }); told(); }
 

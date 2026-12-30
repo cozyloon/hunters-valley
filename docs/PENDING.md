@@ -1,12 +1,12 @@
 # What is still to do
 
-As of 29 December 2026. Stages 1 to 5 are finished. Stage 7 was built before stage 6, as the owner asked. The full plan is in [PLAN.md](PLAN.md). Each stage starts only after the owner says so, and is published only after approval.
+As of 31 December 2026. Stages 1 to 5 are finished. Stage 7 was built before stage 6, as the owner asked. The full plan is in [PLAN.md](PLAN.md). Each stage starts only after the owner says so, and is published only after approval.
 
 | Stage | State |
 |---|---|
 | 1. Feel, 2. The hunt, 3. Online, 4. The valley | Done |
 | 5. Voices and music | Done, except the spoken voices and new menu and boss music |
-| **6. Progress** | **Next** |
+| **6. Progress** | Levels, saved equipment and protection for beginners are built. Traits and the leaderboard come later |
 | **7. Finish** | Built, except the points still open below |
 | Later | Ideas, not promised |
 
@@ -24,32 +24,32 @@ As of 29 December 2026. Stages 1 to 5 are finished. Stage 7 was built before sta
 Goal: every hunt, won or lost, moves the player forward. Details of the original are looked up again before each part is built.
 
 **Levels**
-- [ ] Experience for traces, kills, banishing, bounties and getting out
-- [ ] Account level, which opens weapons and tools step by step
-- [ ] Hunter level, which is lost when that hunter dies
-- [ ] After a hunt, show what was earned and what is next
+- [x] Experience for traces, kills, banishing, bounties and getting out
+- [x] Account level, which opens weapons and tools step by step
+- [x] Hunter level, which is lost when that hunter dies
+- [x] After a hunt, show what was earned and what is next
 
-**Traits**
+**Traits** (later, when the owner says so)
 - [ ] A first set of about 10 to 15, with our own names and icons. Examples: quieter reload, faster bandage, longer running, better sight of traces
 - [ ] Trait points from hunter levels, and a page to choose them
 - [ ] The rules of the traits run on the server too, so nobody can cheat with them
 - [ ] Balance: a trait helps, but never decides a fight alone
 
 **Saved equipment**
-- [ ] Save a few sets of guns, tools and rounds, and buy a whole set with one tap
-- [ ] Clear message when a set costs more than the player has
+- [x] Save a few sets of guns, tools and rounds, and buy a whole set with one tap
+- [x] Clear message when a set costs more than the player has
 
 **Protection for beginners**
-- [ ] Until account level 5, a dead hunter and their gear are not lost
+- [x] Until account level 5, a dead hunter and their gear are not lost
 
-**Leaderboard**
+**Leaderboard** (later, when the owner says so)
 - [ ] Bounties, kills, deaths and headshots, for all time and for the week
 - [ ] Only hunts decided by the server count. Guests can look, but need Google sign-in to be listed
 - [ ] Each player sees their own place. Only the hunter name is shown, never the mail address
 
 **Saving**
-- [ ] Levels, traits and sets are kept with the account and survive signing out
-- [ ] Players from before stage 6 keep their money, hunters and record
+- [x] Levels and sets are kept with the account and survive signing out
+- [x] Players from before stage 6 keep their money, hunters and record
 
 **Done when:** all tests pass, an online hunt gives levels correctly, an old account is moved over safely, and the pages fit a phone at 568 x 320.
 

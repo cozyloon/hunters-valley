@@ -54,7 +54,7 @@ export function makeRoom({ spec, hunt, D, P, yard, now, on }) {
   // --- how it ends for each ---
   function finish(i, out) {
     const s = seats[i], m = men[i]; if (s.ended) return; s.ended = true; if (!s.came) return; const r = { ...wages(P, m, out), out, id: spec.code + i, acct: s.acct, who: s.man, m: { kills: m.kills, heads: m.heads, men: m.men || 0, bots: m.bots || 0, assists: m.assists, clues: m.clues, demons: m.demons, banished: m.banished, bounty: m.bounty, fired: m.fired, hits: Math.min(m.hits, m.fired), aid: m.aid, trap: m.trap, traps: m.traps, bomb: m.bomb, bombs: m.bombs, raised: m.raised, coins: m.coins, slots: m.slots, ammo: [0, 1].map(k => (m.tune[m.slots[k]] || {}).ammo || '') }, secs: Math.round(S.t / 60), found: H.club(m).found };
-    s.end = { t: 'end', out, lines: r.lines, sum: r.sum, m: r.m, secs: r.secs, found: r.found, exit: m.exit ? m.exit.name : '', boat: !!(m.exit && m.exit.boat) }; Promise.resolve(on.pay ? on.pay(i, r) : null).then(p => { if (p) s.end.purse = p.purse, s.end.record = p.record; say(i, s.end); }).catch(() => say(i, s.end));
+    s.end = { t: 'end', out, lines: r.lines, sum: r.sum, m: r.m, secs: r.secs, found: r.found, exit: m.exit ? m.exit.name : '', boat: !!(m.exit && m.exit.boat) }; Promise.resolve(on.pay ? on.pay(i, r) : null).then(p => { if (p) s.end.purse = p.purse, s.end.record = p.record, s.end.got = p.got; say(i, s.end); }).catch(() => say(i, s.end));
   }
   function check() { men.forEach((m, i) => { const s = seats[i]; if (s.missing || s.ended) return; if (m.away) finish(i, true); else if (!m.alive && !m.down) finish(i, false); }); if (phase === 'hunt' && seats.every(s => s.ended || s.missing || s.bot)) { phase = 'done'; doneAt = now(); all({ t: 'over' }); } }
 

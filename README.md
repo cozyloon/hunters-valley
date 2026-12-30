@@ -29,6 +29,9 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 - Physics for everything that falls: the dead and fallen hunters drop with real weight, pile up, and are moved again by bullets and explosions. Splinters, shards, empty cases and dropped guns tumble. Tins, bottles, clay pots, buckets and coconuts lie about to be kicked, shot and broken. It is picture only and never changes the rules (`js/weight.js`, `js/loose.js`, `js/fall.js`).
 - The fallen can be searched, and teammates can raise each other.
 - Rupees are earned in hunts only. Nothing can be bought with real money.
+- Levels: every hunt gives experience, also a lost one. The player's level opens better guns, rounds and traps step by step, and each hunter has a level of their own (`js/levels.js`, numbers in `data/shop.json`). Until level 5 a dead hunter and the guns are not lost.
+- Four places to save a set of equipment, and buy all of it with one press.
+- The dead break through the earth hand first and climb out, leaving a hole behind (`js/dead.js`, `js/graves.js`). A blade sticks for a moment, throws the body aside and comes back bloody.
 
 **Playing together**
 - Teams meet by a code or a link. Strangers who search for a duo or trio meet in one lobby, see each other, talk, and press Ready.
@@ -41,7 +44,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 - Full screen on browsers that allow it, with a button in the menu and in the pause screen.
 - Picture quality that adapts to the device.
 
-Still to come: levels, traits, saved equipment and a leaderboard. See `docs/PENDING.md`.
+Still to come: traits and a leaderboard. See `docs/PENDING.md`.
 
 ## Technologies
 
