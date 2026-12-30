@@ -65,7 +65,7 @@ Still to come: levels, traits, saved equipment and a leaderboard. See `docs/PEND
 | [Cloudflare Workers](https://workers.cloudflare.com) and Durable Objects | The published game, accounts, lobbies and hunts |
 | Cloudflare STUN | Helps the browsers of a team find each other for voice. The voice itself does not go through the server |
 | [Google Identity Services](https://developers.google.com/identity) | Optional sign-in |
-| [GitHub](https://github.com/cozyloon/sohon-dadayama) and GitHub Pages | The code, and an old address that forwards to the game |
+| [GitHub](https://github.com/cozyloon/hunters-valley) and GitHub Pages | The code, and an old address that forwards to the game |
 | ElevenLabs | Only prepared, for spoken story lines. The game does not use it |
 
 ## Free material and licences
@@ -126,4 +126,4 @@ The lines are in `data/story.json`. `node tools/speak.mjs` lists the ones withou
 ## Addresses
 
 - The game: https://sohon-dadayama.stormfist.workers.dev
-- https://cozyloon.github.io/sohon-dadayama/ (GitHub Pages, from `main`) only forwards to it: see the first script in `index.html`. The privacy page is readable at both.
+- https://cozyloon.github.io/hunters-valley/ (GitHub Pages, from `main`) only forwards to it: see the first script in `index.html`. The privacy page is readable at both.
