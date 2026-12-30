@@ -2,6 +2,7 @@
 import { THREE, mat, shader, FOG } from './gfx.js';
 import { J } from './bodies.js';
 import { forge, fill } from './forge.js';
+import { beastly, shaped } from './beast.js';
 import { REST, eul, follow, reach } from './dead.js';
 import { RIRI } from './rules/riri.js';
 import { clamp, damp, lerp, smooth } from './math.js';
@@ -10,7 +11,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THR
 /** Between keys: [time, x, y, z], ... */
 const key = (t, ...p) => { let i = 0; while (i < p.length - 1 && t > p[i + 1][0]) i++; const A = p[i], Z = p[Math.min(i + 1, p.length - 1)], u = Z[0] > A[0] ? smooth(0, 1, clamp((t - A[0]) / (Z[0] - A[0]))) : 1; return [1, 2, 3].map(k => lerp(A[k] || 0, Z[k] || 0, u)); };
 export function makeRed(scene, q) {
-  const g = new THREE.BufferGeometry(); g.boundingSphere = new THREE.Sphere(V(0, 1, 0), 3); let made = null; /* asked for once the menu stands, so that it never holds up the loading */ const ready = () => (made ||= forge('riri', q.hq ? 0.014 : 0.019, q.hq ? 0.0075 : 0.0105).then(r => fill(g, r)));
+  const g = new THREE.BufferGeometry(); g.boundingSphere = new THREE.Sphere(V(0, 1, 0), 3); let made = null; /* asked for once the menu stands, so that it never holds up the loading */ const ready = () => (made ||= shaped('riri', g).then(async L => { const all = [real, ...more], M = await Promise.all(all.map(f => beastly(f.own, !q.hq))); all.forEach((f, i) => { f.mesh.material = M[i]; }); g.setIndex(L[q.hq ? 0 : 1]); }).catch(e => { console.warn('The older body of Riri Yaka is used.', e); for (const n in g.attributes) g.deleteAttribute(n); return forge('riri', q.hq ? 0.014 : 0.019, q.hq ? 0.0075 : 0.0105).then(r => fill(g, r)); }));
   function body() {
     const own = { uAsh: { value: 0 }, uGone: { value: 0 }, uMelt: { value: 0 } };
     const M = mat({ vertexColors: true, roughness: 0.5 }, { key: 'red', uniforms: own, vHead: 'attribute float aM; varying float vM; varying vec3 vR;', vPos: 'vM = aM; vR = position;', fHead: 'varying float vM; varying vec3 vR; uniform float uAsh, uGone, uMelt; vec3 bN; float bR, bE;',
@@ -47,7 +48,7 @@ export function makeRed(scene, q) {
       root.position.set(x, y, z); qa.setFromAxisAngle(UP, yaw + Math.PI); if (tip) { qb.setFromAxisAngle(a.set(0, 0, 1), tip * 1.25); qa.multiply(qb); root.position.y += tip * 0.02; } root.quaternion.copy(qa);
       F.ash = damp(F.ash, st === 'ash' || st === 'gone' ? 1 : 0, 0.8, dt); own.uAsh.value = F.ash; F.gone = st === 'gone' ? Math.min(1, F.gone + dt / 3.2) : 0; own.uGone.value = F.gone; root.updateMatrixWorld(true);
     }
-    return { root, pose, F, bones: B, id: -1 };
+    return { root, mesh, own, pose, F, bones: B, id: -1 };
   }
   // red footprints, fading as they dry
   const many = 44, pg = new THREE.PlaneGeometry(0.2, 0.42).rotateX(-Math.PI / 2), pa = new THREE.InstancedBufferAttribute(new Float32Array(many), 1), pt = new Float32Array(many); pg.setAttribute('iA', pa); const pm = shader('varying vec2 vU; varying vec3 vP; varying float vA; attribute float iA; void main(){ vU = uv*2. - 1.; vA = iA; vec4 p = instanceMatrix*vec4(position,1.); vP = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }', `uniform sampler2D uNoise; varying vec2 vU; varying vec3 vP; varying float vA; ${FOG} void main(){ vec2 p = vU; float n = texture2D(uNoise, vP.xz*2.3).g, r = min(length((p - vec2(0., -.52))/vec2(.5,.3)), length((p - vec2(0., .12))/vec2(.66,.42))); for (int i = 0; i < 4; i++) { float f = float(i); r = min(r, length((p - vec2(-.6 + f*.4, .66 + .14*sin(f*1.05)))/vec2(.17,.2))); } float a = smoothstep(1.12, .7, r + (n - .5)*.7)*vA; if (a < .01) discard; gl_FragColor = vec4(withFog(vec3(.21,.006,.004), vP), a*.95);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`, {}, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), prints = new THREE.InstancedMesh(pg, pm, many); prints.count = 0; prints.frustumCulled = false; prints.renderOrder = 3; scene.add(prints); let pn = 0; const m4 = new THREE.Matrix4(), one = V(1, 1, 1);

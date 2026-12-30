@@ -2,13 +2,14 @@
 import { THREE, mat, Mesh3 } from './gfx.js';
 import { J } from './bodies.js';
 import { forge, fill } from './forge.js';
+import { beastly, shaped } from './beast.js';
 import { REST, eul, follow, reach } from './dead.js';
 import { DEMON } from './rules/demon.js';
 import { clamp, damp, lerp, smooth } from './math.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), SX = 1.86, SY = 1.66, SZ = 1.76, SKULL = V(0, 1.625, -0.02);
 export function makeBrute(scene, q) {
-  const own = { uAsh: { value: 0 }, uGone: { value: 0 }, uHot: { value: 0 } }, g = new THREE.BufferGeometry(); g.boundingSphere = new THREE.Sphere(V(0, 1, 0), 3.6); const ready = forge('brute', q.hq ? 0.0175 : 0.026, q.hq ? 0.0085 : 0.013).then(r => fill(g, r));
+  const own = { uAsh: { value: 0 }, uGone: { value: 0 }, uHot: { value: 0 } }, g = new THREE.BufferGeometry(); g.boundingSphere = new THREE.Sphere(V(0, 1, 0), 3.6); 
   const M = mat({ vertexColors: true, roughness: 0.7 }, { key: 'brute', uniforms: own, vHead: 'attribute float aM; varying float vM; varying vec3 vR;', vPos: 'vM = aM; vR = position;', fHead: 'varying float vM; varying vec3 vR; uniform float uAsh, uGone, uHot; vec3 bN; float bR, bE;',
     fColor: /* glsl */`{ float m = floor(vM + .5); vec3 c = diffuseColor.rgb; vec4 a = texture2D(uNoise, vR.xy*1.3 + vR.z*1.1), b = texture2D(uNoise, vR.zy*4.1 + vR.x*3.3), d = texture2D(uNoise, vR.xy*13. + vR.z*9.); bN = vec3(0.); bR = .62; float w = texture2D(uNoise, vR.xy*.9 + vR.z*.7).g*.6 + b.r*.4; bE = 0.;
       if (m < .5) { float scar = smoothstep(.022, .0, abs(texture2D(uNoise, vR.xy*1.5 + vR.z*.8).g - .47)); c = c*(1.3 + 1.6*a.r + .5*(d.g - .5)) + vec3(.035,.03,.026)*(.4 + a.r); c = mix(c, vec3(.36,.33,.29), smoothstep(.48,.72,b.g)*.6); c = mix(c, vec3(.14,.022,.014), scar*.8); bR = mix(.62, .34, smoothstep(.5,.7,a.g)); bN = (d.rgb - .5)*.55 + (b.rgb - .5)*.4; }
@@ -16,6 +17,7 @@ export function makeBrute(scene, q) {
       float ash = smoothstep(uAsh*1.3 - .3, uAsh*1.3 - .1, 1. - w); ash = 1. - ash; c = mix(c, vec3(.055,.052,.05)*(.5 + d.g), ash); bE = ash*smoothstep(.07, .0, abs(b.g - .5))*uAsh; if (uGone > 0. && w < uGone*1.15) discard; if (uGone > 0.) bE += smoothstep(.10, .0, w - uGone*1.15)*3.; diffuseColor.rgb = c; }`,
     fRough: 'roughnessFactor = mix(bR, .97, uAsh);', fNormal: 'normal = normalize(normal + mat3(viewMatrix)*bN);', fGlow: 'if (vM > 4.5) totalEmissiveRadiance += vec3(4.2,1.25,.18)*(1. - uAsh); totalEmissiveRadiance += vec3(2.4,.55,.08)*bE*(.6 + uHot);', fLight: '{ float rim = pow(1. - max(dot(normal, geometryViewDir), 0.), 3.); vec3 L = normalize((viewMatrix*vec4(uSun, 0.)).xyz); reflectedLight.indirectDiffuse += (diffuseColor.rgb*.9 + .05)*(uHorizon*.6 + uSunCol*(.12 + max(0., dot(-geometryViewDir, L))*1.3))*rim; }' });
   const root = new THREE.Group(), B = J.map(j => { const n = new THREE.Bone(); n.position.set(...j); root.add(n); return n; }), mesh = new THREE.SkinnedMesh(g, M); mesh.castShadow = mesh.receiveShadow = true; mesh.boundingSphere = g.boundingSphere; mesh.frustumCulled = false; root.add(mesh); root.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(B)); root.scale.set(SX, SY, SZ); root.visible = false; scene.add(root);
+  const ready = Promise.all([shaped('brute', g), beastly(own, !q.hq)]).then(([L, m]) => { g.setIndex(L[q.hq ? 0 : 1]); mesh.material = m; }, e => { console.warn('The older body of Mahasohona is used.', e); return forge('brute', q.hq ? 0.0175 : 0.026, q.hq ? 0.0085 : 0.013).then(r => fill(g, r)); });
   // what it throws: a gravestone
   const sg = new Mesh3(); sg.paint(0.34, 0.33, 0.30).box(0, 0, 0, 0.5, 0.72, 0.16).paint(0.3, 0.29, 0.27).box(0, 0.4, 0, 0.36, 0.14, 0.15).box(0.02, -0.4, 0, 0.42, 0.12, 0.2, [0.1, 0.1, 0.2]); const stoneM = mat({ vertexColors: true, roughness: 0.95 }, { key: 'thrown', fColor: 'diffuseColor.rgb *= .6 + .8*texture2D(uNoise, vW.xy*.9 + vW.z).g;' }), stoneG = sg.build(), stones = [0, 1, 2].map(() => { const o = new THREE.Mesh(stoneG, stoneM); o.castShadow = true; o.visible = false; scene.add(o); return o; }), held = new THREE.Mesh(stoneG, stoneM); held.castShadow = true; held.visible = false; scene.add(held);
   const F = { ph: 0, t: 0, lean: 0.3, drop: 0, twist: 0, side: 0, headX: 0, headY: 0, L: V(0.45, 0.6, 0.1), R: V(-0.45, 0.6, 0.1), off: V(), gone: 0, ash: 0, last: '', flames: [] }, qa = Q(), qb = Q(), a = V(), b = V(), c = V(), h = [V(), V()], UP = V(0, 1, 0);
@@ -46,7 +48,7 @@ export function makeBrute(scene, q) {
     F.ash = damp(F.ash, st === 'ash' || st === 'gone' ? 1 : st === 'burn' ? 0.25 : 0, 0.8, dt); own.uAsh.value = F.ash; F.gone = st === 'gone' ? Math.min(1, F.gone + dt / 3.2) : 0; own.uGone.value = F.gone; root.updateMatrixWorld(true);
     held.visible = st === 'lift' && t > T.lift * 0.36 && t < T.lift; if (held.visible) { a.setFromMatrixPosition(B[7].matrixWorld); b.setFromMatrixPosition(B[10].matrixWorld); held.position.addVectors(a, b).multiplyScalar(0.5); held.position.y += 0.12; held.rotation.set(0.3, yaw, 1.57); }
   }
-  return { root, ready, pose, F, bones: B,
+  return { root, mesh, ready, pose, F, bones: B,
     /** Where fire comes out of it. */
     spot(i, out = V()) { return out.setFromMatrixPosition(B[[2, 4, 6, 9, 1, 12, 15][i % 7]].matrixWorld); },
     throwing(list, u) { stones.forEach((o, i) => { const p = list[i]; o.visible = !!p; if (p) { const k = (u - 1) / 60; o.position.set(p.x + p.vx * k, p.y + p.vy * k, p.z + p.vz * k); o.rotation.set(p.x * 1.3, p.z * 0.9, p.y * 2); } }); }, hide() { root.visible = held.visible = false; F.gone = F.ash = 0; } };

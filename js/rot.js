@@ -3,9 +3,12 @@ import { THREE, mat } from './gfx.js';
 import { unpack } from './real.js';
 
 const AT = 'art/people/dead';
+const had = new Map();
+/** The picture they all share, and its relief: asked for once. The demons and the hounds use it too. */
+export const pictures = small => { if (!had.has(small)) { const load = new THREE.TextureLoader(), pic = async (f, colour) => { const t = await load.loadAsync(`${AT}${f}${small ? '-s' : ''}.webp`); t.flipY = false; if (colour) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = small ? 2 : 4; return t; }; had.set(small, Promise.all([pic('', true), pic('-relief')]).then(([map, normalMap]) => ({ map, normalMap }))); } return had.get(small); };
 /** The one material: skin with ribs and sores, rags, hair, embers, iron, nest. */
 async function material(small) {
-  const load = new THREE.TextureLoader(), pic = async (f, colour) => { const t = await load.loadAsync(`${AT}${f}${small ? '-s' : ''}.webp`); t.flipY = false; if (colour) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = small ? 2 : 4; return t; }, [map, normalMap] = await Promise.all([pic('', true), pic('-relief')]);
+  const { map, normalMap } = await pictures(small);
   return mat({ vertexColors: true, map, normalMap, roughness: 0.8 }, { key: 'rot', vHead: 'attribute float aM; varying float vM; varying vec3 vR; varying float vK;', vPos: 'vK = floor(aM*.1 + .01); vM = aM - vK*10.; vR = position;', fHead: 'varying float vM; varying vec3 vR; varying float vK; float bR, bHot = 0., bH = 0.;',
     fColor: /* glsl */`{ float m = floor(vM + .5); vec3 c = diffuseColor.rgb; vec2 at = vec2(vK*.37, vK*.61) + vR.z*vec2(.9,.5); vec4 a = texture2D(uNoise, vR.xy*1.7 + vR.z*1.3 + at), b = texture2D(uNoise, vR.zy*5.3 + vR.x*4.1); float px = fwidth(vR.y) + fwidth(vR.x);
       if (m < .5) { float n = texture2D(uNoise, vR.xy*2.6 + vR.zx*1.9 + .37 + at).r, sore = smoothstep(.60, .68, n), rim = smoothstep(.55, .61, n)*(1. - sore), vein = smoothstep(.03, .0, abs(texture2D(uNoise, vR.xy*2.1 + vR.z).g - .5)); c *= .8 + .4*a.r; c = mix(c, vec3(.05,.035,.05), vein*.34); c *= 1. - rim*vec3(.25,.55,.5); c = mix(c, vec3(.12,.014,.010)*(.6 + .9*b.r), sore*.88); bR = mix(.66, .27, sore); bH = -sore*.0035 + b.r*.0012;
