@@ -16,9 +16,9 @@ export function makeGate({ who, on }) {
 }
 /** The line of one hunt. It comes back by itself for a minute. on: { text(m), up(), down(), dead(why) }. */
 export function makeLine({ room, token, on }) {
-  let ws = null, since = 0, over = false, calm = 0, again = 0; const say = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
-  function open() { let w; try { w = ws = new WebSocket(to('/api/hunt/' + room)); } catch { over = true; on.dead('line'); return; } w.binaryType = 'arraybuffer'; const slow = setTimeout(() => w.close(), 8000); w.onopen = () => { clearTimeout(slow); since = 0; say({ t: 'hi', v: VERSION, token }); on.up(); calm = setInterval(() => say({ t: 'ping', c: Math.round(performance.now()) }), 5000); };
-    w.onmessage = e => { if (w !== ws) return; let m; try { m = JSON.parse(e.data); } catch { return; } if (m.t === 'bye') { over = true; on.dead(m.why); } else on.text(m); };
+  let ws = null, since = 0, over = false, calm = 0, again = 0, trips = []; /* how long the last few messages took there and back, in ms */ const ask = () => say({ t: 'ping', c: Math.round(performance.now()) }), say = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+  function open() { let w; try { w = ws = new WebSocket(to('/api/hunt/' + room)); } catch { over = true; on.dead('line'); return; } w.binaryType = 'arraybuffer'; const slow = setTimeout(() => w.close(), 8000); w.onopen = () => { clearTimeout(slow); since = 0; say({ t: 'hi', v: VERSION, token }); on.up(); trips = []; ask(); calm = setInterval(ask, 2000); };
+    w.onmessage = e => { if (w !== ws) return; let m; try { m = JSON.parse(e.data); } catch { return; } if (m.t === 'bye') { over = true; on.dead(m.why); } else if (m.t === 'pong') { trips.push(performance.now() - m.c); if (trips.length > 3) trips.shift(); } else on.text(m); };
     w.onclose = () => { clearTimeout(slow); clearInterval(calm); if (w !== ws || over) return; ws = null; since ||= performance.now(); on.down(); if (performance.now() - since > 60e3) { over = true; on.dead('line'); return; } again = setTimeout(open, 1200); }; }
-  open(); return { say, send: b => { if (ws && ws.readyState === 1) ws.send(b); }, get up() { return !!ws && ws.readyState === 1; }, close() { over = true; clearTimeout(again); clearInterval(calm); if (ws) ws.close(); ws = null; } };
+  open(); return { say, send: b => { if (ws && ws.readyState === 1) ws.send(b); }, get up() { return !!ws && ws.readyState === 1; }, /** The middle one of the last three, or -1. */ get ping() { return trips.length && this.up ? Math.max(1, Math.round([...trips].sort((a, b) => a - b)[trips.length >> 1])) : -1; }, close() { over = true; clearTimeout(again); clearInterval(calm); if (ws) ws.close(); ws = null; } };
 }

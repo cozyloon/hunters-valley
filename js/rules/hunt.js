@@ -19,7 +19,7 @@ const wrap = a => { a = (a + Math.PI) % (Math.PI * 2); return a < 0 ? a + Math.P
 export const BODY = { head: [[1.61, 0.03, 0.125], [1.0, 0.16, 0.125]], chest: [[1.17, 1.48, 0.19, 0, 0], [0.62, 0.88, 0.2, 0.08, 0]], belly: [[0.86, 1.17, 0.185, 0, 0], [0.36, 0.62, 0.19, 0, 0]], arms: [[1.0, 1.42, 0.07, 0.12, 0.23], [0.5, 0.84, 0.07, 0.2, 0.23]], left: [[1.0, 1.42, 0.07, 0.12, -0.23], [0.5, 0.84, 0.07, 0.2, -0.23]], legs: [[0, 0.86, 0.185, 0, 0], [0, 0.36, 0.25, 0.06, 0]] };
 /** What a hunter's own browser may already show before the server has answered. Everything else about oneself comes from the server. */
 export const EARLY = new Set(['shot', 'cycle', 'dry', 'open', 'insert', 'draw', 'step', 'jump', 'land', 'swing', 'aid', 'healed', 'bound', 'douse', 'doused', 'vault', 'rung', 'clue', 'rite', 'raise', 'loot', 'full', 'sight', 'toss', 'hurl']);
-const PAST = 32; // steps that are remembered, so that a shot meets what the shooter saw
+const PAST = 64, LATEST = 46; // steps that are remembered, and how far back a shot may look, so that it meets what the shooter saw: enough for a ping of about 450 ms
 export const HEAD = { idle: [0.10, 1.54], walk: [0.16, 1.52], chase: [0.24, 1.48], kneel: [0.46, 0.86], r: 0.165 };
 
 /** Seconds until a blade is drawn back far enough for the full stroke, and who falls to one. */
@@ -68,7 +68,7 @@ export function makeHunt({ yard, space, D, seed = 1, dead = true, task = !!yard.
 
   // --- hunters ---
   function man(m, inp) {
-    if (!m.alive || m.away) return; m.back = clamp(inp.back | 0, 0, PAST - 2); const b = inp.b, hit = b & ~m.was; m.was = b; m.yaw = inp.yaw; m.pitch = clamp(inp.pitch, -1.5, 1.5);
+    if (!m.alive || m.away) return; m.back = clamp(+inp.back || 0, 0, LATEST); const b = inp.b, hit = b & ~m.was; m.was = b; m.yaw = inp.yaw; m.pitch = clamp(inp.pitch, -1.5, 1.5);
     const gunKey = m.slots[m.slot], gun = m.tune[gunKey], g = m.guns[gunKey];
     // standing, crouching and running
     const wantLow = b & B.CROUCH && !(b & B.SPRINT && inp.mz > 0.5) || m.low > 0.5 && space.roof(m.x, m.z, m.y + h.low) < m.y + h.tall; m.low = clamp(m.low + (wantLow ? 1 : -1) * DT * 6); const tall = h.tall + (h.low - h.tall) * m.low;
@@ -257,11 +257,11 @@ export function makeHunt({ yard, space, D, seed = 1, dead = true, task = !!yard.
     // step in to the nearest point in the flat, then check the height
     const A = dx * dx + dz * dz, px = x - cx, pz = z - cz; if (A < 1e-8) return -1; const Bq = px * dx + pz * dz, C = px * px + pz * pz - r * r, Dq = Bq * Bq - A * C; if (Dq < 0 || -Bq + Math.sqrt(Dq) < 0) return -1; const t = Math.max(0, (-Bq - Math.sqrt(Dq)) / A); if (t > len) return -1; const h1 = y + dy * t; if (h1 >= y0 && h1 <= y1) return t; const t2 = (-Bq + Math.sqrt(Dq)) / A, hy = dy > 0 ? y0 : y1, tt = Math.abs(dy) > 1e-6 ? (hy - y) / dy : -1; return tt > t && tt < Math.min(t2, len) ? tt : -1;
   }
-  /** Everything that moves leaves a trail, half a second long. */
+  /** Everything that moves leaves a trail, a second long. */
   function trail(o, a, b, c) { const k = S.t % PAST, H = o.trail ||= { t: new Int32Array(PAST).fill(-1), v: new Float32Array(PAST * 5) }; H.t[k] = S.t; H.v[k * 5] = o.x; H.v[k * 5 + 1] = o.y; H.v[k * 5 + 2] = o.z; H.v[k * 5 + 3] = o.yaw; H.v[k * 5 + 4] = a; }
   const was = { kind: '', x: 0, y: 0, z: 0, yaw: 0, low: 0, st: '', kneel: 0 };
   /** Somebody as they were so many steps ago. Whoever has not moved has no trail, and is where they are. */
-  function before(o, back) { const t = S.t - back, k = ((t % PAST) + PAST) % PAST, H = o.trail; if (!back || !H || H.t[k] !== t) return o; const j = k * 5; was.x = H.v[j]; was.y = H.v[j + 1]; was.z = H.v[j + 2]; was.yaw = H.v[j + 3]; was.low = H.v[j + 4]; was.st = o.st; was.kneel = o.kneel; was.kind = o.kind; return was; }
+  function before(o, back) { const T = S.t - back, t = Math.floor(T), u = T - t, at = n => ((n % PAST) + PAST) % PAST, k = at(t), H = o.trail; if (!back || !H || H.t[k] !== t) return o; const j = k * 5, n = at(t + 1), e = u > 0 && H.t[n] === t + 1 ? n * 5 : j, mix = i => H.v[j + i] + (H.v[e + i] - H.v[j + i]) * u; /* between two steps, as the picture shows it */ was.x = mix(0); was.y = mix(1); was.z = mix(2); was.yaw = H.v[j + 3] + wrap(H.v[e + 3] - H.v[j + 3]) * u; was.low = mix(4); was.st = o.st; was.kneel = o.kneel; was.kind = o.kind; return was; }
   function headOf(o) { const W = SHAPE[o.kind]; if (W) { const [f, y] = W.head[o.st === 'chase' || o.st === 'swing' ? 1 : 0]; return [o.x - Math.sin(o.yaw) * f, o.y + y, o.z - Math.cos(o.yaw) * f]; } let p = HEAD[o.st === 'chase' || o.st === 'swing' ? 'chase' : o.st === 'seek' || o.st === 'roam' ? 'walk' : 'idle']; if (o.kneel > 0) p = [p[0] + (HEAD.kneel[0] - p[0]) * o.kneel, p[1] + (HEAD.kneel[1] - p[1]) * o.kneel]; return [o.x - Math.sin(o.yaw) * p[0], o.y + p[1], o.z - Math.cos(o.yaw) * p[0]]; }
   /** Rods of one body, turned and placed. big: its size. side: -1 for the mirror. */
   function limbs(L, O, o, x, y, z, dx, dy, dz, len, fat, big = 1, side = 1) { const s = Math.sin(o.yaw), q = Math.cos(o.yaw); for (const [zone, au, ah, af, bu, bh, bf, r] of L) { const u = au * side * big, v = bu * side * big, f = af * big, g = bf * big, t = rod(x, y, z, dx, dy, dz, o.x + q * u - s * f, o.y + ah * big, o.z - s * u - q * f, o.x + q * v - s * g, o.y + bh * big, o.z - s * v - q * g, r * big + fat); if (t >= 0 && t < T.t) { T.o = O; T.t = t; T.zone = zone; } } }

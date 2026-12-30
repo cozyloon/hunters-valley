@@ -44,7 +44,7 @@ export function makeOnline({ m: first, D, yard, space, send, now }) {
       const q = round(input), hit = q.b & ~me.was & B.FIRE; none[you] = [q]; if (me.alive) pend.push({ s: seq, q }); H.step(none); S.shots.length = 0; for (const e of S.ev) if (EARLY.has(e.k) && e.i === you) out.push({ ...e }); S.ev.length = 0; if (!me.alive) { pend = []; } else { seq++; if (pend.length > 150) pend.splice(0, pend.length - 150); if (seq - sent >= SEND || hit) N.flush(); }
       for (const f of S.fires) f.t -= 1 / 60; for (const k of ['x', 'y', 'z']) err[k] *= 0.88;
     },
-    flush() { const L = pend.filter(p => p.s >= sent).slice(-58); if (L.length) send(pack(L[0].s, Math.floor(R), L.map(p => p.q))); sent = seq; },
+    flush() { const L = pend.filter(p => p.s >= sent).slice(-58); if (L.length) send(pack(L[0].s, R, L.map(p => p.q))); sent = seq; },
     /** The line has come back: what was on its way is lost. */
     resume() { pend = []; sent = seq; },
     /** Puts everybody where they are at this moment of the picture. ms: since the last picture. */

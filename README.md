@@ -15,6 +15,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 - A valley one kilometre wide with 16 places, among them a tea factory, a Dutch fort, a gem mine and a railway halt. Day, dusk or rain.
 - Demon Sight for the traces and, in red, for the bounty. Lightning strikes an enemy who carries one. With a bounty it also shows hunters who are near, and each fallen enemy you search gives a second back.
 - Blue lightning around a bounty that is ready. A team leaves together: one clock at each way out.
+- A ping display at the top right. The server judges a shot by what the shooter saw, up to a ping of about 450 ms.
 - Crows, dogs and hens give away whoever is careless.
 - Leaving by an exit takes a countdown, and an enemy nearby stops it.
 

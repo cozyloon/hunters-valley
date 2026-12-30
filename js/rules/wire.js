@@ -1,17 +1,17 @@
 // What travels between a hunter's browser and the match server. Both sides use this file, so they cannot disagree.
 /** Rises whenever page and server would no longer understand each other. */
-export const VERSION = 'sohon-12', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
+export const VERSION = 'sohon-13', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
 const TAU = Math.PI * 2;
 /** Input as it arrives after the journey. The browser plays by these rounded values too, so both get the same result. */
 export const round = q => ({ mx: Math.round(q.mx * 100) / 100, mz: Math.round(q.mz * 100) / 100, yaw: Math.round((((q.yaw % TAU) + TAU) % TAU) / TAU * 65535) / 65535 * TAU, pitch: Math.round(q.pitch * 10000) / 10000, b: q.b & 65535 });
-/** from: the number of the first step. seen: the step of the server that the picture showed. */
+/** from: the number of the first step. seen: the step of the server that the picture showed, to a 32nd. */
 export function pack(from, seen, list) {
-  const v = new DataView(new ArrayBuffer(10 + list.length * 8)); v.setUint8(0, 1); v.setUint32(1, from, true); v.setUint32(5, Math.max(0, seen), true); v.setUint8(9, list.length);
+  const v = new DataView(new ArrayBuffer(10 + list.length * 8)); v.setUint8(0, 1); v.setUint32(1, from, true); v.setUint32(5, Math.max(0, Math.round(seen * 32)), true); v.setUint8(9, list.length);
   list.forEach((q, i) => { const p = 10 + i * 8; v.setUint16(p, q.b, true); v.setInt8(p + 2, Math.round(q.mx * 100)); v.setInt8(p + 3, Math.round(q.mz * 100)); v.setUint16(p + 4, Math.round(q.yaw / TAU * 65535), true); v.setInt16(p + 6, Math.round(q.pitch * 10000), true); }); return v.buffer;
 }
 export function unpack(buf) {
   if (!(buf instanceof ArrayBuffer) || buf.byteLength < 10) return null; const v = new DataView(buf), n = v.getUint8(9); if (v.getUint8(0) !== 1 || n < 1 || n > 60 || buf.byteLength !== 10 + n * 8) return null;
-  const list = []; for (let i = 0; i < n; i++) { const p = 10 + i * 8, c = k => Math.max(-1, Math.min(1, v.getInt8(k) / 100)); list.push({ b: v.getUint16(p, true), mx: c(p + 2), mz: c(p + 3), yaw: v.getUint16(p + 4, true) / 65535 * TAU, pitch: Math.max(-1.5, Math.min(1.5, v.getInt16(p + 6, true) / 10000)) }); } return { from: v.getUint32(1, true), seen: v.getUint32(5, true), list };
+  const list = []; for (let i = 0; i < n; i++) { const p = 10 + i * 8, c = k => Math.max(-1, Math.min(1, v.getInt8(k) / 100)); list.push({ b: v.getUint16(p, true), mx: c(p + 2), mz: c(p + 3), yaw: v.getUint16(p + 4, true) / 65535 * TAU, pitch: Math.max(-1.5, Math.min(1.5, v.getInt16(p + 6, true) / 10000)) }); } return { from: v.getUint32(1, true), seen: v.getUint32(5, true) / 32, list };
 }
 const r2 = v => Math.round(v * 100) / 100, r4 = v => Math.round(v * 10000) / 10000;
 /** Everything that a hunter's own next step depends on, in this order. */
