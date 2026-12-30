@@ -13,3 +13,5 @@
 !art/**
 !credits.html
 !_headers
+!favicon.ico
+!site.webmanifest
