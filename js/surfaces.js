@@ -1,14 +1,18 @@
-// Every surface is painted at start-up: colour maps with matching normal maps, leaf cards, and a noise tile.
+// Every surface of the valley: pictures made from photographs, or, where they do not come, patterns painted at start-up. And a noise tile.
 import { THREE } from './gfx.js';
 import { rng } from './math.js';
 import { forge } from './forge.js';
 import { paintNames } from './paint.js';
+import { photo, leaves, rocks, endLeaves } from './photos.js';
 
 function tile(data, n, aniso, srgb, clampIt) { const t = new THREE.DataTexture(data, n, n); t.wrapS = t.wrapT = clampIt ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }
 /** Asks for all the patterns; done is called after each one. */
+/** Which photographs stand for which painted pattern. They come together or not at all. */
+const SETS = { stone: ['stone', 'block'], plaster: ['plaster', 'brick'], wood: ['wood', 'thatch', 'tin'], roof: ['roof'], bark: ['bark', 'palm'], earth: ['soil', 'turf', 'path'] }, BARE = ['brick', 'turf', 'path'];
 export async function makeSurfaces(q, aniso, done) {
-  const T = {}; await Promise.all(paintNames.map(async k => { const r = await forge('paint', k, k === 'noise' ? 256 : q.tex); T[k] = r.nrm ? { map: tile(r.map, r.n, aniso, true), nrm: tile(r.nrm, r.n, aniso, false) } : tile(r.map, r.n, 1, false); done(); }));
-  T.leaf = card(q.tex, leafCard, 5); T.frond = card(q.tex, frondCard, 6); T.grass = card(q.tex >> 1, grassCard, 7); T.wild = card(q.tex, wildCard, 8); return T;
+  const T = {}, cards = [['leaf', leafCard, 5], ['frond', frondCard, 6], ['grass', grassCard, 7], ['wild', wildCard, 8], ['leaf2'], ['litter']].map(async ([k, f, s]) => { try { T[k] = await leaves(k, q, k === 'grass' || k === 'wild' || k === 'litter' ? 0.4 : 0.42); T[k].photo = true; } catch { T[k] = f ? card(k === 'grass' ? q.tex >> 1 : q.tex, f, s) : null; } }); cards.push(rocks(q).then(r => { T.rock = r; }, () => { }));
+  await Promise.all(paintNames.map(async k => { if (SETS[k]) try { const L = await Promise.all(SETS[k].map(n => photo(n, q, aniso, BARE.includes(n)))); SETS[k].forEach((n, i) => { T[n] = L[i]; }); T[k] = L[0]; done(); return; } catch { for (const n of SETS[k]) delete T[n]; } const r = await forge('paint', k, k === 'noise' ? 256 : q.tex); T[k] = r.nrm ? { map: tile(r.map, r.n, aniso, true), nrm: tile(r.nrm, r.n, aniso, false) } : tile(r.map, r.n, 1, false); done(); }));
+  await Promise.all(cards); endLeaves(); return T;
 }
 /** A picture with holes. Its empty parts keep a leaf colour, so the edges do not turn dark further away. */
 function card(n, draw, seed) { const cv = document.createElement('canvas'); cv.width = cv.height = n; const g = cv.getContext('2d', { willReadFrequently: true }); g.lineCap = 'round'; const base = draw(g, n, rng(seed)), im = g.getImageData(0, 0, n, n), D = im.data, F = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 4, o = ((n - 1 - y) * n + x) * 4; for (let k = 0; k < 3; k++) F[o + k] = D[i + 3] < 50 ? base[k] : D[i + k]; F[o + 3] = D[i + 3]; } return tile(F, n, 4, true, true); }

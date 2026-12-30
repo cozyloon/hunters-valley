@@ -2,9 +2,10 @@
 // The light is the same as that of mat() in gfx.js: sun with shadow, sky, rooms, lamps, flashes and fog.
 import { THREE, U, FOG } from './gfx.js';
 
-export function grassMat(map, far) {
+/** rooted: plants already joined into one mesh. Where each stands is kept in place of its normals, and its tint in its colours. */
+export function grassMat(map, far, rooted = false) {
   const m = new THREE.ShaderMaterial({
-    lights: true, side: THREE.DoubleSide, alphaToCoverage: true,
+    lights: true, side: THREE.DoubleSide, alphaToCoverage: true, vertexColors: rooted, defines: rooted ? { ROOTED: 1 } : {},
     uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...U, map: { value: map }, uFar: far },
     vertexShader: /* glsl */`
       #include <common>
@@ -17,10 +18,16 @@ export function grassMat(map, far) {
       varying vec2 vUv; varying vec3 vUp, vDown; varying vec4 vFog;
       ${FOG}
       void main(){
-        vUv = uv; vec4 ip = modelMatrix*instanceMatrix*vec4(0., 0., 0., 1.); float gd = distance(ip.xz, cameraPosition.xz), big = smoothstep(uFar, uFar*.72, gd);
+        vUv = uv; 
+        #ifdef ROOTED
+        mat4 im = mat4(1.); vec3 at = normal;
+        #else
+        mat4 im = instanceMatrix; vec3 at = vec3(0.);
+        #endif
+        vec4 ip = modelMatrix*im*vec4(at, 1.); float gd = distance(ip.xz, cameraPosition.xz), big = smoothstep(uFar, uFar*.72, gd);
         if (big <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; }
-        vec3 p = position*big; float sw = aSway*(sin(uTime*1.3 + ip.x*.8 + ip.z*.5)*.5 + sin(uTime*3.1 + ip.x*3.)*.2); p.x += sw*.10; p.z += sw*.06;
-        vec4 w = modelMatrix*instanceMatrix*vec4(p, 1.); gl_Position = projectionMatrix*viewMatrix*w;
+        vec3 p = at + (position - at)*big; float sw = aSway*(sin(uTime*1.3 + ip.x*.8 + ip.z*.5)*.5 + sin(uTime*3.1 + ip.x*3.)*.2); p.x += sw*.10; p.z += sw*.06;
+        vec4 w = modelMatrix*im*vec4(p, 1.); gl_Position = projectionMatrix*viewMatrix*w;
         float open = 1.;
         #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
         vec4 s = directionalShadowMatrix[0]*vec4(w.xyz + vec3(0., .05, 0.), 1.); s.xyz /= s.w; if (s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1. && s.z < 1.) open = texture(directionalShadowMap[0], vec3(s.xy, s.z - .0005));
@@ -33,7 +40,11 @@ export function grassMat(map, far) {
         if (uNight > .01) for (int i = 0; i < 6; i++) { if (uLamp[i].w <= 0.) continue; vec3 l = uLamp[i].xyz - w.xyz; float d2 = dot(l, l); if (d2 > 576.) continue; float k = 1. - d2/576.; vec3 c = vec3(1., .69, .38)*uLamp[i].w*k*k/(6. + d2)*.32; same += c*.15; high += c*.85*l.y/sqrt(d2 + .01); }
         vec3 eye = normalize(w.xyz - cameraPosition); same += uSunCol*pow(max(dot(eye, uSun), 0.), 3.)*aSway*.5;
         float tone = mix(.42, 1.12, aSway)*(.75 + .5*texture2D(uNoise, w.xz*.09).g)*(1. - uWet*.34);
-        vUp = (up + sun + same + max(high, 0.))*tone; vDown = (down + same + max(-high, 0.))*tone; vFog = vec4(airlight(eye), clamp(fogAmount(w.xyz), 0., 1.));
+        vec3 tint = vec3(tone);
+        #ifdef ROOTED
+        tint *= color;
+        #endif
+        vUp = (up + sun + same + max(high, 0.))*tint; vDown = (down + same + max(-high, 0.))*tint; vFog = vec4(airlight(eye), clamp(fogAmount(w.xyz), 0., 1.));
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D map; varying vec2 vUv; varying vec3 vUp, vDown; varying vec4 vFog; uniform float uSight;

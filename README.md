@@ -74,6 +74,8 @@ Many thanks to everybody who shared these. The full list, with every recording a
 |---|---|---|
 | three.js | three.js authors | [MIT](vendor/THREE-LICENSE.txt) |
 | The bodies, heads and skin of the six hunters and of the dead, the bodies of the two demons, and the steps of their walk and run | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), changed and dressed for this game | [MIT](vendor/ROCKETBOX-LICENSE.txt) |
+| Walls, wood, roofs, bark, ground, grass, ferns, weeds and rocks of the valley, made from photographs and scans | [Poly Haven](https://polyhaven.com), changed for this game | CC0 1.0 |
+| Leaves of the trees and on the ground | [ambientCG](https://ambientcg.com), LeafSet022 and LeafSet023, changed for this game | CC0 1.0 |
 | Letters: Abhaya Libre | Abhaya Libre project | [SIL Open Font License](vendor/ABHAYA-LIBRE-LICENSE.txt) |
 | Instruments in the music | VSCO 2 Community Edition, Sam Gossner and Versilian Studios | CC0 1.0 |
 | Guns, steps, voices of the dead, dogs, insects, rain, glass and other effects | OpenGameArt.org, several authors | CC0 1.0 |
@@ -89,6 +91,7 @@ Sound files made from CC BY-SA recordings are under the same licence as those re
 ## For developers
 
 - `npm start` runs the game and its server with Cloudflare's Wrangler at http://127.0.0.1:8120/ (`npm run plain` does without it, but shows no online count), `npm test` checks the rules and the accounts.
+- The pictures of the valley in `art/place` are made by `tools/place` from the photographs. If they do not load, the game paints its own patterns (`js/paint.js`).
 - No build step. `docs/PLAN.md` holds the plan and its stages, `docs/PENDING.md` what is still to do. The numbers of every fight are in `data/hunt.json`. Prices, hunters, guns and which rounds fit them are in `data/shop.json`. The money is earned in hunts only. A guest's money is kept in the browser, everybody else's on the server.
 - `tools/body/` turns a Rocketbox model into a hunter on our own bones (`art/people/`, `js/steps.js`). `js/real.js` says which hunters have such a body. `tools/body/dead.mjs` and `dead.py` make the dead in the same way for `js/rot.js`; when a file cannot be had, the older bodies of `js/bodies.js` appear. `tools/body/beast.mjs` swells or starves the same body for Mahasohona and Riri Yaka and sculpts their heads, and `tools/body/hound.mjs` sculpts the dog; `js/beast.js` shows all three, again with the older bodies behind them.
 - `js/rules/` holds the rules without graphics or sound, and the match server runs the same files.

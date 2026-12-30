@@ -35,3 +35,9 @@
 - Letters: Abhaya Libre (SIL Open Font License), see `ABHAYA-LIBRE-LICENSE.txt`.
 - The bodies, heads, skin and recorded steps of the six hunters, and the bodies of the dead (`art/people/`, `js/steps.js`): Microsoft Rocketbox avatar library, Copyright (c) 2020 Microsoft, MIT, see `ROCKETBOX-LICENSE.txt`. Joined, recoloured and dressed by `tools/body`.
 - 3D: three.js (MIT), see its licence file here.
+
+## The valley (art/place)
+
+Poly Haven, CC0 1.0: rough_plasterbrick_05, broken_brick_wall, old_planks_02, roof_07, reed_roof_04, rock_wall_08, palm_tree_bark, tree_bark_03, forest_ground_04, brown_mud_leaves_01, rocky_trail_02, worn_corrugated_iron, grass_medium_02, fern_02, weed_plant_02, rock_moss_set_01.
+
+ambientCG, CC0 1.0: LeafSet022, LeafSet023.
