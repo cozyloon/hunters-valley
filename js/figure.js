@@ -85,7 +85,7 @@ const rolls = (f, B, i, ax, dt) => {
   if (was) { rQ.copy(chest).multiply(was); rA.copy(ax).applyQuaternion(rQ); rB.copy(ax).applyQuaternion(q); rQ.premultiply(rC.setFromUnitVectors(rA, rB)); let r = turn(rC.copy(rQ).invert().multiply(q), ax); if (r > Math.PI) r -= Math.PI * 2; if (Math.abs(r) > 14 * dt) q.copy(rQ).multiply(rC.setFromAxisAngle(ax, Math.sign(r) * 14 * dt)); }
   (f.roll[i] ||= Q()).copy(chest).invert().multiply(q);
 };
-function arms(f, B, dt) {
+export function arms(f, B, dt) {
   const was = f.wound ||= []; for (const k of [0, 1]) {
     const i = k ? 8 : 5, g = k ? -1 : 1, c = 17 + k, h = 19 + k; hq.copy(B[i + 2].quaternion); at2.copy(B[i + 2].position); po2.copy(B[i + 1].position).sub(B[i].position); up2.copy(po2).normalize().applyQuaternion(tq.copy(B[2].quaternion).invert());
     // the collarbone, from where the arm points as seen from the chest

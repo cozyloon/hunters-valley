@@ -35,6 +35,7 @@
 - Letters: Abhaya Libre (SIL Open Font License), see `ABHAYA-LIBRE-LICENSE.txt`.
 - The bodies, heads, skin and recorded steps of the six hunters, and the bodies of the dead (`art/people/`, `js/steps.js`): Microsoft Rocketbox avatar library, Copyright (c) 2020 Microsoft, MIT, see `ROCKETBOX-LICENSE.txt`. Joined, recoloured and dressed by `tools/body`.
 - 3D: three.js (MIT), see its licence file here.
+- Physics: Rapier 0.21.0 (`@dimforge/rapier3d-compat` from npm), Dimforge, Apache-2.0, see `RAPIER-LICENSE.txt`. Changed: the engine that was written into the script as text is kept beside it as `rapier-0.21.0.wasm`, and `init()` takes its bytes.
 
 ## The valley (art/place)
 

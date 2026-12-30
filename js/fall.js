@@ -1,5 +1,6 @@
 // How a dead one falls: the body becomes points held together by bones, thrown by the blow that killed it. No two falls are the same.
 // Only the picture: the rules do not know about it, so every browser may show its own.
+// The first moment, while there is strength left, is worked out here. Then the physics engine (js/weight.js) takes over; without it this goes on to the end.
 import { THREE } from './gfx.js';
 import { J } from './bodies.js';
 import { clamp } from './math.js';
@@ -16,8 +17,8 @@ const TONE = [[11, 13], [14, 16], [0, TOP], [2, 12], [2, 15], [5, 10], [8, 7]];
 const x = V(), y = V(), z = V(), m4 = new THREE.Matrix4(), frame = (X, Y, q) => { y.copy(Y).normalize(); z.crossVectors(X, y).normalize(); x.crossVectors(y, z); return q.setFromRotationMatrix(m4.makeBasis(x, y, z)); }, sub = (o, a, b) => o.set(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const a = V(), b = V(), c = V(), F = V(), restHip = frame(sub(a, J[11], J[14]), sub(b, J[2], J[0]), Q()).invert(), restChest = frame(sub(a, J[5], J[8]), sub(b, J[2], J[0]), Q()).invert(), restHead = frame(a.set(1, 0, 0), sub(b, SKULL, J[4]), Q()).invert();
 
-/** root, B: the figure as it was drawn last. o: the dead one, with o.fall. tool: what it holds, or nothing. limb, follow: from dead.js. */
-export function makeFall({ root, B, o, tool, space, limb, follow, size = 1 }) {
+/** root, B: the figure as it was drawn last. o: the dead one, with o.fall. tool: what it holds, or nothing. limb, follow: from dead.js. weight: the physics, or nothing. tie: it may not get away from this spot. */
+export function makeFall({ root, B, o, tool, space, limb, follow, size = 1, weight = null, tie = null }) {
   const P = new Float64Array(N * 3), W = new Float64Array(N * 3), floor = new Float64Array(N), f = o.fall, blast = f.k === 3, burnt = f.k === 4, head = f.k === 1 || f.head === true, power = f.n ?? 1, r = (() => { let s = (o.id * 7919 + 13) % 2147483647 || 1; for (let i = 0; i < 4; i++) s = s * 16807 % 2147483647; return () => (s = s * 16807 % 2147483647) / 2147483647; })(), way = r(), turn = (r() - 0.5) * 2, l = Math.hypot(f.x, f.z) || 1, dx = f.x / l, dz = f.z / l, y0 = root.position.y, hy = y0 + (f.h ?? 1.2);
   root.updateMatrix(); const put = (i, v) => { v.applyMatrix4(root.matrix); P[i * 3] = W[i * 3] = v.x; P[i * 3 + 1] = W[i * 3 + 1] = v.y; P[i * 3 + 2] = W[i * 3 + 2] = v.z; }; for (const i of USED) if (i !== TOP) put(i, a.copy(B[i].position)); put(TOP, a.set(0, 0.2, 0).applyQuaternion(B[4].quaternion).add(B[4].position));
   const gap = (i, j) => Math.hypot(P[i * 3] - P[j * 3], P[i * 3 + 1] - P[j * 3 + 1], P[i * 3 + 2] - P[j * 3 + 2]), tone = TONE.map(([i, j]) => [i, j, gap(i, j)]), strong = blast ? 0.05 : head ? 0.06 + r() * 0.16 : burnt ? 0.8 : 0.25 + r() * 0.75, knees = !head && !blast && way < 0.42, steps = !head && !blast && !knees && way > 0.68, clutch = !head && !blast && r() < 0.6, late = r() < 0.4 ? 1.3 + r() * 1.2 : 99;
@@ -25,7 +26,7 @@ export function makeFall({ root, B, o, tool, space, limb, follow, size = 1 }) {
   const kick = (i, vx, vy, vz) => { W[i * 3] -= vx * H; W[i * 3 + 1] -= vy * H; W[i * 3 + 2] -= vz * H; }; const walk = Math.min(3, o.sp || 0), fx = -Math.sin(o.yaw) * walk, fz = -Math.cos(o.yaw) * walk, spin = (turn * (blast ? 5 : head ? 1.6 : 3.4)) * Math.min(1.3, 0.5 + power * 0.6);
   for (const i of USED) { const Y = P[i * 3 + 1], near = Math.exp(-(((Y - hy) / 0.3) ** 2)), v = blast ? 3.2 + r() * 2.2 : (head ? (i === TOP || i === 4 ? 4.4 : 0.35) : 0.35 + near * (1 + power * 2.1)) * (burnt ? 0.25 : 1), X = P[i * 3] - P[0], Z = P[i * 3 + 2] - P[2]; kick(i, fx * 0.8 + dx * v - Z * spin, blast ? 2.2 + r() * 1.8 : f.k === 2 && i > 11 ? 0.8 : 0, fz * 0.8 + dz * v + X * spin); }
   const T = tool ? { p: tool.position.clone(), w: tool.position.clone(), q: V(), v: V(), len: 0.42, off: 0.12 + r() * 0.5 } : null; if (T) { T.q.set(0, 0, -T.len).applyQuaternion(tool.quaternion).add(T.p); T.v.copy(T.q); }
-  let t = 0, spare = 0, calm = 0, n = 0; const big = FAT.map(v => v * size); const S = { done: false, step, get t() { return t; }, P };
+  let t = 0, spare = 0, calm = 0, n = 0; const big = FAT.map(v => v * size); let L = null, G = null; const S = { done: false, step, free() { L?.free(); G?.free(); L = G = null; S.done = true; }, get body() { return L; }, get t() { return t; }, P };
   const probe = { x: 0, y: 0, z: 0 };
   function tick() {
     t += H; n++; const drag = t > 1.6 ? 0.955 : 0.994; let most = 0;
@@ -50,13 +51,23 @@ export function makeFall({ root, B, o, tool, space, limb, follow, size = 1 }) {
   /** Knees bend to the front and elbows to the back. */
   function bend(i, j, k, sg) { v3(a, k, i); const d = a.length() || 1; a.divideScalar(d); v3(b, j, i); b.addScaledVector(a, -b.dot(a)); const h = b.dot(F) * sg; if (h < 0) { const e = -h * 0.35 * sg; P[j * 3] += F.x * e; P[j * 3 + 1] += F.y * e; P[j * 3 + 2] += F.z * e; } }
   const q0 = Q(), q1 = Q();
-  function show() {
+  /** From now on it is a thing with weight among other things. */
+  function handOver() {
+    const v = new Float64Array(N * 3); for (let k = 0; k < v.length; k++) v[k] = clamp((P[k] - W[k]) / H, -9, 9); facing(); L = weight.body({ P, V: v, size, tie, front: [F.x, F.y, F.z] });
+    if (T) { b.copy(T.q).sub(T.p).normalize(); G = weight.thing({ p: T.p.clone().add(T.q).multiplyScalar(0.5).toArray(), q: q0.setFromUnitVectors(a.set(0, 0, -1), b).clone(), v: c.copy(T.p).sub(T.w).divideScalar(H).clampLength(0, 6).toArray(), w: [(r() - 0.5) * 5, (r() - 0.5) * 5, (r() - 0.5) * 5], shape: { box: [0.02, 0.035, T.len / 2] }, kg: 1.2, bounce: 0.15, grip: 0.8 }); }
+  }
+  function carried(dt) {
+    t += dt; if (t > late && !S.jerked && !L.gone) { S.jerked = true; L.jerk(8, (r() - 0.5) * 3, r() * 2, (r() - 0.5) * 3); L.jerk(6, (r() - 0.5) * 3, r() * 2, (r() - 0.5) * 3); }
+    if (G && G.gone) G = null; if (G) { const p = G.o.translation(), w = G.o.rotation(); tool.quaternion.set(w.x, w.y, w.z, w.w); tool.position.set(0, 0, T.len / 2).applyQuaternion(tool.quaternion).add(a.set(p.x, p.y, p.z)); if (t > 6 && G.asleep) { G.free(); G = null; } }
+    if (L.gone) { S.done = true; show(true); return; } if (L.asleep && S.still) return; S.still = L.asleep; L.read(P); show(true);
+  }
+  function show(body) {
     root.position.set(P[0], P[1] - 0.9 * size, P[2]); root.quaternion.identity(); const pos = (i, k = i) => B[i].position.set((P[k * 3] - root.position.x) / size, (P[k * 3 + 1] - root.position.y) / size, (P[k * 3 + 2] - root.position.z) / size); for (const i of USED) if (i !== TOP) pos(i);
     frame(v3(a, 11, 14), v3(b, 2, 0), q0).multiply(restHip); B[0].quaternion.copy(q0); v3(b, 2, 0).normalize().multiplyScalar(0.65); b.add(v3(c, 4, 2).normalize().multiplyScalar(0.35)); v3(a, 5, 8); frame(a.clone(), b, q1).multiply(restChest); B[2].quaternion.copy(q1); follow(B, 1, 0, q0.clone().slerp(q1, 0.5)); follow(B, 3, 2);
     frame(v3(a, 5, 8).clone(), v3(b, TOP, 4), q0).multiply(restHead); B[4].quaternion.copy(q0); B[3].quaternion.slerp(q0, 0.4); facing(); const f0 = F.clone();
     for (const [n4, i, j, k, sg] of [[2, 11, 12, 13, 1], [3, 14, 15, 16, 1], [0, 5, 6, 7, -1], [1, 8, 9, 10, -1]]) { v3(a, k, i).normalize(); v3(b, j, i); b.addScaledVector(a, -b.dot(a)); limb(B, n4, b.multiplyScalar(12).addScaledVector(f0, sg * 0.25)); if (sg > 0) B[k].quaternion.multiply(q1.setFromAxisAngle(c.set(1, 0, 0), 0.55)); }
-    if (T) { tool.position.copy(T.p); tool.quaternion.setFromUnitVectors(a.set(0, 0, -1), b.copy(T.q).sub(T.p).normalize()); }
+    if (T && !body) { tool.position.copy(T.p); tool.quaternion.setFromUnitVectors(a.set(0, 0, -1), b.copy(T.q).sub(T.p).normalize()); }
   }
-  function step(dt) { if (S.done) return; spare = Math.min(spare + dt, 4 * H); while (spare >= H && !S.done) { spare -= H; tick(); } show(); }
+  function step(dt) { if (S.done) return; if (L) { carried(dt); return; } spare = Math.min(spare + dt, 4 * H); while (spare >= H && !S.done) { spare -= H; tick(); if (weight && !S.done && (t > strong * 0.85 || t > 0.8 || P[1] < y0 + 0.5 * size)) { handOver(); break; } } show(); }
   if (o.t > 40) { for (let i = Math.min(o.t, 300); i > 0 && !S.done; i--) tick(); } return S;
 }

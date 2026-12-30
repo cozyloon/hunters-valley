@@ -26,6 +26,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 **Hunters and weapons**
 - Six hunters to hire, and three free ones who come by chance, with weapons by chance. Whoever dies is gone, with what they carried. The player then chooses or hires another one, and a new free hunter takes an empty place.
 - Eleven guns, seven kinds of special rounds, a knife, axe and hammer, throwing knives, three traps and four things to throw. Each is modelled in code (`js/smith.js`, `js/armory.js`): engraved and worn steel, checkered walnut, turned barrels and bound handles, without any downloaded model.
+- Physics for everything that falls: the dead and fallen hunters drop with real weight, pile up, and are moved again by bullets and explosions. Splinters, shards, empty cases and dropped guns tumble. Tins, bottles, clay pots, buckets and coconuts lie about to be kicked, shot and broken. It is picture only and never changes the rules (`js/weight.js`, `js/loose.js`, `js/fall.js`).
 - The fallen can be searched, and teammates can raise each other.
 - Rupees are earned in hunts only. Nothing can be bought with real money.
 
@@ -47,6 +48,7 @@ Still to come: levels, traits, saved equipment and a leaderboard. See `docs/PEND
 | Part | Made with |
 |---|---|
 | 3D picture | [three.js](https://threejs.org) r186 on WebGL. Bodies, buildings, plants and textures are made by the game's own code |
+| Physics | [Rapier](https://rapier.rs) 0.21 (WebAssembly), loaded after the title screen. Without it, simpler falls are used |
 | Page | Plain HTML, CSS and JavaScript modules. No framework and no build step |
 | Heavy work | Web Workers. What they made is kept in the browser for the next visit |
 | Sound | Web Audio, with recorded and generated sounds |
@@ -73,6 +75,7 @@ Many thanks to everybody who shared these. The full list, with every recording a
 | What | From | Licence |
 |---|---|---|
 | three.js | three.js authors | [MIT](vendor/THREE-LICENSE.txt) |
+| Rapier (physics) | Dimforge, its file split in two for this game | [Apache-2.0](vendor/RAPIER-LICENSE.txt) |
 | The bodies, heads and skin of the six hunters and of the dead, the bodies of the two demons, and the steps of their walk and run | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), changed and dressed for this game | [MIT](vendor/ROCKETBOX-LICENSE.txt) |
 | Walls, wood, roofs, bark, ground, grass, ferns, weeds and rocks of the valley, made from photographs and scans | [Poly Haven](https://polyhaven.com), changed for this game | CC0 1.0 |
 | Leaves of the trees and on the ground | [ambientCG](https://ambientcg.com), LeafSet022 and LeafSet023, changed for this game | CC0 1.0 |
