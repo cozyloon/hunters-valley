@@ -131,7 +131,7 @@ export function makeHunt({ yard, space, D, seed = 1, dead = true, task = !!yard.
     }
   }
   const start = (m, a) => { m.act = a; m.at = 0; m.struck = 0; m.stage = 0; m.stop = 0; }, load = m => { start(m, 'load'); say('open', { i: m.i, gun: m.slots[m.slot] }); }, tire = (m, n, wait = h.staminaWait) => { m.sta = Math.max(0, m.sta - n); if (m.sta <= 0) m.spent = true; m.rest = Math.max(m.rest, wait); }, total = m => { m.hp = m.bars.reduce((a, b) => a + b); }, openBar = m => { for (let i = 0; i < m.bars.length; i++) if (m.bars[i] < m.caps[i]) return i; return -1; };
-  function under(m, f) { if (f - space.ground(m.x, m.z) < 0.02) return yard.path(m.x, m.z) > 0.5 ? 'gravel' : 'earth'; for (const o of space.here(m.x, m.z)) if (Math.abs(o.y1 - f) < 0.02 && space.away(o, m.x, m.z) < 0.2) return o.m; return 'earth'; }
+  function under(m, f) { if (yard.water !== undefined && f < yard.water - 0.25) return 'water'; if (f - space.ground(m.x, m.z) < 0.02) return yard.path(m.x, m.z) > 0.5 ? 'gravel' : 'earth'; for (const o of space.here(m.x, m.z)) if (Math.abs(o.y1 - f) < 0.02 && space.away(o, m.x, m.z) < 0.2) return o.m; return 'earth'; }
   const eye = m => m.y + h.eye + (h.eyeLow - h.eye) * m.low;
   function take(m, n) { m.calm = 0; if (m.bot && !m.struck) n *= 0.12; m.hurt += n; for (let i = m.bars.length - 1; i >= 0 && n > 0; i--) { const q = Math.min(n, m.bars[i]); m.bars[i] -= q; n -= q; } total(m); }
   function dies(m) {

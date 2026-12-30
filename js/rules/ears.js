@@ -2,7 +2,7 @@
 // The distances are our own; the original has never published its own. No sound is made here, so it can be tested.
 /** How far each thing is heard, in metres. The names are those of the events of the rules. */
 export const REACH = { sprint: 48, walk: 30, crouch: 7, aim: 7, water: 42, ladder: 24, vault: 28, jump: 22, land: 30, shot: 420, small: 340, load: 24, insert: 24, cycle: 32, dry: 14, draw: 12, swing: 16, aid: 14, hurt: 34, scream: 90, pick: 12, sight: 20, toss: 16, quiet: 46 };
-const FLOOR = { earth: 'earth', gravel: 'gravel', wood: 'woodstep', stone: 'stonestep', plaster: 'stonestep', metal: 'stonestep', water: 'gravel' };
+const FLOOR = { earth: 'earth', gravel: 'gravel', wood: 'woodstep', stone: 'stonestep', plaster: 'stonestep', metal: 'stonestep', water: 'wade' };
 /** e: an event of somebody else. d: metres to them. wall: 0 in the open, 1 behind walls. Gives null when it cannot be heard. */
 export function carry(D, e, d, wall = 0) {
   const g = e.gun && D.guns[e.gun], big = g && g.sound[0] === 'rifle', S = {
