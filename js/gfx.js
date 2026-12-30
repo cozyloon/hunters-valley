@@ -15,6 +15,7 @@ export const U = {
   uSun: u(new THREE.Vector3(0.4, 0.5, 0.6).normalize()), uSunCol: u(new THREE.Color(1, 0.9, 0.7)),
   uZenith: u(new THREE.Color(0.2, 0.4, 0.7)), uHorizon: u(new THREE.Color(0.8, 0.8, 0.8)), uCloud: u(0.4),
   uFog: u(new THREE.Color(0.7, 0.75, 0.75)), uGlow: u(new THREE.Color(0.8, 0.5, 0.2)), uFogK: u(new THREE.Vector3(0.002, 100, 0.03)), // density, base height, falloff
+  uArc: u(new THREE.Vector4()), // the blue light of a bounty: position and strength
   uPop: u(new THREE.Vector4()), uPopCol: u(new THREE.Color(1, 0.6, 0.3)), // a flash of fire: position and strength
   uRoom: u(Array.from({ length: 3 }, () => new THREE.Vector4(0, 0, 0, 0))), // roofed places, where little sky light comes in: middle and half size
   uTop: u([3.5, 3.5, 3.5]), uView: u(VIEW), uSight: u(0), // how high the roofs are, where the fog closes, and the sight of the demon
@@ -39,6 +40,7 @@ vec3 withFog(vec3 c, vec3 wp){ return inSight(mix(c, airlight(normalize(wp - cam
 const NEAR = /* glsl */`
 for (int i = 0; i < 3; i++) { vec2 e = uRoom[i].zw - abs(vW.xz - uRoom[i].xy); float k = smoothstep(-.02, .5, min(e.x, e.y))*step(vW.y, uTop[i]); reflectedLight.indirectDiffuse *= 1. - k*.72; reflectedLight.indirectSpecular *= 1. - k*.8; }
 if (uPop.w > .002) { vec3 pl = uPop.xyz - vW; float d2 = dot(pl, pl); if (d2 < 300.) reflectedLight.directDiffuse += diffuseColor.rgb*uPopCol*uPop.w*(max(dot(normal, (viewMatrix*vec4(pl, 0.)).xyz)/sqrt(d2 + .01), 0.)*.8 + .2)/(3. + d2*.8); }
+if (uArc.w > .002) { vec3 pl = uArc.xyz - vW; float d2 = dot(pl, pl); if (d2 < 120.) { float k = 1. - d2/120.; reflectedLight.directDiffuse += diffuseColor.rgb*vec3(.22, .55, 1.6)*uArc.w*k*k*(max(dot(normal, (viewMatrix*vec4(pl, 0.)).xyz)/sqrt(d2 + .01), 0.)*.8 + .2)/(.6 + d2); } }
 if (uNight > .01) for (int i = 0; i < 6; i++) { if (uLamp[i].w <= 0.) continue; vec3 pl = uLamp[i].xyz - vW; float d2 = dot(pl, pl); if (d2 > 576.) continue; float k = 1. - d2/576.; reflectedLight.directDiffuse += diffuseColor.rgb*vec3(1., .69, .38)*uLamp[i].w*k*k*(max(dot(normal, (viewMatrix*vec4(pl, 0.)).xyz)/sqrt(d2 + .01), 0.)*.85 + .15)/(6. + d2)*.32; }`;
 // rain on everything that lies open: darker, smoother, and standing water where the ground is flat
 const WET = /* glsl */`
@@ -58,7 +60,7 @@ export function mat(params = {}, h = {}) {
     let v = s.vertexShader, f = s.fragmentShader;
     v = put(v, 'common', shared + (h.vHead || '')); v = put(v, 'beginnormal_vertex', h.vNormal); v = put(v, 'begin_vertex', h.vPos);
     v = put(v, 'project_vertex', 'vW = cameraPosition + transpose(mat3(viewMatrix)) * mvPosition.xyz;' + (h.vEnd || ''));
-    f = put(f, 'common', shared + 'uniform float uNight, uTop[3]; uniform vec4 uRoom[3]; uniform vec4 uLamp[6]; uniform vec4 uPop; uniform vec3 uPopCol;\n' + FOG + '\n' + (h.fHead || '')); f = put(f, 'map_fragment', h.fColor); f = put(f, 'roughnessmap_fragment', (h.fRough || '') + WET);
+    f = put(f, 'common', shared + 'uniform float uNight, uTop[3]; uniform vec4 uRoom[3]; uniform vec4 uLamp[6]; uniform vec4 uPop, uArc; uniform vec3 uPopCol;\n' + FOG + '\n' + (h.fHead || '')); f = put(f, 'map_fragment', h.fColor); f = put(f, 'roughnessmap_fragment', (h.fRough || '') + WET);
     f = put(f, 'normal_fragment_maps', h.fNormal); f = put(f, 'emissivemap_fragment', h.fGlow); f = put(f, 'lights_fragment_end', NEAR + (h.fLight || ''));
     f = put(f, 'tonemapping_fragment', 'gl_FragColor.rgb = withFog(gl_FragColor.rgb, vW);', true); // fog mixes in linear light
     s.vertexShader = v; s.fragmentShader = f;

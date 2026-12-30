@@ -25,3 +25,7 @@ test('whoever gets out keeps the gun; whoever dies has nothing of it', () => {
   const m = { kills: 0, heads: 0, clues: 0, demons: 0, banished: 0, bounty: 0, aid: 1, trap: '', traps: 0, bomb: '', bombs: 0, coins: 25, slots: ['shotgun', 'revolver', 'axe'], ammo: ['', ''] }, s = open(P), i = s.who, before = s.money, w = settle(s, P, m, true); assert.equal(s.men[i].gear[0], 'shotgun'); assert.equal(s.men[i].gear[2], 'axe'); assert.ok(w.lines.some(l => l[1] === 25)); assert.equal(s.money, before + w.sum); assert.deepEqual(tidy(s, P).men[i].gear, s.men[i].gear);
   const t = open(P, 4), g = [...t.men[t.who].gear]; settle(t, P, { ...m, slots: ['bolt', 'heavy', 'axe'] }, false); assert.ok(!['bolt'].includes(t.men[t.who].gear[0]) && t.men[t.who].gear[1] === 'revolver'); const u = open(P, 4); settle(u, P, { ...m, slots: ['nonsense', 'shotgun', '__proto__'] }, true); assert.deepEqual(u.men[u.who].gear, g);
 });
+test('with a bounty, each enemy body gives a second of strong sight back, never more than the bounty gave', () => {
+  const go = (bounty, reveal) => { const q = meet(); kill(q); const body = q.S.finds.find(f => f.k === 'body'); q.a.bounty = bounty; q.a.reveal = reveal; q.a.x = body.x; q.a.z = body.z; q.go(2); const e = q.go(140, B.USE).find(e => e.k === 'looted'); assert.ok(e); return [q.a.reveal, !!e.boost]; }, top = D.task.reveal;
+  assert.deepEqual(go(1, 0), [1, true]); assert.deepEqual(go(1, top - 0.4), [top, true]); assert.deepEqual(go(1, top), [top, false]); assert.deepEqual(go(0, 0), [0, false]); assert.deepEqual(go(2, top), [top + 1, true]);
+});

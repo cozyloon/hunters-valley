@@ -8,7 +8,7 @@ export function grassMat(map, far) {
     uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...U, map: { value: map }, uFar: far },
     vertexShader: /* glsl */`
       #include <common>
-      attribute float aSway; uniform float uWet; uniform float uTime, uFar, uNight, uTop[3]; uniform vec4 uRoom[3], uLamp[6], uPop; uniform vec3 uPopCol, uSunCol, uZenith, uHorizon; uniform sampler2D uNoise;
+      attribute float aSway; uniform float uWet; uniform float uTime, uFar, uNight, uTop[3]; uniform vec4 uRoom[3], uLamp[6], uPop, uArc; uniform vec3 uPopCol, uSunCol, uZenith, uHorizon; uniform sampler2D uNoise;
       struct DirectionalLight { vec3 direction; vec3 color; }; uniform DirectionalLight directionalLights[NUM_DIR_LIGHTS];
       struct HemisphereLight { vec3 direction; vec3 skyColor; vec3 groundColor; }; uniform HemisphereLight hemisphereLights[NUM_HEMI_LIGHTS];
       #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -29,6 +29,7 @@ export function grassMat(map, far) {
         for (int i = 0; i < 3; i++) { vec2 e = uRoom[i].zw - abs(w.xz - uRoom[i].xy); float k = 1. - smoothstep(-.02, .5, min(e.x, e.y))*step(w.y, uTop[i])*.72; up *= k; down *= k; }
         vec3 same = vec3(0.), high = vec3(0.);
         if (uPop.w > .002) { vec3 l = uPop.xyz - w.xyz; float d2 = dot(l, l); if (d2 < 300.) { vec3 c = uPopCol*uPop.w/(3. + d2*.8); same += c*.2; high += c*.8*l.y/sqrt(d2 + .01); } }
+        if (uArc.w > .002) { vec3 l = uArc.xyz - w.xyz; float d2 = dot(l, l); if (d2 < 120.) { float k = 1. - d2/120.; vec3 c = vec3(.22, .55, 1.6)*uArc.w*k*k/(.6 + d2); same += c*.2; high += c*.8*l.y/sqrt(d2 + .01); } }
         if (uNight > .01) for (int i = 0; i < 6; i++) { if (uLamp[i].w <= 0.) continue; vec3 l = uLamp[i].xyz - w.xyz; float d2 = dot(l, l); if (d2 > 576.) continue; float k = 1. - d2/576.; vec3 c = vec3(1., .69, .38)*uLamp[i].w*k*k/(6. + d2)*.32; same += c*.15; high += c*.85*l.y/sqrt(d2 + .01); }
         vec3 eye = normalize(w.xyz - cameraPosition); same += uSunCol*pow(max(dot(eye, uSun), 0.), 3.)*aSway*.5;
         float tone = mix(.42, 1.12, aSway)*(.75 + .5*texture2D(uNoise, w.xz*.09).g)*(1. - uWet*.34);

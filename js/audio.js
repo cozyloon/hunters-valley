@@ -5,7 +5,7 @@ import { later } from './forge.js';
 import { settings } from './settings.js';
 
 /** How many takes there are of each recorded sound. */
-export const TAKES = { rifle: 2, revolver: 2, lever: 1, cock: 1, insert: 2, scream: 3, hurt: 6, moan: 8, roar: 4, lunge: 4, die: 5, bark: 5, growl: 3, whine: 3, hens: 3, hencry: 2, frog: 3, owl: 3, neigh: 1, koel: 4, coucal: 3, lapwing: 3, robin: 3, cricket: 3, crickets: 1, hornets: 1, rain: 1, thunder: 2, dry: 1, case: 2, swing: 4, bow: 1, bandage: 1, pick: 3, heart: 1, pant: 1, thud: 3, mStone: 3, mWood: 3, mEarth: 3, glass: 4, smash: 2, tins: 3, boom: 1, splash: 2, wade: 6, shriek: 2, hiss: 2, sniff: 1, squelch: 3, whisper: 1, sight: 1, sightout: 1, earth: 6, gravel: 6, stonestep: 6, woodstep: 6, flesh: 4, skull: 2, crows: 4 };
+export const TAKES = { rifle: 2, revolver: 2, lever: 1, cock: 1, insert: 2, scream: 3, hurt: 6, moan: 8, roar: 4, lunge: 4, die: 5, bark: 5, growl: 3, whine: 3, hens: 3, hencry: 2, frog: 3, owl: 3, neigh: 1, koel: 4, coucal: 3, lapwing: 3, robin: 3, cricket: 3, crickets: 1, hornets: 1, rain: 1, thunder: 2, dry: 1, case: 2, swing: 4, bow: 1, bandage: 1, pick: 3, heart: 1, pant: 1, thud: 3, mStone: 3, mWood: 3, mEarth: 3, glass: 4, smash: 2, tins: 3, boom: 1, splash: 2, wade: 6, zap: 4, shriek: 2, hiss: 2, sniff: 1, squelch: 3, whisper: 1, sight: 1, sightout: 1, earth: 6, gravel: 6, stonestep: 6, woodstep: 6, flesh: 4, skull: 2, crows: 4 };
 /** What is heard until a recording is there. */
 const MADE = { wade: ['splash'], bark: ['bark0', 'bark1', 'bark2'], moan: ['moan0', 'moan1', 'moan2', 'moan3'], roar: ['roar0', 'roar1', 'roar2'], scream: ['die'], frog: ['frog0', 'frog1', 'frog2'], cricket: ['cricket0', 'cricket1', 'cricket2'] };
 
