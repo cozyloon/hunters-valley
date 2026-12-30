@@ -37,6 +37,7 @@
   "toss": { "name": "Throwing knives", "count": 3, "most": 5, "damage": 130, "full": 14, "none": 40, "least": 0.6, "speed": 25, "time": 0.68, "at": 0.24, "noise": 4 },
   "butt": { "time": 0.7, "at": 0.22, "reach": 1.6, "cost": 12 },
   "wood": { "thick": 0.18, "keep": 0.62, "times": 2 },
+  "cage": { "dogs": { "near": 14, "creep": 6, "noise": 60 }, "hens": { "near": 9, "creep": 3.5, "noise": 45 }, "calm": 4, "burns": 14, "cry": 50 },
   "scare": { "crows": 60, "shot": 40, "back": 150, "glass": 26, "creep": 11, "tins": 34 },
   "bomb": {
     "time": 0.8, "at": 0.4, "speed": 14,
@@ -53,7 +54,7 @@
     "torch": { "health": 125, "walk": 0.8, "chase": 2.9, "damage": 28, "windup": 0.6, "swing": 1.35, "reach": 1.8, "burn": 0.35 },
     "hound": { "health": 62, "walk": 1.3, "chase": 6.2, "damage": 19, "windup": 0.32, "swing": 0.85, "reach": 1.7, "bleed": 0.35, "pack": 18, "see": 22, "near": 4, "eyes": 0.7, "zones": { "head": 5, "body": 1, "legs": 0.8 } },
     "pyre": { "health": 170, "walk": 0.8, "chase": 2.6, "damage": 26, "windup": 0.55, "swing": 1.25, "reach": 1.7, "burn": 0.5, "rush": 4.7, "burns": 9, "burst": 2.7, "heat": 45, "zones": { "head": 4, "body": 1, "legs": 0.6 } },
-    "swarm": { "health": 105, "walk": 0.7, "chase": 1.7, "damage": 18, "windup": 0.6, "swing": 1.4, "reach": 1.6, "keep": 9, "send": 8, "life": 13, "fly": 4.1, "stings": 7, "venom": 2.5, "see": 21 },
+    "swarm": { "health": 105, "walk": 0.7, "chase": 1.7, "damage": 18, "windup": 0.6, "swing": 1.4, "reach": 1.6, "keep": 9, "send": 8, "life": 13, "fly": 4.1, "stings": 7, "venom": 2.5, "cuts": 3, "see": 21 },
     "iron": { "health": 800, "walk": 0.65, "chase": 2.6, "damage": 68, "windup": 0.85, "swing": 1.9, "reach": 2.3, "wide": 0.38, "stagger": 180, "eyes": 1.9, "leeches": 6, "zones": { "head": 4, "body": 0.6, "legs": 0.6 } },
     "drowned": { "health": 120, "walk": 0, "chase": 3.3, "damage": 30, "windup": 0.42, "swing": 1.35, "reach": 1.75, "see": 9, "hold": 1.1, "again": 30 }
   },

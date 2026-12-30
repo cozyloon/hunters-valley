@@ -2,6 +2,7 @@
 // No graphics here, so the match server can use the same map. Yaw 0 looks towards -z, which is north on the map.
 import { rng, fbm, smooth, clamp, lerp } from './math.js';
 import { makeYard, yardGround, yardPath } from './yard.js';
+import { CAGE } from './cages.js';
 
 export const HALF = 500, WATER = -1.35;
 /** was: where the place stood when it was drawn; everything in it is moved by the difference. lair: where the demon may live, and how far it wanders. clue: where a trace can lie. */
@@ -162,7 +163,11 @@ export function makeValley() {
   // broken glass lies in doorways and beside the walls, tins hang between two sticks across the narrow ways
   for (const b of props.filter(p => p.k === 'hall')) for (let i = 0; i < 2; i++) for (let j = 0; j < 30; j++) { const s = q2() < 0.5 ? -1 : 1, side = q2() < 0.5, x = b.x + (side ? s * (b.w / 2 + 1.1) : (q2() - 0.5) * b.w), z = b.z + (side ? (q2() - 0.5) * b.d : s * (b.d / 2 + 1.1)); if (away(x, z) && shore(x, z) > 2 && clear(x, z) && free(x, z, 4)) { scares.push({ k: 'glass', x, y: ground(x, z), z, a: q2() * 6.28 }); break; } }
   for (const p of PLACES) for (let i = 0; i < 2; i++) for (let j = 0; j < 40; j++) { const s = spotNear(p.x, p.z, 8, 27); if (!s) break; const [x, z] = s, a = q2() * 3.14, c = Math.cos(a), q = Math.sin(a); if (path(x, z) > 0.3 || !free(x, z, 9) || !clear(x + c * 1.3, z - q * 1.3) || !clear(x - c * 1.3, z + q * 1.3)) continue; scares.push({ k: 'tins', x, y: ground(x, z), z, a }); break; }
-  return { ...yard, scares, roads: ROADS, half: HALF, wide: true, ground, path, shore, water: WATER, places: PLACES, exits: EXITS, starts: STARTS, wood, ladders, rail: RAIL, start: STARTS[1] };
+  // kennels and coops: three at every place, never in anybody's way. Which of them is lived in differs from hunt to hunt (cages.js)
+  const cages = [], lies = (x, z, r) => [...scares, ...finds].some(o => Math.hypot(o.x - x, o.z - z) < r) || dead.some(o => Math.hypot(o[0] - x, o[1] - z) < 1.9) || camps.some(o => Math.hypot(o[0] - x, o[1] - z) < 6) || PLACES.some(p => p.lair && Math.hypot(p.lair[0] - x, p.lair[1] - z) < p.lair[2] + 4 || p.clue.some(c => Math.hypot(c[0] - x, c[2] - z) < 3));
+  PLACES.forEach((p, n) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 90; j++) { const s = spotNear(p.x, p.z, 11, 31), k = (n + i) % 2 ? 'hens' : 'dogs', G = CAGE[k]; if (!s) break; const [x, z] = s, a = q2() * 6.283, c = Math.cos(a), q = Math.sin(a), H = []; let ok = path(x, z) < 0.05 && !lies(x, z, 2.6) && cages.every(o => Math.hypot(o.x - x, o.z - z) > 13); for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { const U = u * (G.w / 2 + 0.7), V = v * (G.d / 2 + 0.7), X = x + U * c + V * q, Z = z - U * q + V * c; ok &&= clear(X, Z); H.push(ground(X, Z)); } if (!ok || Math.max(...H) - Math.min(...H) > 0.4) continue;
+    const y = ground(x, z); box(x, z, G.w, G.d, y - 1, y + G.h, 'wood', a); cages.push({ k, at: p.key, x, y, z, a, lamp: lamps.length }); lamps.push({ x, y: y + G.h + G.lamp, z, p: 0.85, cage: 1 }); break; } });
+  return { ...yard, cages, scares, roads: ROADS, half: HALF, wide: true, ground, path, shore, water: WATER, places: PLACES, exits: EXITS, starts: STARTS, wood, ladders, rail: RAIL, start: STARTS[1] };
 }
 
 /** Middle, size, height, thickness and material, floor height, and the openings in each side: [from the middle, width, bottom, top]. Sides: south, north, west, east. */

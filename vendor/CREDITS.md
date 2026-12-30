@@ -12,6 +12,25 @@
   - House Crow From Kuniyan Wetlands, Kerala 220507-000 (Manoj Karingamadathil)
   - Crow 01 (Ganesh Mohan T)
   - Crow 01a (Vis M)
-- Every other sound is made by `js/voices.js`.
+- Animals (`art/sound/rec`, cut, cleaned and layered by `tools/nature.py`). Files made from CC BY-SA recordings are under the same licence:
+  - `owl*`: Brown wood owl call (Shyamal), CC BY-SA 4.0, Wikimedia Commons
+  - `owl*`: Brown Boobook from Amalanagar (Manoj Karingamadathil), CC BY-SA 4.0, Wikimedia Commons
+  - `koel*`: Asian Koel XC476378 (Manoj Karingamadathil), CC BY-SA 4.0, Wikimedia Commons
+  - `robin*`: Oriental Magpie-Robin from Ezhimala (Manoj Karingamadathil), CC BY-SA 4.0, Wikimedia Commons
+  - `coucal*`: Greater Coucal from Ezhimala (Manoj Karingamadathil), CC BY-SA 4.0, Wikimedia Commons
+  - `lapwing*`: Red-wattled Lapwing from Thrissur (Manojk), CC BY-SA 3.0, Wikimedia Commons
+  - `hens*, hencry*`: Chicken 01 (Ganesh Mohan T), CC BY-SA 4.0, Wikimedia Commons
+  - `hens*, hencry*`: Chicken Sound Effect (IMadeIt), CC BY 3.0, OpenGameArt.org
+  - `frog*`: Night Chorus of Frogs and Toads in Niger Delta (ElemePodcast), CC BY 4.0, Wikimedia Commons
+  - `hornets0`: Bee buzzing sound (Free Sounds Library User Spanac), CC BY 3.0, Wikimedia Commons
+  - `neigh0`: Wiehern (Hü.), public domain, Wikimedia Commons
+- Everything else cut by `tools/nature.py`, CC0 1.0 from OpenGameArt.org:
+  - dogs: Dog sounds (pauliuw); Dog barking (HaelDB); Dog Snarl Grunt Grumble (qubodup)
+  - insects: Grasshopper (AntumDeluge, straget); Cricket sounds (syncopika)
+  - rain and thunder: Rain (loopable) (Ylmir); Rain and long thunder (WuxiaScrub)
+  - glass, wood, stone and metal: Glass break (TinyWorlds, Till Behrend); 75 CC0 breaking / falling / hit sfx (rubberduck); 100 CC0 SFX (rubberduck); 100 CC0 SFX #2 (rubberduck); Muffled Distant Explosion (NenadSimic)
+  - cloth, blades and water: 202 More Sound Effects (OwlishMedia); RPG Sound Pack (artisticdude); Swish: bamboo stick weapon swooshes (qubodup); 40 CC0 water / splash / slime SFX (rubberduck)
+  - breath, heart and demons: Ghost Breath (qubodup); Heartbeat (qubodup); 80 CC0 creature SFX (rubberduck); 80 CC0 creature SFX #2 (rubberduck)
+- The boatman's horn, and stand-ins that are heard until a recording has arrived, are made by `js/voices.js`.
 - Letters: Abhaya Libre (SIL Open Font License), see `ABHAYA-LIBRE-LICENSE.txt`.
 - 3D: three.js (MIT), see its licence file here.

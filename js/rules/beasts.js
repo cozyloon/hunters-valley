@@ -34,12 +34,19 @@ export function makeBeasts(T) {
     if (!o.angry) { o.angry = 1; o.bark = 0; } const off = wrap(Math.atan2(-(b.x - o.x), -(b.z - o.z)) - o.yaw); o.yaw = wrap(o.yaw + clamp(off, -0.09, 0.09)); if (--o.bark < 0) { o.bark = 34 + S.rand() * 40 | 0; say('bark', { id: o.id, x: o.x, y: o.y + 0.7, z: o.z }); noise(o.x, o.z, 45); }
   }
   function leeches(o) { const K = D.dead.iron; for (const m of men()) { if (!m.ground || Math.abs(m.x - o.bx) > 8 || Math.abs(m.z - o.bz) > 8 || S.t < (m.sucked || 0)) continue; for (let i = 0; i < K.leeches; i++) { const [x, z] = leech(o, i); if (Math.hypot(m.x - x, m.z - z) > 0.5) continue; m.sucked = S.t + 200; m.venom = Math.max(m.venom, 1.5); say('leech', { i: m.i, x, y: m.y, z }); if (o.st !== 'gone') spot(o, m.i); break; } } }
-  function send(o) { const K = D.dead.swarm, m = S.men[o.foe]; if (!m || !m.alive || o.lost > 0.5 || o.t < 40 || S.t < (o.sent || 0) || S.swarms.some(s => s.by === o.id)) return; if (Math.hypot(m.x - o.x, m.z - o.z) > 26) return; o.sent = S.t + K.send * 60; S.swarms.push({ id: ids++, x: o.x, y: o.y + 1.6, z: o.z, foe: o.foe, by: o.id, t: K.life, sting: 0 }); say('swarm', { id: o.id, x: o.x, y: o.y + 1.6, z: o.z }); }
-  /** Hornets fly at whoever they were sent at. They die with their carrier, in smoke, or when they are tired. */
+  function send(o) { const K = D.dead.swarm, m = S.men[o.foe]; if (!m || !m.alive || o.lost > 0.5 || o.t < 40 || S.t < (o.sent || 0) || S.swarms.some(s => s.by === o.id)) return; if (Math.hypot(m.x - o.x, m.z - o.z) > 26) return; o.sent = S.t + K.send * 60; S.swarms.push({ id: ids++, x: o.x, y: o.y + 1.6, z: o.z, foe: o.foe, by: o.id, t: K.life, sting: 0.4, n: K.cuts, off: 0 }); say('swarm', { id: o.id, x: o.x, y: o.y + 1.6, z: o.z }); }
+  /** The end of a swarm, or of a part of it. The carrier needs its time before it can send another. */
+  function thin(s, n, how, by = -1) { s.n -= n; const o = S.dead.find(q => q.id === s.by), end = s.n <= 0; if (end && o) o.sent = S.t + D.dead.swarm.send * 60; say('swarmed', { id: s.id, x: s.x, y: s.y, z: s.z, how, n: Math.max(0, s.n), by }); return !end; }
+  /** A blade through the air. Every cut takes a part of the swarm and drives the rest off for a moment, so it has to be done more than once. */
+  function cut(m, n, reach) { const c = Math.cos(m.pitch), X = -Math.sin(m.yaw) * c, Y = Math.sin(m.pitch), Z = -Math.cos(m.yaw) * c; S.swarms = S.swarms.filter(s => { const x = s.x - m.x, y = s.y - eye(m), z = s.z - m.z, d = Math.hypot(x, y, z) || 1e-6; if (d > reach + 0.45 || d > 0.35 && (x * X + y * Y + z * Z) / d < 0.45 || !space.sees(m.x, eye(m), m.z, s.x, s.y, s.z)) return true; s.off = 0.8; s.sting = Math.max(s.sting, 0.9); return thin(s, n, 'blade', m.i); }); }
+  /** An explosion or a flame close by leaves nothing of it. */
+  function singe(x, y, z, r) { S.swarms = S.swarms.filter(s => Math.hypot(s.x - x, s.y - y, s.z - z) > r || thin(s, 99, 'fire')); }
+  /** Hornets fly at whoever they were sent at, and hang before the face. They die with their carrier, by the blade, in fire, or when they are tired. */
   function swarms() {
     if (!S.swarms.length) return; const K = D.dead.swarm; S.swarms = S.swarms.filter(s => {
-      const m = S.men[s.foe], o = S.dead.find(q => q.id === s.by); s.t -= DT; if (s.t <= 0 || !o || o.st === 'gone' || !m || !m.alive || m.away || S.fires.some(f => Math.hypot(f.x - s.x, f.z - s.z) < 2.4)) return false; const X = m.x - s.x, Y = eye(m) - 0.15 - s.y, Z = m.z - s.z, d = Math.hypot(X, Y, Z) || 1, v = Math.min(d, K.fly * DT), w = S.t * 0.05 + s.id; s.x += X / d * v + Math.cos(w) * 0.012; s.y += Y / d * v + Math.sin(w * 1.7) * 0.006; s.z += Z / d * v + Math.sin(w) * 0.012;
-      if (d < 0.85 && (s.sting -= DT) <= 0) { s.sting = 0.85; hurt(m, K.stings, s.x, s.z, { how: 'dead', what: 'swarm' }); m.venom = Math.max(m.venom, K.venom); } return true; });
+      const m = S.men[s.foe], o = S.dead.find(q => q.id === s.by); s.t -= DT; if (s.t <= 0 || !o || o.st === 'gone' || !m || !m.alive || m.away) return false; if (S.fires.some(f => Math.hypot(f.x - s.x, f.z - s.z) < 1.9 && Math.abs(f.y + 0.8 - s.y) < 2) || S.dead.some(q => q.kind === 'pyre' && q.burn > 0 && q.st !== 'gone' && Math.hypot(q.x - s.x, q.z - s.z) < 1.5)) return thin(s, 99, 'fire');
+      if (s.off > 0) s.off -= DT; const w = S.t * 0.05 + s.id, a = m.yaw + Math.sin(S.t * 0.021 + s.id) * 0.7, r = s.off > 0 ? 2 : 0.8, X = m.x - Math.sin(a) * r - s.x, Y = eye(m) - 0.12 - s.y, Z = m.z - Math.cos(a) * r - s.z, d = Math.hypot(X, Y, Z) || 1, v = Math.min(d, (s.off > 0 ? 2.6 : K.fly) * DT), near = Math.hypot(m.x - s.x, eye(m) - s.y, m.z - s.z); s.x += X / d * v + Math.cos(w) * 0.012; s.y += Y / d * v + Math.sin(w * 1.7) * 0.006; s.z += Z / d * v + Math.sin(w) * 0.012;
+      if (near < 1.15 && !(s.off > 0) && (s.sting -= DT) <= 0) { s.sting = 0.85; hurt(m, K.stings, s.x, s.z, { how: 'dead', what: 'swarm' }); m.venom = Math.max(m.venom, K.venom); } return true; });
   }
   /** Lies on the bottom, and never leaves the water. */
   function drowned(o) {
@@ -65,5 +72,5 @@ export function makeBeasts(T) {
     if (!L.length || S.t % 4) return; for (const m of S.men) { if (!m.alive || m.away || m.speed < 0.2) continue; for (let i = 0; i < L.length; i++) { const s = L[i]; if (s.k === 'glass' || S.t < S.off[i] || Math.abs(s.x - m.x) > 14 || Math.abs(s.z - m.z) > 14) continue; const d = Math.hypot(s.x - m.x, s.z - m.z);
       if (s.k === 'crows') { if (d < (m.sprint ? 13 : m.low > 0.5 ? 4 : 8.5)) alarm(i, D.scare.crows, D.scare.back); } else if (d < 1.3) { const c = Math.cos(s.a), q = Math.sin(s.a), u = (m.x - s.x) * c - (m.z - s.z) * q, v = (m.x - s.x) * q + (m.z - s.z) * c; if (Math.abs(u) < 1.2 && Math.abs(v) < 0.4 && !(m.low > 0.5 && m.speed < 1)) alarm(i, D.scare.tins, 3); } } }
   }
-  return { first, burst, swarms, scares, tread, shot };
+  return { first, burst, swarms, scares, tread, shot, cut, singe };
 }
