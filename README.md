@@ -2,8 +2,86 @@
 
 A first-person hunt for computer and phone browsers. Sri Lanka, 1896: the dead of Sohon Ela no longer lie still.
 
+**Play it: https://sohon-dadayama.stormfist.workers.dev** (free, no download, as a guest or with Google)
+
+A game by **Chathumal Sangeeth**: idea, design and development.
+
+## What is in the game
+
+**The hunt**
+- *Bounty Hunt* (45 minutes): find three traces, kill the demon, banish it and bring out one of two bounties. *Bounty Clash* (15 minutes): the demon is already dead, and there is one bounty.
+- Solo, duo or trio, against other players: up to six hunters, or twelve in trios. Bots take empty places and are always marked as bots.
+- Two demons from Sri Lankan folk belief, Mahasohona and Riri Yaka, and eight kinds of the dead.
+- A valley one kilometre wide with 16 places, among them a tea factory, a Dutch fort, a gem mine and a railway halt. Day, dusk or rain.
+- Demon Sight for the traces. With a bounty it also shows hunters who are near.
+- Crows, dogs and hens give away whoever is careless.
+- Leaving by an exit takes a countdown, and an enemy nearby stops it.
+
+**Hunters and weapons**
+- Six hunters to hire, and one free hunter who comes by chance, with weapons by chance. Whoever dies is gone, with what they carried, and another free hunter comes.
+- Eleven guns, seven kinds of special rounds, a knife, axe and hammer, throwing knives, three traps and four things to throw.
+- The fallen can be searched, and teammates can raise each other.
+- Rupees are earned in hunts only. Nothing can be bought with real money.
+
+**Playing together**
+- Teams meet by a code or a link. Strangers who search for a duo or trio meet in one lobby, see each other, talk, and press Ready.
+- Team voice, a screen that says who killed you and how, and watching teammates after death.
+
+**For everybody**
+- Sinhala and English.
+- A practice hunt in nine steps, offered after the first login.
+- Keyboard and mouse, or touch buttons that can be moved and resized. Aim help on touch screens, and a choice to meet only the same kind of device.
+- Picture quality that adapts to the device.
+
+Still to come: levels, traits, saved equipment and a leaderboard. See `docs/PENDING.md`.
+
+## Technologies
+
+| Part | Made with |
+|---|---|
+| 3D picture | [three.js](https://threejs.org) r186 on WebGL. Bodies, buildings, plants and textures are made by the game's own code |
+| Page | Plain HTML, CSS and JavaScript modules. No framework and no build step |
+| Heavy work | Web Workers. What they made is kept in the browser for the next visit |
+| Sound | Web Audio, with recorded and generated sounds |
+| Online hunts | WebSockets. The server decides every hunt, and the page runs ahead of it so that moving feels immediate |
+| Team voice | WebRTC, directly from player to player |
+| Server | JavaScript on Cloudflare Workers and Durable Objects, with SQLite for accounts |
+| Tests | Node's own test runner |
+| Tools | Python with NumPy, and FFmpeg, to cut the sounds and compose the music |
+
+## Services
+
+| Service | What for |
+|---|---|
+| [Cloudflare Workers](https://workers.cloudflare.com) and Durable Objects | The published game, accounts, lobbies and hunts |
+| Cloudflare STUN | Helps the browsers of a team find each other for voice. The voice itself does not go through the server |
+| [Google Identity Services](https://developers.google.com/identity) | Optional sign-in |
+| [GitHub](https://github.com/cozyloon/sohon-dadayama) and GitHub Pages | The code, and an old address that forwards to the game |
+| ElevenLabs | Only prepared, for spoken story lines. The game does not use it |
+
+## Free material and licences
+
+Many thanks to everybody who shared these. The full list, with every recording and its author, is in [`vendor/CREDITS.md`](vendor/CREDITS.md) and in the game under [Credits](https://sohon-dadayama.stormfist.workers.dev/credits).
+
+| What | From | Licence |
+|---|---|---|
+| three.js | three.js authors | [MIT](vendor/THREE-LICENSE.txt) |
+| Letters: Abhaya Libre | Abhaya Libre project | [SIL Open Font License](vendor/ABHAYA-LIBRE-LICENSE.txt) |
+| Instruments in the music | VSCO 2 Community Edition, Sam Gossner and Versilian Studios | CC0 1.0 |
+| Guns, steps, voices of the dead, dogs, insects, rain, glass and other effects | OpenGameArt.org, several authors | CC0 1.0 |
+| Crows, owls, koel, magpie-robin, coucal and one of the hen recordings | Wikimedia Commons, several authors | CC BY-SA 4.0 |
+| Lapwing | Wikimedia Commons, Manojk | CC BY-SA 3.0 |
+| Frogs | Wikimedia Commons, ElemePodcast | CC BY 4.0 |
+| Hornets | Wikimedia Commons, Free Sounds Library User Spanac | CC BY 3.0 |
+| The other hen recording | OpenGameArt.org, IMadeIt | CC BY 3.0 |
+| Horse | Wikimedia Commons, Hü. | Public domain |
+
+Sound files made from CC BY-SA recordings are under the same licence as those recordings. The 3D models, pictures, story and music were made for this game. No licence has been chosen for the game's own code and art yet.
+
+## For developers
+
 - `npm start` runs the game and its server with Cloudflare's Wrangler at http://127.0.0.1:8120/ (`npm run plain` does without it, but shows no online count), `npm test` checks the rules and the accounts.
-- No build step. `docs/PLAN.md` holds the plan and its stages, `docs/PENDING.md` what is still to do. The numbers of every fight are in `data/hunt.json`. Prices, hunters, guns and which rounds fit them are in `data/shop.json`. The money is earned in hunts only and is kept in the browser until the server decides hunts (stage 3).
+- No build step. `docs/PLAN.md` holds the plan and its stages, `docs/PENDING.md` what is still to do. The numbers of every fight are in `data/hunt.json`. Prices, hunters, guns and which rounds fit them are in `data/shop.json`. The money is earned in hunts only. A guest's money is kept in the browser, everybody else's on the server.
 - `js/rules/` holds the rules without graphics or sound, and the match server runs the same files.
 - `server/` is the game's own Cloudflare Worker: Google sign-in, records and money (`accounts.js`), teams and the search (`gate.js`), and the hunts themselves (`room.js`). Guests are kept only in their browser.
 - Online: `js/net.js` holds the lines, `js/online.js` shows a hunt as the server tells it, `js/match.js` runs the screens from "Hunt found" to the end, `js/party.js` the lobby and team voice. When page and server no longer fit together, raise `VERSION` in `js/rules/wire.js`.
