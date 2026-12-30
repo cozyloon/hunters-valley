@@ -1,22 +1,35 @@
-// Money, hunters and guns. Everything is earned in hunts. A hunter who dies is gone, with what they carried; the free ones can always be asked again.
+// Money, hunters and guns. Everything is earned in hunts. A hunter who dies is gone, with what they carried. One free hunter is always there: by chance, with weapons by chance, and the next one comes when this one has died.
 // No page or storage here, so the server can use the same rules later. A "store" is plain data; every function changes it and says whether it could.
 const whole = (v, most = 1e9) => Math.max(0, Math.min(most, Math.floor(Number(v) || 0)));
 
 /** How many different hunters there are. */
 export const PEOPLE_COUNT = 6;
-export const open = P => tidy({ money: P.start, men: P.hunters.map(() => null), stock: {}, who: 0 }, P);
+/** The place of the free hunter among the player's hunters, after those who can be hired. */
+export const FREE = PEOPLE_COUNT;
+const chance = () => Math.random() * 4294967296 >>> 0;
+export const open = (P, seed = chance()) => tidy({ money: P.start, men: [...P.hunters.map(() => null), null], stock: {}, who: FREE, seed }, P);
+/** A free hunter. The same seed always brings the same one, so the page and the server agree without asking. last: the face before, which does not come twice in a row. */
+export function chanced(P, seed, last = -1) {
+  let a = seed >>> 0; const next = n => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); }, F = P.free;
+  let look = next(PEOPLE_COUNT); if (look === last) look = (look + 1 + next(PEOPLE_COUNT - 1)) % PEOPLE_COUNT; const N = F.names[F.women.includes(look) ? 1 : 0], name = N[next(N.length)], gear = F.gear.map(L => L[next(L.length)]);
+  return { gear, aid: F.aid, ammo: ['', ''], trap: '', traps: 0, bomb: '', bombs: 0, hunts: 0, look, name, lent: [...gear] };
+}
+/** Whose face a hunter has: one of the six. */
+export const face = (s, i = s.who) => (i === FREE ? s.men[FREE].look : i);
 const bring = (P, i) => ({ gear: [...P.hunters[i].gear], aid: P.hunters[i].aid, ammo: ['', ''], trap: '', traps: 0, bomb: '', bombs: 0, hunts: 0 });
 const held = (P, m) => { const k = Object.hasOwn(P.traps, String(m.trap)) ? m.trap : '', n = k ? whole(m.traps, P.traps[k].most) : 0; const b = P.bombs && Object.hasOwn(P.bombs, String(m.bomb)) ? m.bomb : '', c = b ? whole(m.bombs, P.bombs[b].most) : 0; return { trap: n ? k : '', traps: n, bomb: c ? b : '', bombs: c }; };
-/** Makes sure that what was saved can be used: free hunters are always there, and nobody holds what does not exist. */
+/** Makes sure that what was saved can be used: free hunters are always there, and nobody holds what does not exist. Before the free hunter came by chance two of the six were free: those two stay with whoever has used them. */
 export function tidy(s, P) {
-  const r = { money: whole(s && s.money), men: P.hunters.map((h, i) => { const m = s && s.men && s.men[i]; if (!m) return h.price ? null : bring(P, i); const gear = [0, 1, 2].map(k => { const g = m.gear && m.gear[k]; return P.guns[g] && P.guns[g].slot === k ? g : bring(P, i).gear[k]; }); return { gear, ammo: [0, 1].map(k => { const a = m.ammo && m.ammo[k]; return Object.hasOwn(P.ammo[gear[k]] || {}, String(a)) ? a : ''; }), aid: whole(m.aid, P.aid.most), ...held(P, m), hunts: whole(m.hunts) }; }), stock: {}, who: whole(s && s.who) };
-  for (const g in P.guns) if (P.guns[g].price) r.stock[g] = whole(s && s.stock && s.stock[g], 99); if (!r.men[r.who]) r.who = r.men.findIndex(Boolean); return r;
+  const seed = s && Number.isInteger(s.seed) ? s.seed >>> 0 : chance(), old = !(s && Array.isArray(s.men) && s.men[FREE]), plain = m => !(m.hunts > 0 || m.traps > 0 || m.bombs > 0 || (m.ammo || []).some(Boolean) || (m.gear || []).some(g => P.guns[g] && P.guns[g].price)), by = chanced(P, seed);
+  const r = { money: whole(s && s.money), men: [...P.hunters, null].map((h, i) => { const m = s && s.men && s.men[i]; if (!m || typeof m !== 'object' || old && P.once.includes(i) && plain(m)) return h ? null : by; const base = h || by, gear = [0, 1, 2].map(k => { const g = m.gear && m.gear[k]; return P.guns[g] && P.guns[g].slot === k ? g : base.gear[k]; }); return { gear, ammo: [0, 1].map(k => { const a = m.ammo && m.ammo[k]; return Object.hasOwn(P.ammo[gear[k]] || {}, String(a)) ? a : ''; }), aid: whole(m.aid, P.aid.most), ...held(P, m), hunts: whole(m.hunts), ...(!h && { look: whole(m.look, PEOPLE_COUNT - 1), name: P.free.names.flat().includes(m.name) ? m.name : by.name, lent: by.gear.map((g, k) => { const q = m.lent && m.lent[k]; return P.free.gear[k].includes(q) ? q : g; }) }) }; }), stock: {}, who: whole(s && s.who), seed };
+  for (const g in P.guns) if (P.guns[g].price) r.stock[g] = whole(s && s.stock && s.stock[g], 99); if (!r.men[r.who]) r.who = FREE; return r;
 }
 export function hire(s, P, i) { const h = P.hunters[i]; if (!h || s.men[i] || s.money < h.price) return false; s.money -= h.price; s.men[i] = bring(P, i); s.who = i; return true; }
 export function choose(s, i) { if (!s.men[i]) return false; s.who = i; return true; }
-/** What it would cost to give this gun to the chosen hunter: 0 if it is free or lies in the store. */
-export const cost = (s, P, g) => (!P.guns[g].price || s.stock[g] > 0 || s.men[s.who].gear[P.guns[g].slot] === g ? 0 : P.guns[g].price);
-export function equip(s, P, g) { const G = P.guns[g], m = s.men[s.who]; if (!G || !m) return false; const had = m.gear[G.slot], c = cost(s, P, g); if (had === g || s.money < c) return false; s.money -= c; if (G.price && !c) s.stock[g]--; if (P.guns[had].price) s.stock[had]++; m.gear[G.slot] = g; if (G.slot < 2) m.ammo[G.slot] = ''; return true; }
+const lent = (m, P, g) => !!m.lent && m.lent[P.guns[g].slot] === g;
+/** What it would cost to give this gun to the chosen hunter: 0 if it is free, came with this hunter or lies in the store. */
+export const cost = (s, P, g) => (!P.guns[g].price || lent(s.men[s.who], P, g) || s.stock[g] > 0 || s.men[s.who].gear[P.guns[g].slot] === g ? 0 : P.guns[g].price);
+export function equip(s, P, g) { const G = P.guns[g], m = s.men[s.who]; if (!G || !m) return false; const had = m.gear[G.slot], c = cost(s, P, g); if (had === g || s.money < c) return false; s.money -= c; if (G.price && !c && !lent(m, P, g)) s.stock[g]--; if (P.guns[had].price && !lent(m, P, had)) s.stock[had]++; /* what a free hunter brought stays with them, and never gets into the store */ m.gear[G.slot] = g; if (G.slot < 2) m.ammo[G.slot] = ''; return true; }
 /** Special rounds for the gun in this place. They last as long as the hunter keeps that gun, and lives. '' goes back to plain ones, free. */
 export function fill(s, P, k, kind) { const m = s.men[s.who], price = kind ? (P.ammo[m.gear[k]] || {})[kind] : 0; if (price === undefined || m.ammo[k] === kind || s.money < price) return false; s.money -= price; m.ammo[k] = kind; return true; }
 export function bandage(s, P) { const m = s.men[s.who]; if (!m || m.aid >= P.aid.most || s.money < P.aid.price) return false; s.money -= P.aid.price; m.aid++; return true; }
@@ -32,4 +45,4 @@ export const pack = (s, i = s.who) => { const m = s.men[i]; return m && { slots:
 export const DEEDS = { hire, choose, equip, fill, bandage, snare, stash };
 export function deed(s, P, d) { return Array.isArray(d) && Object.hasOwn(DEEDS, String(d[0])) && d.slice(1).every(v => typeof v === 'number' || typeof v === 'string' && v.length < 20 && !(v in Object.prototype)) ? DEEDS[d[0]](s, P, ...d.slice(1)) : false; }
 /** After a hunt. The dead leave everything behind. i: who went. */
-export function settle(s, P, m, out, i = s.who) { const w = wages(P, m, out); if (!s.men[i]) { s.money = whole(s.money + w.sum); return w; } s.money = whole(s.money + w.sum); if (out) { s.men[i].aid = Math.min(P.aid.most, m.aid); Object.assign(s.men[i], held(P, m)); if (Array.isArray(m.slots)) s.men[i].gear = s.men[i].gear.map((g, k) => { const q = m.slots[k]; if (q === g || typeof q !== 'string' || !Object.hasOwn(P.guns, q) || P.guns[q].slot !== k) return g; if (k < 2) { const a = m.ammo && m.ammo[k]; s.men[i].ammo[k] = Object.hasOwn(P.ammo[q] || {}, String(a)) ? a : ''; } return q; }); /* a gun taken from the fallen is theirs once they are out */ s.men[i].hunts++; } else s.men[i] = P.hunters[i].price ? null : bring(P, i); if (!s.men[s.who]) s.who = s.men.findIndex(Boolean); if (out && !P.hunters[i].price) s.men[i].aid = Math.max(s.men[i].aid, P.hunters[i].aid); return w; }
+export function settle(s, P, m, out, i = s.who) { const w = wages(P, m, out); if (!s.men[i]) { s.money = whole(s.money + w.sum); return w; } s.money = whole(s.money + w.sum); if (out) { s.men[i].aid = Math.min(P.aid.most, m.aid); Object.assign(s.men[i], held(P, m)); if (Array.isArray(m.slots)) s.men[i].gear = s.men[i].gear.map((g, k) => { const q = m.slots[k]; if (q === g || typeof q !== 'string' || !Object.hasOwn(P.guns, q) || P.guns[q].slot !== k) return g; if (k < 2) { const a = m.ammo && m.ammo[k]; s.men[i].ammo[k] = Object.hasOwn(P.ammo[q] || {}, String(a)) ? a : ''; } return q; }); /* a gun taken from the fallen is theirs once they are out */ s.men[i].hunts++; } else if (i === FREE) { s.seed = Math.imul(s.seed ^ s.seed >>> 15, 0x2C1B3C6D) + 0x9E3779B9 >>> 0; s.men[FREE] = chanced(P, s.seed, s.men[FREE].look); } else s.men[i] = null; if (!s.men[s.who]) s.who = FREE; if (out && i === FREE) s.men[i].aid = Math.max(s.men[i].aid, P.free.aid); return w; }

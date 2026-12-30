@@ -13,7 +13,7 @@ const gone = r => { if (r.why !== 'gone') return false; part(); return true; };
 
 // The purse: hunters, guns and money. A guest's stays in this browser. For those who are signed in the server has it, and this is a copy that runs ahead.
 const PK = 'sohon.purse', GUEST = 'sohon.guest', LEFT = 'sohon.left'; export const P = await (await fetch('data/shop.json')).json(); const had = load(PK, null);
-export const purse = had ? shop.tidy(had, P) : shop.open(P); export const keepPurse = () => store(PK, purse); const swap = s => { for (const k in purse) delete purse[k]; Object.assign(purse, shop.tidy(s, P)); keepPurse(); };
+export const purse = had ? shop.tidy(had, P) : shop.open(P); export const keepPurse = () => store(PK, purse); keepPurse(); /* so that loading the page again does not bring another free hunter */ const swap = s => { for (const k in purse) delete purse[k]; Object.assign(purse, shop.tidy(s, P)); keepPurse(); };
 /** Told whenever the server has changed the purse. */ let told = () => {}; export const onPurse = f => { told = f; };
 /** Everything the player does with money goes through here: hire, choose, equip, fill, bandage, snare. */
 export function spend(...d) { if (!shop.deed(purse, P, d)) return false; keepPurse(); if (player.key && player.synced !== false || starting) { const q = player.deeds, l = q[q.length - 1]; if (d[0] === 'choose' && l && l[0] === 'choose') q.pop(); q.push(d); keep(); } soon(); return true; }

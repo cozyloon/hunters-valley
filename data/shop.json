@@ -1,14 +1,20 @@
 {
-  "note": "Money in the game: rupees that are earned in hunts. They can never be bought. price 0 means always there. gear: what a hunter brings when hired.",
+  "note": "Money in the game: rupees that are earned in hunts. They can never be bought. gear: what a hunter brings when hired. free: the hunter who costs nothing comes by chance, with one weapon of each row; names of men, then of women; women: which of the six faces. once: the two who were free before.",
   "start": 400,
   "hunters": [
-    { "price": 0, "gear": ["carbine", "revolver", "knife"], "aid": 1 },
+    { "price": 120, "gear": ["carbine", "revolver", "hammer"], "aid": 2 },
     { "price": 140, "gear": ["shotgun", "revolver", "knife"], "aid": 2 },
     { "price": 260, "gear": ["rifle", "heavy", "axe"], "aid": 3 },
     { "price": 230, "gear": ["long", "revolver", "knife"], "aid": 2 },
     { "price": 190, "gear": ["rifle", "revolver", "hammer"], "aid": 2 },
-    { "price": 0, "gear": ["carbine", "revolver", "knife"], "aid": 1 }
+    { "price": 170, "gear": ["bow", "revolver", "axe"], "aid": 2 }
   ],
+  "once": [0, 5],
+  "free": {
+    "aid": 1, "women": [1, 4],
+    "gear": [["carbine", "shotgun", "bow"], ["revolver"], ["knife", "axe", "hammer"]],
+    "names": [["Sirimal", "Piyadasa", "Karunaratne", "Wijepala", "Sediris", "Martin", "Gunadasa", "Velu", "Jinadasa", "Podi Appu"], ["Somawathi", "Leelawathi", "Podi Menike", "Karuna", "Meenachi", "Gunawathi", "Sudu Menike", "Heen Kumari"]]
+  },
   "guns": {
     "carbine": { "slot": 0, "price": 0, "text": "What every village has over the door. One round at a time, but it hits hard." },
     "shotgun": { "slot": 0, "price": 90, "text": "Ten pellets. Ends most things within a room, and frightens them beyond it." },

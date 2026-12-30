@@ -50,8 +50,8 @@ export class Gate extends DurableObject {
   constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); const book = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all')); this.host = hostGate({ now, P, bytes: n => crypto.getRandomValues(new Uint8Array(n)), lines: () => ctx.getWebSockets().map(guest), beat: l => +(ctx.getWebSocketAutoResponseTimestamp(l.ws) || 0), later: ms => { ctx.storage.setAlarm(Date.now() + ms); }, acct: (k, i) => book.entry(k, i), open: (c, spec) => env.HUNT.get(env.HUNT.idFromName(c)).open(spec) }); }
   fetch() { const [a, b] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(b); return new Response(null, { status: 101, webSocket: a }); }
   webSocketMessage(ws, d) { return this.host.message(guest(ws), d); }
-  webSocketClose(ws) { this.host.closed(guest(ws)); }
-  webSocketError(ws) { this.host.closed(guest(ws)); }
+  webSocketClose(ws) { return this.host.closed(guest(ws)); }
+  webSocketError(ws) { return this.host.closed(guest(ws)); }
   alarm() { return this.host.again(); }
 }
 
