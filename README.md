@@ -71,7 +71,7 @@ Many thanks to everybody who shared these. The full list, with every recording a
 | What | From | Licence |
 |---|---|---|
 | three.js | three.js authors | [MIT](vendor/THREE-LICENSE.txt) |
-| The bodies, heads and skin of Banda and Siripala, and the steps of their walk and run | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), changed and dressed for this game | [MIT](vendor/ROCKETBOX-LICENSE.txt) |
+| The bodies, heads and skin of the six hunters, and the steps of their walk and run | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), changed and dressed for this game | [MIT](vendor/ROCKETBOX-LICENSE.txt) |
 | Letters: Abhaya Libre | Abhaya Libre project | [SIL Open Font License](vendor/ABHAYA-LIBRE-LICENSE.txt) |
 | Instruments in the music | VSCO 2 Community Edition, Sam Gossner and Versilian Studios | CC0 1.0 |
 | Guns, steps, voices of the dead, dogs, insects, rain, glass and other effects | OpenGameArt.org, several authors | CC0 1.0 |

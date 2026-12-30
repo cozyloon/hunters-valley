@@ -2,7 +2,7 @@
 import { THREE, mat } from './gfx.js';
 
 /** Which of PEOPLE have a body like this, and what their files are called. */
-export const REAL = { 0: 'siripala', 5: 'banda' };
+export const REAL = { 0: 'siripala', 1: 'kusuma', 2: 'dias', 3: 'appuhamy', 4: 'valli', 5: 'banda' };
 const PARTS = [['position', Uint16Array, 3], ['uv', Uint16Array, 2, true], ['index', Uint16Array, 0], ['normal', Int8Array, 3, true], ['color', Uint8Array, 3, true], ['aM', Uint8Array, 1], ['skinIndex', Uint8Array, 4], ['skinWeight', Uint8Array, 4, true]];
 /** Reads a shape: how many points and corners, the box they lie in, then the parts one after another. */
 export function unpack(b, g) {
