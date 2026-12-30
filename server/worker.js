@@ -6,6 +6,7 @@ import { hostCrowd } from './crowd.js';
 import { GOOGLE } from '../js/config.js';
 import { hostGate } from './gate.js';
 import { makeRoom, TICK } from './room.js';
+import { near } from './near.js';
 import { makeValley } from '../js/rules/valley.js';
 import { makeSpace } from '../js/rules/space.js';
 import { makeHunt } from '../js/rules/hunt.js';
@@ -15,7 +16,7 @@ import P from '../data/shop.json';
 const now = () => Date.now(), google = makeGoogle({ client: GOOGLE, now });
 export default {
   async fetch(req, env) {
-    const path = new URL(req.url).pathname; if (path === '/api/up') return Response.json({ ok: true }); if (env.CALM) try { if (!(await env.CALM.limit({ key: req.headers.get('CF-Connecting-IP') || '' })).success) return new Response('Too many', { status: 429 }); } catch { /* the counter is only a help */ } if (path === '/api/gate' || /^\/api\/hunt\/[2-9A-Z]{10}$/.test(path)) { if (req.headers.get('Upgrade') !== 'websocket') return new Response('Not found', { status: 404 }); const room = path.slice(10); return room ? env.HUNT.get(env.HUNT.idFromName(room)).fetch(req) : env.GATE.get(env.GATE.idFromName('all')).fetch(req); } if (path === '/api/here') return req.headers.get('Upgrade') === 'websocket' ? env.CROWD.get(env.CROWD.idFromName('all')).fetch(req) : new Response('Not found', { status: 404 }); if (!PATHS.includes(path) || req.method !== 'POST') return new Response('Not found', { status: 404 });
+    const path = new URL(req.url).pathname; if (path === '/api/up') return Response.json({ ok: true }); if (env.CALM) try { if (!(await env.CALM.limit({ key: req.headers.get('CF-Connecting-IP') || '' })).success) return new Response('Too many', { status: 429 }); } catch { /* the counter is only a help */ } if (path === '/api/gate' || /^\/api\/hunt\/[2-9A-Z]{10}$/.test(path)) { if (req.headers.get('Upgrade') !== 'websocket') return new Response('Not found', { status: 404 }); const room = path.slice(10); if (room) return env.HUNT.get(env.HUNT.idFromName(room)).fetch(req); const q = new Request(req); q.headers.set('x-near', near(req.cf)); return env.GATE.get(env.GATE.idFromName('all')).fetch(q); } if (path === '/api/here') return req.headers.get('Upgrade') === 'websocket' ? env.CROWD.get(env.CROWD.idFromName('all')).fetch(req) : new Response('Not found', { status: 404 }); if (!PATHS.includes(path) || req.method !== 'POST') return new Response('Not found', { status: 404 });
     if (+(req.headers.get('content-length') || 0) > 16000) return new Response('Too much', { status: 413 }); return Response.json(await answer(path, await req.text(), env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all')), google));
   },
 };
@@ -45,13 +46,13 @@ export class Crowd extends DurableObject {
 }
 
 /** Teams and the search. Its lines are hibernatable too: waiting costs nothing. */
-const guests = new WeakMap(), guest = ws => { let l = guests.get(ws); if (!l) { l = { ws, who: ws.deserializeAttachment() || null, send: d => ws.send(d), close: (c, w) => { try { ws.close(c, w); } catch { /* already closed */ } }, keep: who => ws.serializeAttachment(who) }; guests.set(ws, l); } return l; };
+const guests = new WeakMap(), guest = (ws, ctx) => { let l = guests.get(ws); if (!l) { l = { ws, near: ctx.getTags(ws)[0] || '', who: ws.deserializeAttachment() || null, send: d => ws.send(d), close: (c, w) => { try { ws.close(c, w); } catch { /* already closed */ } }, keep: who => ws.serializeAttachment(who) }; guests.set(ws, l); } return l; };
 export class Gate extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); const book = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all')); this.host = hostGate({ now, P, bytes: n => crypto.getRandomValues(new Uint8Array(n)), lines: () => ctx.getWebSockets().map(guest), beat: l => +(ctx.getWebSocketAutoResponseTimestamp(l.ws) || 0), later: ms => { ctx.storage.setAlarm(Date.now() + ms); }, acct: (k, i) => book.entry(k, i), open: (c, spec) => env.HUNT.get(env.HUNT.idFromName(c)).open(spec) }); }
-  fetch() { const [a, b] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(b); return new Response(null, { status: 101, webSocket: a }); }
-  webSocketMessage(ws, d) { return this.host.message(guest(ws), d); }
-  webSocketClose(ws) { return this.host.closed(guest(ws)); }
-  webSocketError(ws) { return this.host.closed(guest(ws)); }
+  constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); const book = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all')); this.host = hostGate({ now, P, bytes: n => crypto.getRandomValues(new Uint8Array(n)), lines: () => ctx.getWebSockets().map(ws => guest(ws, ctx)), beat: l => +(ctx.getWebSocketAutoResponseTimestamp(l.ws) || 0), later: ms => { ctx.storage.setAlarm(Date.now() + ms); }, acct: (k, i) => book.entry(k, i), open: (c, spec, at) => env.HUNT.get(env.HUNT.idFromName(c), at ? { locationHint: at } : {}).open(spec) /* the first call decides where the hunt runs, for good */ }); }
+  fetch(req) { const [a, b] = Object.values(new WebSocketPair()), at = req.headers.get('x-near'); this.ctx.acceptWebSocket(b, at ? [at] : []); return new Response(null, { status: 101, webSocket: a }); }
+  webSocketMessage(ws, d) { return this.host.message(guest(ws, this.ctx), d); }
+  webSocketClose(ws) { return this.host.closed(guest(ws, this.ctx)); }
+  webSocketError(ws) { return this.host.closed(guest(ws, this.ctx)); }
   alarm() { return this.host.again(); }
 }
 

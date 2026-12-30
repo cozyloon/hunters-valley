@@ -15,7 +15,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 - A valley one kilometre wide with 16 places, among them a tea factory, a Dutch fort, a gem mine and a railway halt. Day, dusk or rain.
 - Demon Sight for the traces and, in red, for the bounty. Lightning strikes an enemy who carries one. With a bounty it also shows hunters who are near, and each fallen enemy you search gives a second back.
 - Blue lightning around a bounty that is ready. A team leaves together: one clock at each way out.
-- A ping display at the top right. The server judges a shot by what the shooter saw, up to a ping of about 450 ms.
+- A ping display at the top right. The server judges a shot by what the shooter saw, up to a ping of about 450 ms. A hunt is started in the part of the world where most of its players are, and on a steady line the others are shown with less delay.
 - Crows, dogs and hens give away whoever is careless.
 - Leaving by an exit takes a countdown, and an enemy nearby stops it.
 
@@ -86,7 +86,7 @@ Sound files made from CC BY-SA recordings are under the same licence as those re
 - `npm start` runs the game and its server with Cloudflare's Wrangler at http://127.0.0.1:8120/ (`npm run plain` does without it, but shows no online count), `npm test` checks the rules and the accounts.
 - No build step. `docs/PLAN.md` holds the plan and its stages, `docs/PENDING.md` what is still to do. The numbers of every fight are in `data/hunt.json`. Prices, hunters, guns and which rounds fit them are in `data/shop.json`. The money is earned in hunts only. A guest's money is kept in the browser, everybody else's on the server.
 - `js/rules/` holds the rules without graphics or sound, and the match server runs the same files.
-- `server/` is the game's own Cloudflare Worker: Google sign-in, records and money (`accounts.js`), teams and the search (`gate.js`), and the hunts themselves (`room.js`). Guests are kept only in their browser.
+- `server/` is the game's own Cloudflare Worker: Google sign-in, records and money (`accounts.js`), teams and the search (`gate.js`), where a hunt should run (`near.js`), and the hunts themselves (`room.js`). Guests are kept only in their browser.
 - Online: `js/net.js` holds the lines, `js/online.js` shows a hunt as the server tells it, `js/match.js` runs the screens from "Hunt found" to the end, `js/party.js` the lobby and team voice. When page and server no longer fit together, raise `VERSION` in `js/rules/wire.js`.
 
 - Languages: the page is written in English and `js/tongue.js` puts in the Sinhala of `data/si.json`. A new text needs a line there; `sd.missing` in the console lists what has none.

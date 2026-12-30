@@ -1,5 +1,5 @@
 // The match server: teams by code, the search, waiting for everybody, 3-2-1, and one hunt for all.
-import test from 'node:test';
+import { near, middle } from '../server/near.js'; import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -45,10 +45,15 @@ test('whoever leaves by an exit is paid and the rest goes on; when all are done 
 
 // --- teams and the search ---
 function gate() {
-  let t = 1e6; const L = [], opened = []; let next = 0; const G = hostGate({ now: () => t, bytes: n => randomBytes(n), P, lines: () => L, later: ms => { next = t + ms; }, open: async (c, s) => { opened.push(s); return true; }, acct: async k => (k === 'good' ? { id: 5, name: 'Real', load: { slots: ['scope', 'heavy'], ammo: ['', ''], aid: 2 } } : null) });
+  let t = 1e6; const L = [], opened = []; let next = 0; const G = hostGate({ now: () => t, bytes: n => randomBytes(n), P, lines: () => L, later: ms => { next = t + ms; }, open: async (c, s, at) => { opened.push(s); s.at = at; return true; }, acct: async k => (k === 'good' ? { id: 5, name: 'Real', load: { slots: ['scope', 'heavy'], ammo: ['', ''], aid: 2 } } : null) });
   const join = async (o = {}) => { const l = { got: [], send(d) { this.got.push(JSON.parse(d)); }, close(c, w) { this.shut = w; }, last(k) { return this.got.filter(m => m.t === k).at(-1); } }; L.push(l); await G.message(l, JSON.stringify({ t: 'hi', v: VERSION, name: 'A', who: 1, ...o })); return l; };
   return { G, L, opened, join, say: (l, m) => G.message(l, JSON.stringify(m)), async pass(ms) { t += ms; for (const l of L) l.beat = t; await G.again(); }, get next() { return next; } };
 }
+test('a hunt runs near most of its players; the region is told to nobody', async () => {
+  const at = (continent, longitude, latitude) => near({ continent, longitude: String(longitude), latitude: String(latitude) }); assert.deepEqual([at('AS', 79.9, 6.9), at('AS', 103.8, 1.3), at('AS', 139.7, 35.7), at('AS', 55.3, 25.2), at('EU', -0.1, 51.5), at('EU', 21, 52.2), at('NA', -118, 34), at('NA', -74, 40.7), at('SA', -46, -23), at('OC', 151, -33), at('AF', 36.8, -1.3)], ['apac', 'apac-se', 'apac-ne', 'me', 'weur', 'eeur', 'wnam', 'enam', 'sam', 'oc', 'afr']); assert.equal(near(undefined), ''); assert.equal(near({ continent: 'T1' }), ''); assert.equal(near({ continent: 'AS' }), 'apac');
+  assert.equal(middle(['', 'weur', 'apac', 'apac']), 'apac'); assert.equal(middle(['weur', 'apac']), 'weur'); assert.equal(middle(['', '']), '');
+  const W = gate(); for (const r of ['weur', 'apac', '', 'apac', 'oc', 'apac']) { const l = await W.join(); l.near = r; await W.say(l, { t: 'ready', on: 1 }); } assert.equal(W.opened.length, 1); assert.equal(W.opened[0].at, 'apac'); assert.ok(!JSON.stringify([W.opened[0].seats, W.L.map(l => l.got)]).includes('apac'));
+});
 test('a team meets by its code, and searches only when all are ready', async () => {
   const W = gate(), a = await W.join({ side: 2 }), c = a.last('team').code; assert.match(c, /^[2-9A-Z]{5}$/); const b = await W.join({ team: c.toLowerCase(), name: 'B' }); assert.equal(a.last('team').mates.length, 2); assert.equal(b.last('team').side, 2); await W.say(a, { t: 'ready', on: 1 }); assert.equal(a.last('team').seek, -1); await W.say(b, { t: 'ready', on: 1 }); assert.ok(b.last('team').seek >= 0); assert.equal(b.last('pool').n, 2); await W.say(a, { t: 'ready', on: 0 }); assert.equal(b.last('team').seek, -1);
   const d = await W.join({ team: 'ZZZZZ' }); assert.equal(d.shut, 'none'); const e = await W.join({ v: 'x' }); assert.equal(e.shut, 'old'); const third = await W.join({ team: c }); assert.equal(third.last('team').side, 3); assert.equal((await W.join({ team: c })).shut, 'full');

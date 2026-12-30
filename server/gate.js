@@ -3,12 +3,12 @@
 import { cleanName, cardOf, isCard } from '../js/name.js';
 import { fit, VERSION } from '../js/rules/wire.js';
 import { PEOPLE_COUNT, FREE } from '../js/rules/shop.js';
-import { crew } from '../js/rules/bot.js';
+import { crew } from '../js/rules/bot.js'; import { middle } from './near.js';
 const LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', CODE = /^[2-9A-HJ-NP-Z]{5}$/;
 export const FULL = { 1: 6, 2: 6, 3: 12 } /* hunters in one hunt: six alone, three pairs, or four teams of three */, SOON = 20e3 /* with others there, but not full */, ALONE = 30e3 /* nobody came: bots take the empty places */, MEET = 20e3 /* strangers who were put together look at each other, talk, and say when they are ready */, JOIN = 12e3 /* at least this long after one more has come */, QUIET = 65e3;
 export const MODES = ['hunt', 'clash'], LANES = ['any', 'touch', 'keys'];
 
-/** open(code, spec) makes the room and answers true. acct(key) gives { id, name, load(who) } or null. later(ms) calls again(). */
+/** open(code, spec, region) makes the room, near its players, and answers true. acct(key) gives { id, name, load(who) } or null. later(ms) calls again(). */
 export function hostGate({ now, bytes, P, lines, open, acct = async () => null, later = () => {}, beat = l => l.beat || 0 }) {
   const hex = n => Array.from(bytes(n), b => b.toString(16).padStart(2, '0')).join(''), code = () => Array.from(bytes(5), b => LETTERS[b & 31]).join(''), here = () => lines().filter(l => l.who && !l.gone), put = (l, m) => { try { l.send(JSON.stringify(m)); } catch { l.gone = true; } }, keep = l => l.keep && l.keep(l.who), team = c => here().filter(l => l.who.team === c).sort((a, b) => a.who.since - b.who.since || (a.who.id < b.who.id ? -1 : 1));
   const kind = m => ({ dev: m.dev === 'touch' ? 'touch' : 'keys', same: !!m.same }), lane = l => { const T = team(l.who.team), d = T[0]?.who.dev; return T.some(q => q.who.same) && T.every(q => q.who.dev === d) ? d : 'any'; };
@@ -44,7 +44,7 @@ export function hostGate({ now, bytes, P, lines, open, acct = async () => null, 
       for (const l of here()) if (l.who.meet && l.who.meet <= now()) { begin(team(l.who.team)); show(l.who.team); } meet();
       for (const mode of MODES) for (const side of [1, 2, 3]) for (const way of LANES) for (;;) {
         const { T, n, wait } = pool(mode, side, way); if (!n) break; if (!(n >= FULL[side] || T.length > 1 && wait >= SOON || wait >= ALONE)) break; const L = T.flatMap((t, i) => t.map(l => ({ l, team: i }))), c = code() + code(), tokens = L.map(() => hex(16)), back = L.map(({ l }) => l.who.seek); L.forEach(({ l }) => { l.who.seek = 0; });
-        const ok = await open(c, { code: c, mode, side, seed: 1 + (bytes(3).reduce((a, b) => a * 256 + b, 0)), seats: crew(L.map(({ l, team }, i) => ({ token: tokens[i], name: l.who.name, who: l.who.who, man: l.who.man, free: l.who.free, load: l.who.load, team, acct: l.who.acct || 0, card: l.who.card || null })), side) }).catch(() => false);
+        const ok = await open(c, { code: c, mode, side, seed: 1 + (bytes(3).reduce((a, b) => a * 256 + b, 0)), seats: crew(L.map(({ l, team }, i) => ({ token: tokens[i], name: l.who.name, who: l.who.who, man: l.who.man, free: l.who.free, load: l.who.load, team, acct: l.who.acct || 0, card: l.who.card || null })), side) }, middle(L.map(({ l }) => l.near))).catch(() => false);
         if (!ok) { L.forEach(({ l }, i) => { l.who.seek = back[i]; }); break; } L.forEach(({ l }, i) => { put(l, { t: 'found', room: c, token: tokens[i] }); l.gone = true; l.close(1000, 'found'); }); for (const t of new Set(L.map(({ l }) => l.who.team))) if (t) show(t);
       } counts();
     } finally { busy = false; wake(); }
