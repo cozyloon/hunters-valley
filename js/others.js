@@ -2,6 +2,7 @@
 import { THREE } from './gfx.js';
 import { makeFigure, fresh, live } from './figure.js';
 import { PEOPLE } from './people.js';
+import { fingers } from './real.js';
 const SMALL = new Set(['revolver', 'heavy']);
 /** lobby: has the bodies and the guns already. tags: where the names are written. */
 export function makeOthers(scene, lobby, tags, arms = {}) {
@@ -18,7 +19,7 @@ export function makeOthers(scene, lobby, tags, arms = {}) {
     update(men, own, dt, camera, far, mark = () => 0) {
       const w = innerWidth, h = innerHeight; for (const [i, f] of L.entries()) {
         const o = men[i], d = Math.hypot(o.x - camera.position.x, o.z - camera.position.z), on = i !== own && o.shown && !o.away && d < far; f.root.visible = on; f.tag.hidden = true; if (o.away || i === own) continue;
-        if (on) { const key = o.slots[o.slot]; if (f.held !== key) { if (f.guns[f.held]) f.guns[f.held].visible = false; f.held = key; if (!f.guns[key] && lobby.guns[key]) { const g = f.guns[key] = lobby.guns[key].clone(true); g.scale.setScalar(1); f.root.add(g); } if (f.guns[key]) f.guns[key].visible = true; } const r = live(f.f, f.bones, o, f.guns[key], key === 'knife' || arms[key] ? 2 : key === 'bow' ? 3 : SMALL.has(key) ? 1 : 0, dt); f.root.position.set(o.x, o.y + r.lift, o.z); f.root.rotation.set(0, o.yaw + Math.PI, 0); if (r.tip) f.root.rotateZ(r.tip); f.root.updateMatrixWorld(); }
+        if (on) { const key = o.slots[o.slot]; if (f.held !== key) { if (f.guns[f.held]) f.guns[f.held].visible = false; f.held = key; if (!f.guns[key] && lobby.guns[key]) { const g = f.guns[key] = lobby.guns[key].clone(true); g.scale.setScalar(1); f.root.add(g); } if (f.guns[key]) f.guns[key].visible = true; } const r = live(f.f, f.bones, o, f.guns[key], key === 'knife' || arms[key] ? 2 : key === 'bow' ? 3 : SMALL.has(key) ? 1 : 0, dt); fingers(f.mesh, f.f); f.root.position.set(o.x, o.y + r.lift, o.z); f.root.rotation.set(0, o.yaw + Math.PI, 0); if (r.tip) f.root.rotateZ(r.tip); f.root.updateMatrixWorld(); }
         if (!f.mate) continue; v.set(o.x, o.y + (o.alive ? 2.02 - 0.55 * o.low : 0.7), o.z).project(camera); if (v.z > 1 || Math.abs(v.x) > 0.97 || Math.abs(v.y) > 0.94) continue; const t = f.tag, k = mark(i); t.hidden = false; t.style.transform = `translate(${((v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - v.y) / 2 * h).toFixed(1)}px) translate(-50%, -100%)`; const c = (o.down ? 'down ' : !o.alive ? 'dead ' : '') + (k === 2 ? 'talks' : ''); if (t.className !== c) t.className = c; const far2 = d > 25 ? ` ${Math.round(d / 5) * 5} m` : ''; if (f.said !== far2) { f.said = far2; t.dataset.far = far2; }
       }
     },
