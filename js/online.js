@@ -16,7 +16,7 @@ export function makeOnline({ m: first, D, yard, space, send, now }) {
   const you = first.you, seats = first.seats, H = makeHunt({ yard, space, D, seed: first.seed, mode: first.mode, ghost: true }), S = H.S; S.own = seats[you].team; for (const s of seats) H.addMan(undefined, { ...s.load, team: s.team, name: s.name, who: s.who, bot: s.bot }); const me = S.men[you], team = S.own, byId = new Map(S.dead.map(o => [o.id, o])), base = S.finds;
   const men = seats.map(() => []), dead = new Map(), demon = [], copies = new Map(), soon = [], out = []; let pend = [], seq = 0, sent = 0, off = null, R = 0, taken = [], loot = [], markNow = 0, seen = [], news = 0; const err = { x: 0, y: 0, z: 0 }, none = seats.map(() => []);
   const N = { mode: first.mode, side: first.side, seats, you, team, watched: you, left: S.T.time || 0, mates: [], err, get R() { return R; }, get waiting() { return pend.length; }, get news() { return news; } };
-  H.mark = () => markNow; H.seen = () => seen; S.men.forEach(q => { q.shown = q === me || q.team === team; q.mf = q.ms = 0; });
+  H.mark = () => markNow; H.seen = () => (me.boost ? seen : seen.filter(q => q.k === 'bolt')); S.men.forEach(q => { q.shown = q === me || q.team === team; q.mf = q.ms = 0; });
   /** Runs a step without its noises: it was heard the first time. */
   const again = q => { const n = S.ev.length; H.man(me, q); S.ev.length = n; };
 
@@ -31,7 +31,7 @@ export function makeOnline({ m: first, D, yard, space, send, now }) {
     text(m) {
       const t = now() * 0.06, o = m.n - t; news = now(); off = off === null || Math.abs(o - off) > 45 ? o : o > off ? mix(off, o, 0.25) : off - 0.004; if (!R || Math.abs(off + t - BEHIND - R) > 60) R = off + t - BEHIND;
       if (m.me) {
-        if (m.a > seq) { seq = sent = m.a; pend = []; } while (pend.length && pend[0].s < m.a) pend.shift(); const x = me.x, y = me.y, z = me.z, was = me.was, up = me.alive; thaw(me, m.me, S, yard); for (const q of pend) again(q.q); if (!pend.length) me.was = was; const dx = x - me.x, dy = y - me.y, dz = z - me.z; if (Math.hypot(dx, dz) > 2.5 || !me.alive || !up) err.x = err.y = err.z = 0; else { err.x += dx; err.y += dy; err.z += dz; } N.left = m.left; if (m.w) world(m.w); seen = (m.see || []).map(([X, Y, Z, b]) => ({ x: X, y: Y, z: Z, k: b ? 'bolt' : 'man' })); if (!m.see) seen = [];
+        if (m.a > seq) { seq = sent = m.a; pend = []; } while (pend.length && pend[0].s < m.a) pend.shift(); const x = me.x, y = me.y, z = me.z, was = me.was, up = me.alive; thaw(me, m.me, S, yard); for (const q of pend) again(q.q); if (!pend.length) me.was = was; const dx = x - me.x, dy = y - me.y, dz = z - me.z; if (Math.hypot(dx, dz) > 2.5 || !me.alive || !up) err.x = err.y = err.z = 0; else { err.x += dx; err.y += dy; err.z += dz; } N.left = m.left; if (m.w) world(m.w); seen = (m.see || []).map(([i, X, Y, Z, low, yaw, b]) => { const was = seen.find(q => q.i === i), n = { i, tx: X, ty: Y, tz: Z, low, yaw, k: b ? 'bolt' : 'man' }; return was && Math.hypot(was.x - X, was.z - Z) < 6 ? { ...n, x: was.x, y: was.y, z: was.z } : { ...n, x: X, y: Y, z: Z }; });
       }
       N.watched = m.c ?? you; for (const a of m.m || []) { const q = readMan(a); hear(men[q.i], m.n, q, 6); men[q.i].at = m.n; }
       for (const a of m.d || []) { const q = readDead(a); if (!dead.has(q.id)) { const o = byId.get(q.id); dead.set(q.id, o ? [{ n: m.n - 7, q: { ...o } }] : []); } hear(dead.get(q.id), m.n, q, 7); } if (m.b) hear(demon, m.n, readDemon(m.b), 6, 1 / 60); for (const a of m.k || []) { const q = readCopy(a); if (!copies.has(q.id)) copies.set(q.id, []); const L = copies.get(q.id); hear(L, m.n, q, 6, 1 / 60); L.at = m.n; }
@@ -55,6 +55,7 @@ export function makeOnline({ m: first, D, yard, space, send, now }) {
       if (demon.length && S.demon) { const [a, b, k] = at(demon, R), p = a.q, q = b.q, o = S.demon; Object.assign(o, { st: p.st, x: mix(p.x, q.x, k), y: mix(p.y, q.y, k), z: mix(p.z, q.z, k), yaw: turn(p.yaw, q.yaw, k), sp: mix(p.sp, q.sp, k), burn: p.burn, rage: p.rage, hp: p.hp, t: p.t + Math.max(0, R - a.n) / 60 }); }
       S.copies = []; for (const [id, L] of copies) { if (R - L.at > 8) { copies.delete(id); continue; } if (L[0].n > R + 1) continue; const [a, b, k] = at(L, R), p = a.q, q = b.q; S.copies.push({ id, st: p.st, x: mix(p.x, q.x, k), y: mix(p.y, q.y, k), z: mix(p.z, q.z, k), yaw: turn(p.yaw, q.yaw, k), sp: mix(p.sp, q.sp, k), t: p.t + Math.max(0, R - a.n) / 60 }); }
       for (const s of S.stones) { s.x += s.vx * ms / 1000; s.y += s.vy * ms / 1000; s.z += s.vz * ms / 1000; }
+      for (const q of seen) { const k = Math.min(1, ms / 110); q.x += (q.tx - q.x) * k; q.y += (q.ty - q.y) * k; q.z += (q.tz - q.z) * k; }
       for (const s of S.bombs) if (!s.still) { s.x += s.vx * ms / 1000; s.y += s.vy * ms / 1000; s.z += s.vz * ms / 1000; s.vy -= 9.8 * ms / 1000; } for (const s of S.swarms) { const k = Math.min(1, ms / 90); s.x += (s.tx - s.x) * k; s.y += (s.ty - s.y) * k; s.z += (s.tz - s.z) * k; }
       for (let i = 0; i < soon.length;) if (soon[i].n <= R) out.push(soon.splice(i, 1)[0].e); else i++;
     },

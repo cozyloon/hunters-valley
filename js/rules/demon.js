@@ -33,7 +33,7 @@ export function makeDemon({ S, space, D, say, hurt, noise, eye }) {
     const m = foe(), d = m ? Math.hypot(m.x - o.x, m.z - o.z) : 99, W = wild(); let want = 0, tx = o.x, tz = o.z, turn = K.turn, look = null;
     if (o.st === 'ash') return; if (o.st === 'fall') { if (o.t > 2.4) go('ash'); return; }
     // what it notices
-    if ((S.t & 7) === 0) for (const q of S.men) { if (!q.alive || q.away) continue; const e = Math.hypot(q.x - o.x, q.z - o.z), far = q.low > 0.5 ? K.see * 0.55 : K.see; if (e < (m ? 45 : far) && space.sees(o.x, o.y + 2, o.z, q.x, eye(q) - 0.2, q.z)) { if (!m || q !== m && e < d - 4) wake(q.i); if (q.i === o.foe) { o.lost = 0; o.sees = true; o.tx = q.x; o.tz = q.z; } } else if (q.i === o.foe) o.sees = false; }
+    if ((S.t & 7) === 0) for (const q of S.men) { if (!q.alive || q.away) continue; const e = Math.hypot(q.x - o.x, q.z - o.z), far = q.low > 0.5 ? K.see * 0.55 : K.see; if (e < (m ? 45 : far) && space.spots(o.x, o.y + 2, o.z, q.x, eye(q) - 0.2, q.z)) { if (!m || q !== m && e < d - 4) wake(q.i); if (q.i === o.foe) { o.lost = 0; o.sees = true; o.tx = q.x; o.tz = q.z; } } else if (q.i === o.foe) o.sees = false; }
     if (m) o.lost += DT; const fromLair = Math.hypot(o.x - lx, o.z - lz);
     switch (o.st) {
       case 'lurk': if (Math.hypot(o.tx - o.x, o.tz - o.z) < 1 || o.t > 14) { if (o.t > 3 + S.rand() * 5) { const a = S.rand() * 6.28, r = S.rand() * roam, x = lx + Math.cos(a) * r, z = lz + Math.sin(a) * r; if (space.walkable(x, z)) { o.tx = x; o.tz = z; o.t = 0; } } } else { want = K.walk; tx = o.tx; tz = o.tz; } break;

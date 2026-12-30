@@ -42,6 +42,16 @@ export function makeSpace(yard) {
   }
   function sees(ax, ay, az, bx, by, bz) { const x = bx - ax, y = by - ay, z = bz - az, l = Math.hypot(x, y, z) || 1; return !ray(ax, ay, az, x / l, y / l, z / l, l - 0.05); }
 
+  // leaves: nothing solid, but nobody sees through them
+  const LEAF = 8, leaves = new Map(), lk = (i, j) => (i + 500) * 2000 + j + 500; for (const w of yard.wood || []) if (w.k === 'thicket' || w.k === 'bush') { const k = lk(Math.floor(w.x / LEAF), Math.floor(w.z / LEAF)); (leaves.get(k) || leaves.set(k, []).get(k)).push({ x: w.x, z: w.z, y: w.y + (w.k === 'bush' ? 1.0 : 2.2) * w.s, r: (w.k === 'bush' ? 0.6 : 1.15) * w.s }); }
+  /** Is there a bush in between? Whoever stands in the leaves looks out of them. */
+  function veil(ax, ay, az, bx, by, bz) {
+    const X = bx - ax, Y = by - ay, Z = bz - az, L = Math.hypot(X, Z); if (L < 3.5 || !leaves.size) return false; const seen = veil.seen; seen.clear();
+    for (let d = 0; ; d += LEAF / 2) { const f = Math.min(1, d / L), i = Math.floor((ax + X * f) / LEAF - 0.5), j = Math.floor((az + Z * f) / LEAF - 0.5); for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const k = lk(i + a, j + b); if (seen.has(k)) continue; seen.add(k); for (const w of leaves.get(k) || []) { const t = clamp(((w.x - ax) * X + (w.z - az) * Z) / (L * L)); if (t * L < 2.2 || ay + Y * t > w.y) continue; if (Math.hypot(ax + X * t - w.x, az + Z * t - w.z) < w.r) return true; } } if (f >= 1) return false; }
+  } veil.seen = new Set();
+  /** What a pair of eyes makes out: neither walls nor leaves in between. */
+  const spots = (...a) => sees(...a) && !veil(...a);
+
   // the ways between things, on a grid of half metres. A cell is looked at when somebody first needs it
   const N = Math.floor(yard.half * 2 / NAV), known = new Uint8Array(N * N), cx = i => (i + 0.5) * NAV - yard.half, ci = v => clamp(Math.floor((v + yard.half) / NAV), 0, N - 1), Y = new Int16Array(N * N); // 0 not looked at, 1 free, 2 shut; heights in centimetres
   function free(c) { const k = known[c]; if (k) return k === 1; const x = cx(c % N), z = cx(c / N | 0), y = floor(x, z, yard.wide ? Math.max(ground(x, z), 0) + 0.4 : 0.4, 0.05); Y[c] = y * 100; let shut = false; for (const o of here(x, z)) if (o.y1 > y + STEP && o.y0 < y + 1.6 && away(o, x, z) < 0.3) { shut = true; break; } known[c] = shut ? 2 : 1; return !shut; }
@@ -69,7 +79,7 @@ export function makeSpace(yard) {
   /** Everything that can be walked to from (x, z). For tests: it looks at the whole map. */
   function flood(x, z) { const R = new Uint8Array(N * N), q = [ci(z) * N + ci(x)]; free(q[0]); R[q[0]] = 1; while (q.length) { const c = q.pop(), i = c % N; for (const n of [i ? c - 1 : -1, i < N - 1 ? c + 1 : -1, c - N, c + N]) if (n >= 0 && n < N * N && !R[n] && free(n) && Math.abs(Y[n] - Y[c]) <= 60) { R[n] = 1; q.push(n); } } return (a, b) => !!R[ci(b) * N + ci(a)]; }
   const walkable = (x, z) => free(ci(z) * N + ci(x));
-  return { ground, floor, push, roof, ray, sees, lead, way, walkable, here, away, warm, flood, reach: (x, z, tx, tz) => flood(tx, tz)(x, z) };
+  return { ground, floor, push, roof, ray, sees, veil, spots, lead, way, walkable, here, away, warm, flood, reach: (x, z, tx, tz) => flood(tx, tz)(x, z) };
 }
 
 /** The ground is worked out on a grid and read in between: the picture and the rules use the same surface. A wide map is worked out in squares, when they are needed. */

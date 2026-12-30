@@ -5,8 +5,8 @@ const DT = 1 / 60, wrap = a => { a = (a + Math.PI) % (Math.PI * 2); return a < 0
 
 /** Hit areas of those that are not shaped like a man of ordinary size. head: forward, up, radius (then the same while it hunts). parts: zone, forward, lowest, highest, radius. The picture keeps to them. */
 export const SHAPE = {
-  hound: { head: [[0.6, 0.7, 0.145], [0.66, 0.64, 0.145]], parts: [['body', 0.24, 0.34, 0.76, 0.2], ['body', -0.18, 0.34, 0.74, 0.19], ['legs', 0.26, 0, 0.34, 0.15], ['legs', -0.26, 0, 0.34, 0.15]] },
-  iron: { head: [[0.2, 2.07, 0.19], [0.34, 1.98, 0.19]], parts: [['body', 0.08, 1.12, 1.9, 0.37], ['legs', 0, 0, 1.12, 0.27]] },
+  hound: { head: [[0.6, 0.7, 0.145], [0.66, 0.64, 0.145]], rods: [['body', 0, 0.58, 0.32, 0, 0.6, -0.36, 0.165], ['body', 0, 0.62, 0.3, 0, 0.68, 0.56, 0.1]], parts: [['legs', 0.26, 0, 0.46, 0.14], ['legs', -0.3, 0, 0.46, 0.15]] },
+  iron: { man: 1, head: [[0.2, 2.07, 0.19], [0.34, 1.98, 0.19]], parts: [] }, // the shape of a man, larger
 };
 /** The leeches of an iron-ribbed one lie around the place where it woke. Everybody can work out where. */
 export const leech = (o, i) => { const a = o.id * 1.7 + i * 1.05, r = 3 + ((o.id * 7 + i * 5) % 9) * 0.5; return [o.bx + Math.cos(a) * r, o.bz + Math.sin(a) * r]; };

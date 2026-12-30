@@ -33,7 +33,7 @@ export function makeBot(H, i, { yard, space, D, rand = Math.random, skill = 0.25
   const awake = o => o.st === 'chase' || o.st === 'swing' || o.st === 'hit' || o.st === 'seek';
 
   function watch() {
-    const e = H.eye(m), sees = (o, y) => space.sees(m.x, e, m.z, o.x, o.y + y, o.z), front = o => -(Math.sin(m.yaw) * (o.x - m.x) + Math.cos(m.yaw) * (o.z - m.z)) / (gap(o) || 1); let best = null, score = 1e9; const take = (o, k, y, s) => { if (s < score) { score = s; best = { o, k, y }; } };
+    const e = H.eye(m), sees = (o, y) => space.spots(m.x, e, m.z, o.x, o.y + y, o.z), front = o => -(Math.sin(m.yaw) * (o.x - m.x) + Math.cos(m.yaw) * (o.z - m.z)) / (gap(o) || 1); let best = null, score = 1e9; const take = (o, k, y, s) => { if (s < score) { score = s; best = { o, k, y }; } };
     for (const o of S.men) { if (own(o) || !live(o)) continue; const d = gap(o); if (d > 75 || d > 9 && front(o) < 0.3) continue; const hid = o.low > 0.5 && d > 40 ? 0.5 : 1; if (rand() > hid || !sees(o, 1.25 - 0.55 * o.low)) continue; take(o, 'man', 1.28 - 0.55 * o.low, d * 0.4); }
     for (const o of S.dead) { if (o.st === 'gone' || o.pen || o.up > 0.5 || Math.abs(o.x - m.x) > 20 || Math.abs(o.z - m.z) > 20) continue; const d = gap(o), up = awake(o); if (up ? d > (REACT[o.kind] || (moving() ? 6 : 10)) : d > 3 || front(o) < 0.6 || o.kind === 'iron' || o.kind === 'pyre') continue; const y = o.kind === 'hound' ? 0.55 : o.kind === 'iron' ? 1.9 : 1.25 - (o.kneel || 0) * 0.5; if (!sees(o, y)) continue; take(o, 'dead', y, d + (up ? 0 : 6)); }
     const q = S.demon; if (q && !['ash', 'gone', 'fall', 'lurk'].includes(q.st) && gap(q) < 34 && sees(q, 2)) take(q, 'demon', 2.1, gap(q) + 4);
