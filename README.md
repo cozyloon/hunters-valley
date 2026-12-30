@@ -25,7 +25,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 
 **Hunters and weapons**
 - Six hunters to hire, and three free ones who come by chance, with weapons by chance. Whoever dies is gone, with what they carried. The player then chooses or hires another one, and a new free hunter takes an empty place.
-- Eleven guns, seven kinds of special rounds, a knife, axe and hammer, throwing knives, three traps and four things to throw.
+- Eleven guns, seven kinds of special rounds, a knife, axe and hammer, throwing knives, three traps and four things to throw. Each is modelled in code (`js/smith.js`, `js/armory.js`): engraved and worn steel, checkered walnut, turned barrels and bound handles, without any downloaded model.
 - The fallen can be searched, and teammates can raise each other.
 - Rupees are earned in hunts only. Nothing can be bought with real money.
 

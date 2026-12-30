@@ -1,11 +1,13 @@
 // The throwing knives: how they look, how they fly, and where they lie until somebody picks them up.
 import { THREE, mat, Mesh3, U } from './gfx.js';
+import { Smith, curve, metalM, STEEL, LOW } from './smith.js';
 let G = null, M = null;
 /** A small leaf-shaped knife that points along -z. */
 export function bladeModel() {
-  if (!G) { const m = new Mesh3(); m.paint(0.2, 0.11, 0.06).tube([[0, 0, 0.115, 0.011], [0, 0, 0.1, 0.0105], [0, 0, 0.02, 0.009]], 8, { cap: true }); for (let i = 0; i < 4; i++) m.paint(0.42, 0.05, 0.03).tube([[0, 0, 0.035 + i * 0.016, 0.0115], [0, 0, 0.043 + i * 0.016, 0.0115]], 8); m.paint(0.55, 0.55, 0.57);
-    const L = [[0.02, 0.008], [-0.03, 0.017], [-0.085, 0.019], [-0.13, 0.013], [-0.175, 0.0005]]; for (let i = 0; i < 4; i++) { const [za, wa] = L[i], [zb, wb] = L[i + 1]; for (const s of [1, -1]) for (const u of [1, -1]) { const q = [[0, u * 0.0035, za], [s * wa, 0, za], [s * wb, 0, zb], [0, u * 0.0035, zb]]; s * u > 0 ? m.sheet(...q) : m.sheet(q[1], q[0], q[3], q[2]); } }
-    G = m.build(); M = mat({ vertexColors: true, metalness: 0.7, roughness: 0.34 }, { key: 'blade', fGlow: 'totalEmissiveRadiance += vec3(.35,.62,1.)*uSight*(.35 + .65*step(.5, fract(uTime*1.7)))*.9;' }); M.side = THREE.DoubleSide; }
+  if (!G) { const m = new Smith(), n = LOW ? 3 : 7; m.paint(...STEEL); // one piece of steel: a leaf in front, a tang bound with cord, and a ring behind
+    const B = curve([[0.022, 0.0055], [0.012, 0.0068], [-0.004, 0.0135], [-0.045, 0.0185], [-0.09, 0.0178], [-0.135, 0.0112], [-0.177, 0.0004]], n); for (const s of [1, -1]) for (const u of [1, -1]) { const R = B.map(([z, w], i) => { const t = 0.0034 * Math.min(1, w / 0.006), q = w * (1 - 0.05 * Math.max(0, Math.sin(i * 5.3) * Math.sin(i * 2.1) - 0.4)); return [[0, u * t, z], [s * w * 0.12, u * t * 0.93, z], [s * w * 0.74, u * t * 0.42, z], [s * w * 0.8, u * t * 0.36, z], [s * q, 0, z]]; }), c0 = m.c.length; m.skin(R, false, (i, j) => [0.55, 0.1, 0.1, 0.7, 1.2][j], null, [0, u, 0]); for (let k = 0; c0 + k * 3 < m.c.length; k++) if (k % 5 > 2) m.c[c0 + k * 3] = m.c[c0 + k * 3 + 1] = m.c[c0 + k * 3 + 2] = 0.36; }
+    m.paint(...STEEL).loft([[0.104, 0, 0.0085, 0.0034, 3], [0.06, 0, 0.0078, 0.0034, 3], [0.018, 0, 0.0068, 0.0034, 3]], { steps: 3 }).tube(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * 6.2832; return [Math.sin(a) * 0.0085, 0, 0.1115 - Math.cos(a) * 0.0085, 0.0026]; }), LOW ? 5 : 8); m.soft(0.125, 0.022, 0.015).wind(0.098, 0.026, () => [0, 0, 0.0092, 0.0054], LOW ? 14 : 24, 0.0017).soft(0.34, 0.27, 0.16).wind(0.101, 0.097, () => [0, 0, 0.0094, 0.0056], 2, 0.0018).wind(0.028, 0.023, () => [0, 0, 0.0086, 0.0054], 2, 0.0018);
+    G = m.build(); M = metalM({ key: '-blade', fGlow: 'totalEmissiveRadiance += vec3(.35,.62,1.)*uSight*(.35 + .65*step(.5, fract(uTime*1.7)))*.9;' }); }
   const o = new THREE.Mesh(G, M); o.castShadow = true; return o;
 }
 let A = null; /** An arrow that points along -z, with its tip at the middle. */
