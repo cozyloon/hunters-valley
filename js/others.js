@@ -12,7 +12,7 @@ export function makeOthers(scene, lobby, tags, arms = {}) {
     /** men: from the rules. seats: names and characters. Resolves when every body is there. */
     async cast(men, seats, team, you) {
       clear(); L = men.map((o, i) => { const who = PEOPLE[seats[i].who] ? seats[i].who : 0, f = { ...makeFigure(lobby.material, lobby.body(who).g), f: fresh(), who, guns: {}, held: null, mate: seats[i].team === team && i !== you, tag: document.createElement('span') }; f.tag.textContent = seats[i].name; f.tag.hidden = true; tags.append(f.tag); f.root.visible = false; root.add(f.root); return f; });
-      await Promise.all(L.map(f => lobby.body(f.who).wait));
+      await Promise.all(L.map(f => lobby.body(f.who).wait)); for (const f of L) { const b = lobby.body(f.who); f.mesh.material = b.M; f.f.steps = b.real; }
     },
     /** own: whose eyes one looks through, so that body is not drawn, or -1. mark(i): 0, 1 microphone on, 2 talking. */
     update(men, own, dt, camera, far, mark = () => 0) {

@@ -33,4 +33,5 @@
   - breath, heart and demons: Ghost Breath (qubodup); Heartbeat (qubodup); 80 CC0 creature SFX (rubberduck); 80 CC0 creature SFX #2 (rubberduck)
 - The boatman's horn, and stand-ins that are heard until a recording has arrived, are made by `js/voices.js`.
 - Letters: Abhaya Libre (SIL Open Font License), see `ABHAYA-LIBRE-LICENSE.txt`.
+- Banda's body, head, skin and recorded steps (`art/people/banda*`, `js/steps.js`): Microsoft Rocketbox avatar library, Copyright (c) 2020 Microsoft, MIT, see `ROCKETBOX-LICENSE.txt`. Joined, recoloured and dressed by `tools/body`.
 - 3D: three.js (MIT), see its licence file here.
