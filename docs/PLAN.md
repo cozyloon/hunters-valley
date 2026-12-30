@@ -1,4 +1,4 @@
-# Sohon Dadayama (සොහොන් දඩයම): plan
+# Hunters Valley (දඩයක්කරුවන්ගේ මිටියාවත): plan
 
 Written 29 December 2026, before any code. All numbers are starting values and will be tuned.
 
@@ -10,7 +10,7 @@ Written 29 December 2026, before any code. All numbers are starting values and w
 
 | Name | Sinhala | Meaning |
 |---|---|---|
-| **Sohon Dadayama** (recommended) | සොහොන් දඩයම | Graveyard hunt. It fits the main boss, Mahasohona |
+| **Hunters Valley** (recommended) | දඩයක්කරුවන්ගේ මිටියාවත | Graveyard hunt. It fits the main boss, Mahasohona |
 | Yak Dadayama | යක් දඩයම | Demon hunt. English readers may think of the animal |
 | Mala Dadayama | මළ දඩයම | Hunt of the dead |
 | Zombi Dadayama | සොම්බි දඩයම | Zombie hunt. The clearest, but the plainest |

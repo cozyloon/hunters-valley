@@ -1,6 +1,6 @@
 // The credits: who made the game, and whose free work is in it. They roll by like the end of a film.
 const MAKER = 'Chathumal Sangeeth', DID = 'Idea, design and development', THANKS = 'Thank you for playing', BACK = 'Back to the valley', CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/', BYSA = 'https://creativecommons.org/licenses/by-sa/4.0/';
-const heading = () => { const h = el('h1'), a = el('span', '', 'සොහොන් දඩයම'), b = el('small', '', 'Sohon Dadayama', 1); a.lang = 'si'; h.append(a, b); return h; };
+const heading = () => { const h = el('h1'), a = el('span', '', 'දඩයක්කරුවන්ගේ මිටියාවත'), b = el('small', '', 'Hunters Valley', 1); a.lang = 'si'; h.append(a, b); return h; };
 const SECTIONS = [
   ['The game', 'The demons come from Sri Lankan folk belief and are told freely here.', () => [['Story, hunters and places', LINE(MAKER)], ['Models, monsters and weapons', LINE(MAKER, 'Made in code for this game')], ['Programming and online play', LINE(MAKER)]]],
   ['Music', 'Composed for this game and played with recorded instruments', () => [['Instruments', LINE('Sam Gossner, Versilian Studios', 'VSCO 2 Community Edition', 'https://versilian-studios.com/vsco-community/', 'CC0 1.0', CC0)]]],
