@@ -78,7 +78,7 @@ export function makeWeight(space, { most = 9 } = {}) {
   const above = (o, r) => { const p = o.translation(), g = space.ground(p.x, p.z) + r; if (p.y >= g) return; o.setTranslation({ x: p.x, y: g + 0.01, z: p.z }, false); const v = o.linvel(); o.setLinvel({ x: v.x * 0.6, y: Math.max(0, v.y), z: v.z * 0.6 }, false); };
   /** The ends of a long thing are kept above the ground too: h is half its length, along z. */
   const level = (o, h) => { for (const k of [h, -h]) { const p = o.translation(), q = o.rotation(), d = spin(q, [0, 0, k]), g = space.ground(p.x + d[0], p.z + d[2]) + 0.012 - (p.y + d[1]); if (g <= 0) continue; const a = unit(d), b = unit([d[0], d[1] + g, d[2]]), c = cross(a, b), w = 1 + dot(a, b), l = Math.hypot(...c, w), r = { x: c[0] / l, y: c[1] / l, z: c[2] / l, w: w / l }; o.setRotation({ x: r.w * q.x + r.x * q.w + r.y * q.z - r.z * q.y, y: r.w * q.y - r.x * q.z + r.y * q.w + r.z * q.x, z: r.w * q.z + r.x * q.y - r.y * q.x + r.z * q.w, w: r.w * q.w - r.x * q.x - r.y * q.y - r.z * q.z }, false); const v = o.angvel(); o.setAngvel({ x: v.x * 0.5, y: v.y * 0.8, z: v.z * 0.5 }, false); } };
-  const inert = f => f.parent()?.isDynamic();
+  const inert = f => !!f.parent()?.isDynamic(); // a plain no: the engine takes undefined for a yes
   return {
     /** Lets two bodies fall in small portions while nobody plays, so that the browser has made its fast version of the engine before the first real fall. */
     async warm(x, z, busy = () => false) {
@@ -88,7 +88,7 @@ export function makeWeight(space, { most = 9 } = {}) {
     },
     body, thing, near, get bodies() { return bodies; }, get loose() { return loose; }, clear() { start(); spare = 0; },
     /** A bullet or a blow along a line: the first body or loose thing in its way is struck. Returns where. */
-    strike(x, y, z, dx, dy, dz, far, hard) { if (!bodies.length && !loose.size) return null; const ray = new R.Ray({ x, y, z }, { x: dx, y: dy, z: dz }), h = world.castRay(ray, far, true, undefined, undefined, undefined, undefined, inert); if (!h) return null; const t = h.timeOfImpact ?? h.toi, o = h.collider.parent(), p = { x: x + dx * t, y: y + dy * t, z: z + dz * t }, k = Math.min(hard, o.mass() * 7); o.applyImpulseAtPoint({ x: dx * k, y: dy * k + k * 0.12, z: dz * k }, p, true); return { ...p, of: owner.get(o.handle)?.() }; },
+    strike(x, y, z, dx, dy, dz, far, hard) { if (!bodies.length && !loose.size) return null; const ray = new R.Ray({ x, y, z }, { x: dx, y: dy, z: dz }), h = world.castRay(ray, far, true, undefined, undefined, undefined, undefined, inert); if (!h) return null; const t = h.timeOfImpact ?? h.toi, o = h.collider.parent(); if (!o) return null; const p = { x: x + dx * t, y: y + dy * t, z: z + dz * t }, k = Math.min(hard, o.mass() * 7); o.applyImpulseAtPoint({ x: dx * k, y: dy * k + k * 0.12, z: dz * k }, p, true); return { ...p, of: owner.get(o.handle)?.() }; },
     /** Everything round about is thrown outwards. */
     blast(x, y, z, reach, hard) { const f = (o, soft) => { const p = o.translation(), v = [p.x - x, p.y - y + 0.35, p.z - z], d = len(v); if (d > reach) return; const u = unit(v), k = hard * (1 - d / reach) * soft, m = o.mass(); o.applyImpulse({ x: u[0] * k * m, y: (u[1] + 0.35) * k * m, z: u[2] * k * m }, true); o.applyTorqueImpulse({ x: (Math.random() - 0.5) * k * m * 0.02, y: (Math.random() - 0.5) * k * m * 0.02, z: (Math.random() - 0.5) * k * m * 0.02 }, true); }; for (const b of bodies) for (const o of b.B) f(o, b.tie ? 0.22 : 0.5); for (const s of loose) f(s.o, 1.3); },
     step(dt) {

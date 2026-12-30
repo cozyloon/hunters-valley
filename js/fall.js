@@ -68,6 +68,7 @@ export function makeFall({ root, B, o, tool, space, limb, follow, size = 1, weig
     for (const [n4, i, j, k, sg] of [[2, 11, 12, 13, 1], [3, 14, 15, 16, 1], [0, 5, 6, 7, -1], [1, 8, 9, 10, -1]]) { v3(a, k, i).normalize(); v3(b, j, i); b.addScaledVector(a, -b.dot(a)); limb(B, n4, b.multiplyScalar(12).addScaledVector(f0, sg * 0.25)); if (sg > 0) B[k].quaternion.multiply(q1.setFromAxisAngle(c.set(1, 0, 0), 0.55)); }
     if (T && !body) { tool.position.copy(T.p); tool.quaternion.setFromUnitVectors(a.set(0, 0, -1), b.copy(T.q).sub(T.p).normalize()); }
   }
-  function step(dt) { if (S.done) return; if (L) { carried(dt); return; } spare = Math.min(spare + dt, 4 * H); while (spare >= H && !S.done) { spare -= H; tick(); if (weight && !S.done && (t > strong * 0.85 || t > 0.8 || P[1] < y0 + 0.5 * size)) { handOver(); break; } } show(); }
+  let drawn = false; // whoever lay there already is done before the first picture, and still has to be laid down
+  function step(dt) { if (S.done) { if (!drawn) { drawn = true; show(); } return; } drawn = true; if (L) { carried(dt); return; } spare = Math.min(spare + dt, 4 * H); while (spare >= H && !S.done) { spare -= H; tick(); if (weight && !S.done && (t > strong * 0.85 || t > 0.8 || P[1] < y0 + 0.5 * size)) { handOver(); break; } } show(); }
   if (o.t > 40) { for (let i = Math.min(o.t, 300); i > 0 && !S.done; i--) tick(); } return S;
 }
