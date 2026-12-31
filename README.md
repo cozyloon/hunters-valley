@@ -82,6 +82,7 @@ Many thanks to everybody who shared these. The full list, with every recording a
 | Rapier (physics) | Dimforge, its file split in two for this game | [Apache-2.0](vendor/RAPIER-LICENSE.txt) |
 | The bodies, heads and skin of the six hunters and of the dead, the bodies of the two demons, and the steps of their walk and run | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), changed and dressed for this game | [MIT](vendor/ROCKETBOX-LICENSE.txt) |
 | Walls, wood, roofs, bark, ground, grass, ferns, weeds and rocks of the valley, made from photographs and scans | [Poly Haven](https://polyhaven.com), changed for this game | CC0 1.0 |
+| The boats | [Old Rowboat](https://sketchfab.com/3d-models/old-rowboat-9922d5678af84adeb1c9b479856446ca) by TooManyDemons, recoloured for this game | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Leaves of the trees and on the ground | [ambientCG](https://ambientcg.com), LeafSet022 and LeafSet023, changed for this game | CC0 1.0 |
 | Letters: Abhaya Libre | Abhaya Libre project | [SIL Open Font License](vendor/ABHAYA-LIBRE-LICENSE.txt) |
 | Instruments in the music | VSCO 2 Community Edition, Sam Gossner and Versilian Studios | CC0 1.0 |
@@ -107,7 +108,7 @@ Sound files made from CC BY-SA recordings are under the same licence as those re
 
 - Languages: the page is written in English and `js/tongue.js` puts in the Sinhala of `data/si.json`. A new text needs a line there; `sd.missing` in the console lists what has none.
 - Loading: made shapes and sounds are kept in the browser (`js/made.js`). When `tests/made.test.mjs` fails, raise `MADE` as it says, or players keep the old shapes.
-- Speed: `js/grass.js` lights the grass per blade, `js/place.js` draws everything that grows in a few calls, hidden figures cost nothing (`js/gfx.js`), and `js/quality.js` makes the picture coarser before it gets jerky. The large pictures of skin and cloth are only for high quality: on chips that share the computer's memory they made the game stand still for moments.
+- Speed: `js/grass.js` lights the grass per blade, `js/place.js` draws everything that grows in a few calls, hidden figures cost nothing (`js/gfx.js`), and `js/quality.js` makes the picture coarser before it gets jerky. The large pictures of skin and cloth are only for high quality: on chips that share the computer's memory they take too much of it. Less sharpness draws into a corner of the canvas and stretches it, because a canvas of another size makes the browser stand still for half a second.
 - `js/coach.js` is the practice hunt, `js/layout.js` moves the touch buttons. `_headers` and `ratelimits` in `wrangler.jsonc` protect the published game.
 
 ## Signing in with Google

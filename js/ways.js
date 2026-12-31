@@ -1,8 +1,9 @@
-// What waits at the ways out: a horse before the cart, or a small steam boat. Both make themselves heard when somebody hunts too near.
+// What waits at the ways out: a horse before the cart, or a boat. Both make themselves heard when somebody hunts too near.
 import { THREE, mat, Mesh3 } from './gfx.js';
 import { vol, lin } from './sdf.js';
 import { forge, fill } from './forge.js';
-import { WATER, shore } from './rules/valley.js';
+import { thing } from './thing.js';
+import { WATER, waits } from './rules/valley.js';
 
 function horse() {
   const C = lin('#3d2415'), D = lin('#120c09'), G = lin('#4a3222'), V = [], q = (a, b, ra, rb, c = C, k = 0.06) => V.push(vol(0, a, b, ra, rb, c, { k }));
@@ -19,14 +20,28 @@ function boat() {
   m.paint(0.1, 0.085, 0.075).tube([[0, 0.1, 0.5, 0.3], [0, 0.78, 0.5, 0.3]], 16, { cap: true }).tube([[0, 0.75, 0.5, 0.09], [0, 2.1, 0.5, 0.085]], 12).paint(0.5, 0.36, 0.14).tube([[0, 2.02, 0.5, 0.1], [0, 2.12, 0.5, 0.1]], 12).tube([[0.13, 0.8, 0.5, 0.025], [0.13, 1.25, 0.5, 0.035]], 8, { cap: true });
   m.paint(0.2, 0.15, 0.1); for (const s of [-1, 1]) for (const z of [-0.6, 2.2]) m.tube([[s * 0.76, 0.5, z, 0.028], [s * 0.72, 1.95, z, 0.024]], 6); m.paint(0.34, 0.31, 0.25).box(0, 2.0, 0.8, 1.75, 0.03, 3.1); return m.build();
 }
+/** The stick at the stern that the lantern of the boat hangs from. */
+const post = () => new Mesh3().paint(0.17, 0.125, 0.08).tube([[0.1, 0.35, 2.86, 0.028], [0.06, 1.5, 2.88, 0.023], [0.03, 2.06, 2.72, 0.019], [0, 2.1, 2.48, 0.014]], 7, { cap: true }).build();
+/** A small lantern: by it the way out is found in the dark. */
+function lantern() { const m = new Mesh3(); m.paint(0.13, 0.11, 0.09).tube([[0, -0.1, 0, 0.05], [0, -0.07, 0, 0.055]], 10, { cap: true }).tube([[0, 0.09, 0, 0.055], [0, 0.13, 0, 0.025]], 10, { cap: true }); for (let i = 0; i < 4; i++) { const x = Math.cos(i * 1.571 + 0.78) * 0.047, z = Math.sin(i * 1.571 + 0.78) * 0.047; m.tube([[x, -0.08, z, 0.004], [x, 0.1, z, 0.004]], 4); } return m.tube([[0, 0.13, 0, 0.005], [0, 0.22, 0, 0.005]], 4).build(); }
+/** Where the water reaches the planks: dark and wet, a green line above, and deep water over what lies below. */
+const WET = `{ float wy = vW.y - (${WATER.toFixed(3)}), wn = texture2D(uNoise, vW.xz*.35).r*.10 + texture2D(uNoise, vW.xz*1.7).g*.04; diffuseColor.rgb *= .80 + .35*texture2D(uNoise, vMapUv*2.3).r; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(.42,.47,.33), 1. - smoothstep(.06, .10, wy - wn)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.010,.018,.013), 1. - smoothstep(-.10, .02, wy)); }`;
 /** Puts them at the exits of this hunt. */
-export function makeWays(scene, space) {
-  const M = mat({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }, { key: 'way' }), G = { horse: horse(), gear: gear(), boat: boat() }; let L = [];
+export function makeWays(scene, space, boats = []) {
+  const V3 = new THREE.Vector3(), M = mat({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }, { key: 'way' }), G = { horse: horse(), gear: gear(), boat: boat(), lamp: lantern(), post: post() }; let L = [];
   const add = (g, p) => { const o = new THREE.Mesh(g, M); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+  let docked = []; // the boats of the lagoon village, of the same kind but smaller
+  function dock() { if (docked.length && docked.real === !!hull) return; for (const d of docked) scene.remove(d.o); docked = boats.filter(p => p.k === 'boat').map((p, i) => { const o = hull ? new THREE.Mesh(hull.g, hull.m) : new THREE.Mesh(G.boat, M), wet = p.y !== undefined; o.castShadow = o.receiveShadow = true; o.scale.setScalar(0.66); o.position.set(p.x, wet ? WATER - 0.2 : space.ground(p.x, p.z) + 0.02, p.z); o.rotation.set(0, p.a || 0, wet ? 0 : i % 2 ? 0.16 : -0.16, 'YXZ'); scene.add(o); return { o }; }); docked.real = !!hull; }
+  let hull = null; // the real boat, once it is here; until then, or without it, the one made above
+  const moor = w => { while (w.b.children.length) w.b.remove(w.b.children[0]); if (hull) { const o = new THREE.Mesh(hull.g, hull.m); o.castShadow = o.receiveShadow = true; o.position.y = -0.42; w.b.add(o); add(G.post, w.b); w.lamp.set(0, 1.86, 2.52); } else { add(G.boat, w.b); w.lamp.set(0.72, 1.62, -0.6); } w.l.position.copy(w.lamp); };
   return {
-    reset(S) { for (const w of L) scene.remove(w.o); L = []; for (const e of S.exits) { const o = new THREE.Group(), w = { e, o, wild: 0, t: Math.random() * 9 }; if (e.boat) { const gx = shore(e.x + 2, e.z) - shore(e.x - 2, e.z), gz = shore(e.x, e.z + 2) - shore(e.x, e.z - 2), l = Math.hypot(gx, gz) || 1; o.position.set(e.x - gx / l * 4.6, WATER + 0.02, e.z - gz / l * 4.6); o.rotation.y = Math.atan2(gx, gz) + 1.2; add(G.boat, o); w.y = o.position.y; } else { const side = Math.abs(e.x) > Math.abs(e.z), s = Math.sign(side ? e.x : e.z), x = side ? e.x - s * 0.55 : e.x + 5.6, z = side ? e.z + 5.6 : e.z - s * 0.55; o.position.set(x, space.ground(x, z), z); o.rotation.y = Math.atan2(-(side ? s : 0), -(side ? 0 : s)); w.h = new THREE.Group(); o.add(w.h); add(G.horse, w.h); add(G.gear, o); } scene.add(o); L.push(w); } },
+    /** Fetches the real ones after the title is up. prepare: gives them to the graphics chip before anybody sees them. */
+    async load(small, prepare) { try { const q = await thing('boat', small, { color: 0xb09a7c }, { fColor: WET }); await prepare(q.g, q.m); hull = q; for (const w of L) if (w.b) moor(w); dock(); } catch (e) { console.warn('The older boat is used.', e); } },
+    reset(S) { dock(); for (const w of L) scene.remove(w.o); L = []; for (const e of S.exits) { const o = new THREE.Group(), [x, z, a] = waits(e), w = { e, o, wild: 0, t: Math.random() * 9, flame: {}, lamp: new THREE.Vector3(...(e.boat ? [0.72, 1.62, -0.6] : [0.44, 1.32, 1.3])) }; o.position.set(x, e.boat ? WATER + 0.02 : space.ground(x, z), z); o.rotation.y = a; (w.l = add(G.lamp, o)).position.copy(w.lamp); if (e.boat) { o.add(w.b = new THREE.Group()); moor(w); w.y = o.position.y; } else { w.h = new THREE.Group(); o.add(w.h); add(G.horse, w.h); add(G.gear, o); } scene.add(o); L.push(w); } },
     /** The one at this exit is frightened, or blows its horn. */
     alarm(name) { const w = L.find(q => q.e.name === name); if (w) w.wild = 2.2; return w; },
-    update(dt, x, z, far) { for (const w of L) { w.t += dt; w.wild = Math.max(0, w.wild - dt); w.o.visible = Math.hypot(w.o.position.x - x, w.o.position.z - z) < far; if (w.h) { const k = Math.min(1, w.wild), a = Math.max(0, Math.sin(w.wild * 4.2)) * k; w.h.rotation.x = a * 0.34 + Math.sin(w.t * 0.8) * 0.008; w.h.position.set(Math.sin(w.t * 23) * 0.02 * k, a * 0.16, a * 0.1); } else { w.o.position.y = w.y + Math.sin(w.t * 1.1) * 0.035; w.o.rotation.z = Math.sin(w.t * 0.8) * 0.02; } } },
+    /** What burns there: f(flame, its lantern in the world). */
+    lit(f) { for (const w of L) if (w.o.visible) f(w.flame, w.o.localToWorld(V3.copy(w.lamp))); },
+    update(dt, x, z, far) { for (const { o } of docked) o.visible = Math.hypot(o.position.x - x, o.position.z - z) < far; for (const w of L) { w.t += dt; w.wild = Math.max(0, w.wild - dt); w.o.visible = Math.hypot(w.o.position.x - x, w.o.position.z - z) < far; if (w.h) { const k = Math.min(1, w.wild), a = Math.max(0, Math.sin(w.wild * 4.2)) * k; w.h.rotation.x = a * 0.34 + Math.sin(w.t * 0.8) * 0.008; w.h.position.set(Math.sin(w.t * 23) * 0.02 * k, a * 0.16, a * 0.1); } else { w.o.position.y = w.y + Math.sin(w.t * 1.1) * 0.035; w.o.rotation.z = Math.sin(w.t * 0.8) * 0.02; } } },
   };
 }

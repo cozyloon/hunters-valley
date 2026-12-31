@@ -1,5 +1,6 @@
 // The hunt itself: hunters, guns, bullets, and the dead. One call of step() is 1/60 second.
 // No graphics, sound or clock here, so the match server can run the same file. What happened is listed in S.ev for whoever draws and plays it.
+import { waits } from './valley.js';
 import { rng, clamp } from './math.js';
 import { BOSSES, pick } from './bosses.js';
 import { makeCages } from './cages.js';
@@ -200,11 +201,13 @@ export function makeHunt({ yard, space, D, seed = 1, dead = true, task = !!yard.
   /** Nothing solid stands between a hunter's eyes or hands and what lies there. Nobody takes a thing through a wall. */
   function open(m, o) { const e = eye(m); return space.sees(m.x, e, m.z, o.x, o.y + 0.15, o.z) || space.sees(m.x, e, m.z, o.x, o.y + 0.5, o.z) || space.sees(m.x, m.y + 0.8, m.z, o.x, o.y + 0.25, o.z); }
   function reachFor(m, bd) { for (const c of S.clues) { if (club(m).done.has(c.id)) continue; const d = Math.hypot(c.x - m.x, c.y - m.y, c.z - m.z); if (d < Math.min(bd, 1.9) && open(m, c)) { bd = d; m.near = c; } } const o = demon.o; if (S.task === 'banish' && o.st === 'ash' && Math.hypot(o.x - m.x, o.z - m.z) < 2.6 && !m.near && open(m, o)) m.near = { k: 'rite', x: o.x, y: o.y, z: o.z }; }
+  /** Near enough to the horse or the boat to leave with it. Nothing on the ground shows where that ends. */
+  const by = (e, o) => { const [x, z] = waits(e); return Math.hypot(o.x - x, o.z - z) < T0.range; };
   function leaving(m) {
-    if (!demon) return; let e = null; for (const q of S.exits) if (Math.hypot(q.x - m.x, q.z - m.z) < 6) e = q; m.exit = e; if (!e) { m.leave = 0; m.held = false; return; } const in6 = o => o.team === m.team && o.alive && !o.away && Math.hypot(o.x - e.x, o.z - e.z) < 6;
+    if (!demon) return; let e = null; for (const q of S.exits) if (by(q, m)) e = q; m.exit = e; if (!e) { m.leave = 0; m.held = false; return; } const in6 = o => o.team === m.team && o.alive && !o.away && by(e, o);
     // a team has one clock at a way out: whoever comes later takes over the time that has already run, and all who stand there leave together
     if (!m.leave) for (const o of S.men) if (o !== m && in6(o)) m.leave = Math.max(m.leave, o.leave - (o.i < m.i ? DT : 0));
-    m.held = S.men.some(o => o.team !== m.team && o.alive && !o.away && Math.hypot(o.x - e.x, o.z - e.z) < 6); if (!m.held) m.leave += DT; if (m.leave >= T0.leave && !ghost) { const L = S.men.filter(in6); for (const o of L) { o.away = true; o.exit = e; } if (!S.men.some(o => o.team === m.team && o.alive && !o.away)) for (const o of S.men) if (o.team === m.team) o.down = false; for (const o of L) say('left', { i: o.i, bounty: o.bounty }); ends(); }
+    m.held = S.men.some(o => o.team !== m.team && o.alive && !o.away && by(e, o)); if (!m.held) m.leave += DT; if (m.leave >= T0.leave && !ghost) { const L = S.men.filter(in6); for (const o of L) { o.away = true; o.exit = e; } if (!S.men.some(o => o.team === m.team && o.alive && !o.away)) for (const o of S.men) if (o.team === m.team) o.down = false; for (const o of L) say('left', { i: o.i, bounty: o.bounty }); ends(); }
   }
   function rite() {
     if (S.task !== 'rite') return; const o = demon.o; S.rite += DT; if (Math.floor(S.rite / T0.wave) !== Math.floor((S.rite - DT) / T0.wave) && S.rite < T0.banish - 6) wave(o); if (S.rite >= T0.banish) { S.task = 'take'; o.st = 'gone'; for (const m of S.men) if (m.alive && !m.away && (S.men.every(q => q.team === m.team) || Math.hypot(m.x - o.x, m.z - o.z) < 60)) m.banished++; S.scorch = [Math.round(o.x), Math.round(o.z)]; say('banished', { x: o.x, y: o.y, z: o.z }); for (let i = 0; i < T0.bounties; i++) { const a = i * 2.4 + 1; let x = o.x + Math.cos(a) * 0.7, z = o.z + Math.sin(a) * 0.7; if (!space.walkable(x, z)) { x = o.x; z = o.z; } S.finds.push({ k: 'bounty', x, y: space.floor(x, z, o.y + 0.4) + 0.14, z, id: finds++ }); } }
@@ -240,7 +243,7 @@ export function makeHunt({ yard, space, D, seed = 1, dead = true, task = !!yard.
   /** Lightning strikes near every bounty now and then, wherever it lies or is carried. Everybody sees it on the map. */
   function bolts() { if (!demon || S.t % (T0.strike * 60 | 0)) return; S.bolts = []; const put = (x, z, i) => { const a = (S.t * 0.7 + i * 2.1) % 6.283, r = (S.t * 0.013 + i) % 1 * 14; S.bolts.push({ x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, i, t: S.t }); }; for (const f of S.finds) if (f.k === 'bounty') put(f.x, f.z, -1); for (const m of S.men) if (m.alive && !m.away && m.bounty) put(m.x, m.z, m.i); if (S.bolts.length) say('bolt', S.bolts[0]); }
   /** At a way out where somebody waits, the horse or the boatman gives warning when an enemy comes near. */
-  function warn() { if (S.t % 15) return; for (const e of S.exits) { const own = S.men.filter(m => m.alive && !m.away && m.exit === e); if (!own.length || S.t < (S.alarms[e.name] || 0)) continue; const near = o => Math.hypot(o.x - e.x, o.z - e.z); if (S.men.some(o => o.alive && !o.away && near(o) < T0.alarm && own.some(m => m.team !== o.team)) || S.dead.some(o => awake(o) && near(o) < T0.alarm * 0.6)) { S.alarms[e.name] = S.t + 330; say('alarm', { name: e.name, boat: !!e.boat, x: e.x, y: space.ground(e.x, e.z) + 1.5, z: e.z }); noise(e.x, e.z, 30); } } }
+  function warn() { if (S.t % 15) return; for (const e of S.exits) { const own = S.men.filter(m => m.alive && !m.away && m.exit === e); if (!own.length || S.t < (S.alarms[e.name] || 0)) continue; const [ex, ez] = waits(e), near = o => Math.hypot(o.x - ex, o.z - ez); if (S.men.some(o => o.alive && !o.away && near(o) < T0.alarm && own.some(m => m.team !== o.team)) || S.dead.some(o => awake(o) && near(o) < T0.alarm * 0.6)) { S.alarms[e.name] = S.t + 330; say('alarm', { name: e.name, boat: !!e.boat, x: e.x, y: space.ground(e.x, e.z) + 1.5, z: e.z }); noise(e.x, e.z, 30); } } }
   const others = m => S.men.filter(o => o.team !== m.team && o.alive && !o.away), gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   /** What the sight of the demon shows of other hunters: those near, while the bounty strengthens it (the second button), and those who carry a bounty themselves, always. */
   function seen(m) { return others(m).filter(o => o.bounty || m.boost && gap(o, m) < T0.seeMen).map(o => ({ x: o.x, y: o.y, z: o.z, k: o.bounty ? 'bolt' : 'man', i: o.i, low: o.low, yaw: o.yaw })); }
