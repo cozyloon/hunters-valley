@@ -1,0 +1,22 @@
+// The wounded horses, as they look (rules/steeds.js says where they lie). One is made when somebody first comes near; only the nearest move.
+import { THREE, mat } from './gfx.js';
+import { LOOK, topple } from './horse.js';
+import { rng } from './math.js';
+/** Torn open at the side that looks up: dark and wet, and blood that has run down over the belly and dried. */
+const TORN = `{ float n1 = texture2D(uNoise, vR.yz*.021).r, n2 = texture2D(uNoise, vR.yz*.09).g; vec2 q = vR.yz - vec2(116., 28.); float up = smoothstep(2., 12., vR.x), deep = up*smoothstep(19., 10., length(q*vec2(1.25, .8)) + (n1 - .5)*22. + (n2 - .5)*8.), run = up*smoothstep(1., .55, abs(q.y + (n1 - .5)*16.)/20. + (n2 - .5)*.5)*step(vR.y, 118.)*smoothstep(80., 92., vR.y), spot = up*smoothstep(.66, .74, n2)*smoothstep(62., 20., length(q)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.050,.005,.004), clamp(run*.75 + spot*.6, 0., .85)); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.075,.006,.005), vec3(.018,.003,.003), smoothstep(.35,.6,n2)), deep); hR = mix(hR, .46, max(deep, run*.5)); }`;
+const POOL = { fHead: '', fColor: '{ vec2 q = vMapUv - .5; float n = texture2D(uNoise, vW.xz*.55).r*.2 + texture2D(uNoise, vW.xz*2.3).g*.07, e = length(q) + n - .13; diffuseColor.a = smoothstep(.40, .33, e)*.93; diffuseColor.rgb = mix(vec3(.016,.0025,.0022), vec3(.034,.006,.004), smoothstep(.2, .38, e)); }' };
+export function makeSteeds3(scene, yard, space) {
+  const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true; const L = yard.steeds || [], all = new Map(), pain = L.map(() => 0), cloud = mat({ map: white, transparent: true, depthWrite: false, roughness: 0.62, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, { key: 'gore-pool', ...POOL }); let mare = null, skin = null, old = null; const FAR = 75, NEAR = 42;
+  /** The blood under it follows the ground. */
+  function pool(s, r) { const g = new THREE.PlaneGeometry(2.5, 2.1, 6, 6).rotateX(-Math.PI / 2), p = g.attributes.position, c = Math.cos(s.a), q = Math.sin(s.a), dx = 0.15 + r() * 0.3, dz = r() * 0.4 - 0.2; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + dx, v = p.getZ(i) + dz, x = s.x + u * c + v * q, z = s.z - u * q + v * c; p.setXYZ(i, x, space.ground(x, z) + 0.022, z); } g.computeVertexNormals(); g.computeBoundingSphere(); const o = new THREE.Mesh(g, cloud); o.receiveShadow = true; o.renderOrder = 1; scene.add(o); return o; }
+  function make(i) { const s = L[i], r = rng(i * 77 + 9), o = new THREE.Group(); o.position.set(s.x, s.y, s.z); o.rotation.y = s.a; const f = { o, h: null, still: false, blood: pool(s, r), was: null }; if (mare) { f.h = mare.make(0, skin); topple(f.h); f.h.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 110, 60), 230); o.add(f.h.root); } else { const q = new THREE.Mesh(...old); q.rotation.z = Math.PI / 2; q.position.set(1.05, 0.3, 0); q.castShadow = q.receiveShadow = true; o.add(q); } scene.add(o); all.set(i, f); return f; }
+  const clear = () => { for (const f of all.values()) { scene.remove(f.o, f.blood); f.blood.geometry.dispose(); if (f.h) f.h.free(); } all.clear(); };
+  return {
+    /** ways: where the horse comes from. prepare: gives it to the graphics chip before anybody sees it. */
+    async load(ways, prepare) { old = ways.old; if (!ways.mare) return; const m = ways.mare.m, k = mat({ map: m.map, normalMap: m.normalMap, roughness: 0.85, side: THREE.DoubleSide }, { key: 'thing-horse-torn', ...LOOK, fColor: `${LOOK.fColor} ${TORN}` }); await prepare(ways.mare.g, k, true); await prepare(new THREE.PlaneGeometry(1, 1), cloud); mare = ways.mare; skin = k; clear(); },
+    reset() { clear(); pain.fill(0); },
+    /** Somebody is near, or it was hit. */
+    rouse(i, s = 3.4) { pain[i] = Math.max(pain[i], s); }, all,
+    update(S, dt, x, z) { if (!mare && !old) return; for (let i = 0; i < L.length; i++) { const s = L[i], d = Math.max(Math.abs(s.x - x), Math.abs(s.z - z)); let f = all.get(i); pain[i] = Math.max(0, pain[i] - dt); if (d > FAR) { if (f && f.o.visible) f.o.visible = f.blood.visible = false; continue; } f ||= make(i); f.o.visible = f.blood.visible = true; if (!f.h) continue; const on = S.steeds[i] && S.steeds[i].hp > 0; if (f.was === null) { f.h.lie(i * 1.7, on, 0, true); f.was = on; f.still = !on; } if (on !== f.was) { f.was = on; f.still = false; } if (!f.still && d < NEAR && dt) f.still = !f.h.lie(dt, on, Math.min(1, pain[i])) && !on; } },
+  };
+}

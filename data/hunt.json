@@ -34,10 +34,11 @@
     "axe": { "name": "Wood axe", "slash": { "damage": 105, "time": 0.95, "at": 0.34, "reach": 1.9, "cost": 20 }, "chop": { "damage": 240, "time": 1.1, "at": 0.24, "reach": 1.95, "cost": 38 }, "behind": 2, "noise": 6, "draw": 0.5 },
     "hammer": { "name": "Quarry hammer", "blunt": 1, "slash": { "damage": 98, "time": 1.0, "at": 0.38, "reach": 1.85, "cost": 20 }, "chop": { "damage": 250, "time": 1.2, "at": 0.26, "reach": 1.9, "cost": 38 }, "behind": 2, "noise": 8, "draw": 0.55 }
   },
-  "toss": { "name": "Throwing knives", "count": 3, "most": 5, "damage": 130, "full": 14, "none": 40, "least": 0.6, "speed": 25, "time": 0.68, "at": 0.24, "noise": 4 },
+  "toss": { "name": "Throwing knives", "count": 3, "most": 5, "damage": 130, "full": 14, "none": 40, "least": 0.6, "speed": 25, "time": 0.68, "at": 0.24, "hold": 0.16, "noise": 4 },
   "butt": { "time": 0.7, "at": 0.22, "reach": 1.6, "cost": 12 },
   "mud": { "small": { "thick": [0, 0.34], "keep": [0, 0.65] }, "medium": { "thick": [0, 0.4], "keep": [0, 0.73] }, "long": { "thick": [0, 0.5], "keep": [0, 0.8] } },
   "wood": { "board": 0.16, "times": [3, 5], "tired": [12, 4], "stray": [0.05, 0.012], "small": { "thick": [0.18, 0.3], "keep": [0.63, 0.84] }, "medium": { "thick": [0.2, 0.36], "keep": [0.72, 0.87] }, "long": { "thick": [0.24, 0.42], "keep": [0.77, 0.9] } },
+  "steed": { "health": 105, "near": 17, "creep": 7, "noise": 75, "last": 18, "calm": 6 },
   "cage": { "dogs": { "near": 14, "creep": 6, "noise": 60 }, "hens": { "near": 9, "creep": 3.5, "noise": 45 }, "calm": 4, "burns": 14, "cry": 50 },
   "scare": { "crows": 60, "shot": 40, "back": 150, "glass": 26, "creep": 11, "tins": 34 },
   "bomb": {
@@ -76,5 +77,5 @@
     "mine": { "name": "Nail pot", "text": "A clay pot of powder and nails with a string across the path. Tears apart whatever stands around it. Loud, and it does not know its owner.", "damage": 190, "man": 120, "demon": 280, "wide": 0.9, "reach": 3.4, "cut": 9, "noise": 95 },
     "wire": { "name": "Bell wire", "text": "Thorned wire across the path, hung with tins. It scratches, it holds for a moment, and everybody hears who came. It does not know its owner.", "damage": 25, "man": 15, "demon": 5, "wide": 0.8, "hold": 1.3, "cut": 4, "noise": 50 }
   },
-  "task": { "clues": 3, "laid": 6, "search": 2.2, "rite": 2.5, "banish": 90, "wave": 17, "waveSize": 3, "bounties": 2, "reveal": 5, "seeMen": 150, "near": 75, "whisper": 50, "strike": 3, "leave": 25, "range": 10, "alarm": 26, "exits": 3, "sight": 0.35, "raise": 5, "loot": 1.8, "claim": 2, "time": 2700, "clash": { "banish": 45, "wave": 13, "bounties": 1, "time": 900, "ring": 118, "exits": 2 } }
+  "task": { "clues": 3, "laid": 6, "search": 2.2, "rite": 2.5, "banish": 90, "wave": 17, "waveSize": 3, "crowd": 10, "spread": { "stay": 6, "leave": 5, "more": 0, "from": 48, "to": 88 }, "bounties": 2, "reveal": 5, "seeMen": 150, "near": 75, "whisper": 50, "strike": 3, "leave": 25, "range": 10, "alarm": 26, "exits": 3, "sight": 0.35, "raise": 5, "loot": 1.8, "claim": 2, "time": 2700, "clash": { "banish": 45, "wave": 13, "waveSize": 2, "crowd": 8, "spread": { "stay": 4, "leave": 7, "more": 12, "from": 46, "to": 98 }, "bounties": 1, "time": 900, "ring": 118, "exits": 2 } }
 }
