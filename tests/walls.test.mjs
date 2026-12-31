@@ -6,7 +6,7 @@ import { makeYard } from '../js/rules/yard.js';
 import { makeValley } from '../js/rules/valley.js';
 import { makeSpace } from '../js/rules/space.js';
 import { makeHunt, B } from '../js/rules/hunt.js';
-import { weather, SKIES } from '../js/rules/weather.js';
+import { weather, SKIES, turned } from '../js/rules/weather.js';
 const D = JSON.parse(readFileSync(new URL('../data/hunt.json', import.meta.url))), wide = makeValley(), land = makeSpace(wide), yard = makeYard(), space = makeSpace(yard), none = { mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0 };
 /** Places around (x, z) where somebody can stand on the same floor. */
 const around = (x, y, z) => { const L = []; for (let r = 0.4; r <= 1.85; r += 0.2) for (let a = 0; a < 6.28; a += 0.4) { const X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r, p = { x: X, y: land.floor(X, Z, y + 0.3), z: Z }; if (Math.abs(p.y - y) > 1.3) continue; const q = { ...p }; if (!land.push(q, 0.28, 1.7)) L.push(p); } return L; };
@@ -26,4 +26,4 @@ test('a blow the other way does nothing to a swarm, and fire ends it at once', (
   { const { H, m, ev, run } = swarm(); run(20, () => ({ ...none, yaw: Math.PI, b: B.THREE })); H.S.swarms[0].x = m.x; H.S.swarms[0].z = m.z - 1.2; H.S.swarms[0].off = 9; run(4, i => ({ ...none, yaw: Math.PI, b: i === 2 ? B.BUTT : 0 })); assert.ok(!ev.some(e => e.k === 'swarmed')); }
   { const { H, m, ev, run } = swarm(); H.S.fires.push({ id: 1, x: 0, y: m.y, z: 29.7, t: 20, by: 0 }); run(200); assert.equal(H.S.swarms.length, 0); assert.equal(ev.find(e => e.k === 'swarmed').how, 'fire'); }
 });
-test('half of the hunts are by day, a quarter at dusk and a quarter in the rain, and the same seed gives the same sky', () => { const n = {}; for (let i = 0; i < 3000; i++) n[weather(i * 7919)] = (n[weather(i * 7919)] || 0) + 1; for (const k of SKIES) { const want = k === 'day' ? 1500 : 750; assert.ok(Math.abs(n[k] - want) < 130, `${k} ${n[k]}`); } assert.equal(makeHunt({ yard, space, D, seed: 77 }).S.sky, weather(77)); });
+test('day, dusk and rain take turns, one after the other, and the same seed gives the same sky', () => { for (let i = 0; i < 300; i++) { const s = turned(3 + i * 7919, i); assert.equal(weather(s), SKIES[i % 3]); assert.ok(s > 0 && Math.abs(s - i * 7919) < 6); } assert.equal(makeHunt({ yard, space, D, seed: 77 }).S.sky, weather(77)); });

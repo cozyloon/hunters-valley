@@ -8,7 +8,7 @@ import { makeSpace } from '../js/rules/space.js';
 import { makeHunt, B } from '../js/rules/hunt.js';
 import { pack, unpack, round, freeze, thaw, showDead, readDead, showMan, readMan, fit, VERSION } from '../js/rules/wire.js';
 import { makeRoom, LOAD, LATE, AWAY } from '../server/room.js';
-import { hostGate, SOON, MEET, JOIN, ALONE } from '../server/gate.js';
+import { weather } from '../js/rules/weather.js'; import { hostGate, SOON, MEET, JOIN, ALONE } from '../server/gate.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url))), D = read('hunt'), P = read('shop'), yard = makeValley(), space = makeSpace(yard), none = { mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0 };
 const spec = (teams, o = {}) => ({ code: 'ABCDEFGHJK', mode: 'hunt', side: 1, seed: 3, seats: teams.map((team, i) => ({ token: 'token' + i, name: 'N' + i, who: i % 6, load: fit(null, P), team, acct: i ? 0 : 7 })), ...o });
@@ -45,10 +45,13 @@ test('whoever leaves by an exit is paid and the rest goes on; when all are done 
 
 // --- teams and the search ---
 function gate() {
-  let t = 1e6; const L = [], opened = []; let next = 0; const G = hostGate({ now: () => t, bytes: n => randomBytes(n), P, lines: () => L, later: ms => { next = t + ms; }, open: async (c, s, at) => { opened.push(s); s.at = at; return true; }, acct: async k => (k === 'good' ? { id: 5, name: 'Real', load: { slots: ['scope', 'heavy'], ammo: ['', ''], aid: 2 } } : null) });
+  let t = 1e6; const L = [], opened = []; let next = 0; const G = hostGate({ now: () => t, bytes: n => randomBytes(n), P, lines: () => L, later: ms => { next = t + ms; }, open: async (c, s, at) => { opened.push(s); s.at = at; return true; }, acct: async k => (k === 'dead' ? { id: 6, name: 'Late', lost: true, man: 0 } : k === 'good' ? { id: 5, name: 'Real', load: { slots: ['scope', 'heavy'], ammo: ['', ''], aid: 2 } } : null) });
   const join = async (o = {}) => { const l = { got: [], send(d) { this.got.push(JSON.parse(d)); }, close(c, w) { this.shut = w; }, last(k) { return this.got.filter(m => m.t === k).at(-1); } }; L.push(l); await G.message(l, JSON.stringify({ t: 'hi', v: VERSION, name: 'A', who: 1, ...o })); return l; };
   return { G, L, opened, join, say: (l, m) => G.message(l, JSON.stringify(m)), async pass(ms) { t += ms; for (const l of L) l.beat = t; await G.again(); }, get next() { return next; } };
 }
+test('day, dusk and rain take turns from hunt to hunt, for every kind of hunt by itself', async () => { const W = gate(), go = async side => { const l = []; for (let i = 0; i < (side === 1 ? 6 : 2); i++) l.push(await W.join({ side })); for (let k = 0; k < 2; k++) for (const q of l) await W.say(q, { t: 'ready', on: 1 }); await W.pass(ALONE + 1); return weather(W.opened.at(-1).seed); }, a = []; for (let i = 0; i < 6; i++) { a.push(await go(1)); if (i === 2) await go(2); } assert.equal(new Set(a.slice(0, 3)).size, 3, a.join()); assert.deepEqual(a.slice(3), a.slice(0, 3)); assert.equal(new Set(W.opened.map(s => s.seed)).size, W.opened.length); });
+test('ready is not lost while the account is still being looked up', async () => { const W = gate(), l = { got: [], send(d) { this.got.push(JSON.parse(d)); }, close() {} }; W.L.push(l); await Promise.all([W.G.message(l, JSON.stringify({ t: 'hi', v: VERSION, name: 'A', key: 'good' })), W.G.message(l, JSON.stringify({ t: 'ready', on: 1 }))]); assert.ok(l.got.filter(m => m.t === 'team').at(-1).seek >= 0); });
+test('whoever has lost the hunter is told so, and no hunt is looked for until somebody has been chosen', async () => { const W = gate(), l = await W.join({ key: 'dead' }); await W.say(l, { t: 'ready', on: 1 }); assert.ok(l.last('nobody')); await W.pass(ALONE + 1); assert.equal(W.opened.length, 0); await W.say(l, { t: 'load', key: 'good' }); await W.say(l, { t: 'ready', on: 1 }); await W.pass(ALONE + 1); assert.equal(W.opened.length, 1); });
 test('a hunt runs near most of its players; the region is told to nobody', async () => {
   const at = (continent, longitude, latitude) => near({ continent, longitude: String(longitude), latitude: String(latitude) }); assert.deepEqual([at('AS', 79.9, 6.9), at('AS', 103.8, 1.3), at('AS', 139.7, 35.7), at('AS', 55.3, 25.2), at('EU', -0.1, 51.5), at('EU', 21, 52.2), at('NA', -118, 34), at('NA', -74, 40.7), at('SA', -46, -23), at('OC', 151, -33), at('AF', 36.8, -1.3)], ['apac', 'apac-se', 'apac-ne', 'me', 'weur', 'eeur', 'wnam', 'enam', 'sam', 'oc', 'afr']); assert.equal(near(undefined), ''); assert.equal(near({ continent: 'T1' }), ''); assert.equal(near({ continent: 'AS' }), 'apac');
   assert.equal(middle(['', 'weur', 'apac', 'apac']), 'apac'); assert.equal(middle(['weur', 'apac']), 'weur'); assert.equal(middle(['', '']), '');
