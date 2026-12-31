@@ -45,7 +45,7 @@
     "heavy": { "hard": 20, "fire": 35, "split": 25 }
   },
   "traps": { "jaws": { "price": 25, "most": 2 }, "wire": { "price": 12, "most": 3 }, "mine": { "price": 40, "most": 2 } },
-  "bombs": { "lamp": { "price": 10, "most": 3 }, "flask": { "price": 30, "most": 2 }, "dynamite": { "price": 45, "most": 2 }, "decoy": { "price": 6, "most": 4 } },
+  "bombs": { "lamp": { "price": 10, "most": 3 }, "flask": { "price": 30, "most": 2 }, "dynamite": { "price": 45, "most": 2 }, "decoy": { "price": 6, "most": 4 }, "spy": { "price": 45, "most": 1 }, "ember": { "price": 57, "most": 1 } },
   "aid": { "price": 12, "most": 3 },
   "pay": { "kill": 2, "head": 1, "man": 40, "bot": 15, "clue": 20, "demon": 120, "banished": 80, "bounty": 150, "escape": 30, "dead": 0.5 },
   "levels": {
@@ -53,6 +53,6 @@
     "most": 50, "base": 120, "step": 40, "guard": 5, "sets": 4,
     "man": { "most": 25, "base": 60, "step": 20 },
     "gain": { "kill": 5, "head": 3, "man": 60, "bot": 25, "clue": 40, "demon": 150, "banished": 100, "bounty": 150, "escape": 60 },
-    "open": { "rifle": 2, "jaws": 2, "heavy": 3, "ball": 3, "hard": 4, "flask": 4, "double": 5, "fire": 6, "split": 6, "repeater": 7, "mine": 8, "nails": 8, "long": 9, "venom": 9, "dynamite": 10, "fast": 11, "bolt": 12, "scope": 14 }
+    "open": { "rifle": 2, "jaws": 2, "heavy": 3, "ball": 3, "hard": 4, "flask": 4, "spy": 3, "ember": 5, "double": 5, "fire": 6, "split": 6, "repeater": 7, "mine": 8, "nails": 8, "long": 9, "venom": 9, "dynamite": 10, "fast": 11, "bolt": 12, "scope": 14 }
   }
 }

@@ -14,7 +14,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 - *Bounty Hunt* (45 minutes): find three traces, kill the demon, banish it and bring out one of two bounties. *Bounty Clash* (15 minutes): the demon is already dead, and there is one bounty.
 - Solo, duo or trio, against other players: up to six hunters, or twelve in trios. Bots take empty places and are always marked as bots.
 - Four demons from Sri Lankan folk belief, and eight kinds of the dead. Mahasohona is the giant of the graveyards. Riri Yaka splits into copies, and only the real one leaves footprints. Mohini fades from sight and calls with false voices; only her weeping tells where she is, and fire hurts her most. Kalu Kumaraya sinks into the shadows and puts out lamps; light holds him still, and bleeding hurts him most.
-- A valley one kilometre wide with 16 places, among them a tea factory, a Dutch fort, a gem mine and a railway halt. Day, dusk or rain.
+- A valley one kilometre wide with 16 places, among them a tea factory, a Dutch fort, a gem mine and a railway halt. Half of the hunts are by day, a quarter at dusk and a quarter in the rain. In the rain lightning strikes trees and hills, lights up the valley, and the thunder comes as late as it is far away (`js/storm.js`).
 - Demon Sight for the traces and, in red, for the bounty. Lightning strikes an enemy who carries one. With a bounty it also shows hunters who are near, and each fallen enemy you search gives a second back.
 - Blue lightning around a bounty that is ready. A team leaves together: one clock at each way out.
 - Bullets go through wood. Hard (full metal jacket) rounds and long rifles keep most of their strength; only hard rounds go through thin mud walls, and they lose more there. Stone and thick trunks stop everything.
@@ -24,6 +24,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 - Traces are alive: flames, smoke and ash turn above them and are drawn in while you search (`js/traces.js`). A trace burns red while hunters of two teams are near it, and a searched one keeps a burnt hole.
 - The boatman and the cart horse give the alarm only for other hunters, never for the dead.
 - Jumping and climbing over things costs breath, and one hears it: a short effort in the voice, heavier when tired. Other hunters near by hear it too (`tools/leap.py`).
+- Two beetles to fly. The spy beetle shows the valley from above, up to 150 metres away, while the hunter's own body stands still and unprotected. The fire beetle bursts beside an enemy, who burns until the fire is put out. Others hear and see them, and one bullet brings them down. Too far away the picture breaks up and the beetle is back in the hand (`js/beetles.js`).
 - Throwing knives: hold to raise the arm and aim, let go to throw.
 - Fire has to be put out by holding a button, and burnt health does not come back. Poison blurs the sight and stops healing for a few seconds. Bleeding has three strengths.
 - A ping display at the top right. The server judges a shot by what the shooter saw, up to a ping of about 450 ms. A hunt is started in the part of the world where most of its players are, and on a steady line the others are shown with less delay.
@@ -32,7 +33,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 
 **Hunters and weapons**
 - Six hunters to hire, and three free ones who come by chance, with weapons by chance. Whoever dies is gone, with what they carried. The player then chooses or hires another one, and a new free hunter takes an empty place.
-- Eleven guns, seven kinds of special rounds, a knife, axe and hammer, throwing knives, three traps and four things to throw. Each is modelled in code (`js/smith.js`, `js/armory.js`): engraved and worn steel, checkered walnut, turned barrels and bound handles, without any downloaded model.
+- Eleven guns, seven kinds of special rounds, a knife, axe and hammer, throwing knives, three traps, four things to throw and two beetles. Each is modelled in code (`js/smith.js`, `js/armory.js`): engraved and worn steel, checkered walnut, turned barrels and bound handles, without any downloaded model.
 - Physics for everything that falls: the dead and fallen hunters drop with real weight, pile up, and are moved again by bullets and explosions. Splinters, shards, empty cases and dropped guns tumble. Tins, bottles, clay pots, buckets and coconuts lie about to be kicked, shot and broken. It is picture only and never changes the rules (`js/weight.js`, `js/loose.js`, `js/fall.js`).
 - The fallen can be searched, and teammates can raise each other.
 - Rupees are earned in hunts only. Nothing can be bought with real money.
@@ -115,7 +116,7 @@ Sound files made from CC BY-SA recordings are under the same licence as those re
 
 - Languages: the page is written in English and `js/tongue.js` puts in the Sinhala of `data/si.json`. A new text needs a line there; `sd.missing` in the console lists what has none.
 - Loading: made shapes and sounds are kept in the browser (`js/made.js`). When `tests/made.test.mjs` fails, raise `MADE` as it says, or players keep the old shapes.
-- Speed: `js/grass.js` lights the grass per blade, `js/place.js` draws everything that grows in a few calls, hidden figures cost nothing (`js/gfx.js`), and `js/quality.js` makes the picture coarser before it gets jerky. The large pictures of skin and cloth are only for high quality: on chips that share the computer's memory they take too much of it. Less sharpness draws into a corner of the canvas and stretches it, because a canvas of another size makes the browser stand still for half a second.
+- Speed: `js/grass.js` lights the grass per blade, `js/place.js` draws everything that grows in a few calls, hidden figures cost nothing (`js/gfx.js`), and `js/quality.js` makes the picture coarser before it gets jerky, also when the quality was chosen by hand. On chips inside the processor high quality smooths its edges only once and draws the shadows every second picture. The large pictures of skin and cloth are only for high quality: on chips that share the computer's memory they take too much of it. Less sharpness draws into a corner of the canvas and stretches it, because a canvas of another size makes the browser stand still for half a second.
 - `js/coach.js` is the practice hunt, `js/layout.js` moves the touch buttons. `_headers` and `ratelimits` in `wrangler.jsonc` protect the published game.
 
 ## Signing in with Google

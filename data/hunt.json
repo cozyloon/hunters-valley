@@ -46,7 +46,10 @@
     "lamp": { "name": "Oil lamp", "text": "The lamp from your own belt. Throw it: it breaks, burns for a while, and lights up whatever comes.", "fires": 1, "burns": 16, "noise": 20 },
     "flask": { "name": "Fire bottle", "text": "A bottle of kerosene and a rag. The ground burns where it breaks, and so does everybody who stands there.", "fires": 6, "burns": 13, "noise": 24 },
     "dynamite": { "name": "Quarry stick", "text": "From the stone quarry. Throw it, and be somewhere else in three seconds. Nothing near it stays whole.", "fuse": 3.2, "damage": 420, "man": 170, "demon": 420, "reach": 5.5, "cut": 5, "noise": 130 },
-    "decoy": { "name": "Echo stone", "text": "A hollow stone with a cap inside. Where it lands it sounds like a rifle. The dead go to look, and so may others.", "noise": 90 }
+    "decoy": { "name": "Echo stone", "text": "A hollow stone with a cap inside. Where it lands it sounds like a rifle. The dead go to look, and so may others.", "noise": 90 },
+    "fly": { "speed": 8.5, "fast": 1.45, "grip": 5, "size": 0.13, "range": 150, "weak": 115, "wait": 5, "high": 26, "hit": 0.15, "hear": 26 },
+    "spy": { "name": "Spy beetle", "text": "A rhinoceros beetle that carries your sight. Throw it, fly it and look through its eyes, up to 150 metres away, while your own body stands still. It can burst once, but it only stings. One bullet kills it.", "bug": 1, "damage": 25, "man": 25, "demon": 20, "reach": 2, "cut": 0, "noise": 22 },
+    "ember": { "name": "Fire beetle", "text": "A beetle with embers under its wings. Fly it to your enemy and let it burst: everybody near it burns until they put the fire out. It bursts as well when somebody shoots it.", "bug": 1, "damage": 40, "man": 25, "demon": 40, "reach": 2.6, "cut": 0, "lit": 6, "fires": 1, "burns": 9, "noise": 30 }
   },
   "zones": { "head": 9, "body": 1, "legs": 0.6 },
   "men": { "head": 3.85, "chest": 1, "belly": 0.92, "arms": 0.69, "legs": 0.62 },

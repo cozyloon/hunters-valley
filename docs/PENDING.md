@@ -72,6 +72,7 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] Shorter loading. In Chrome on the test computer, high quality: first visit about 18 to 24 seconds (before: 21 to 24), later visits about 9 (before: 21 to 24). Later visits are quick once a visit has lasted about a minute
 - [x] Fewer draw calls: about 85 to 225 on high (target 350), about 60 to 180 on low. Low is still above the phone target of 120 in the villages, about 120 elsewhere
 - [x] Faster pictures. Test laptop on battery (Intel Iris Xe), pictures a second before and after: automatic 35 and 60, low 49 and 60, medium 26 and 47, high 21 and 32
+- [x] High quality on the test laptop (Intel Iris Xe, 1600 x 900), walking from place to place: 38 pictures a second before, 54 to 56 after; the slowest one in a hundred 37 ms before, 26 ms after
 - [ ] **Owner:** see how it runs on a real phone
 - [ ] Watch memory during a full 45-minute hunt. Four minutes of game time through many places stayed near 105 to 118 MB
 
@@ -90,5 +91,6 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 
 ## Later
 
+- [x] Spy beetle and fire beetle, lightning and thunder in the rain, more hunts by day
 - [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks

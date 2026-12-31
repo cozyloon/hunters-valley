@@ -1,5 +1,6 @@
-// The things that are thrown: an oil lamp, a fire bottle, a quarry stick and an echo stone. How they look in the hand and in the air.
+// The things that are thrown: an oil lamp, a fire bottle, a quarry stick, an echo stone and the beetles. How they look in the hand and in the air.
 import { THREE, Mesh3 } from './gfx.js';
+import { held } from './beetles.js';
 import { Smith, curve, metalM, STEEL, BLUE, BRASS, HOLE, LOW } from './smith.js';
 let G = null, M = null, L = null;
 function build() {
@@ -22,8 +23,8 @@ function build() {
   stone.soft(0.25, 0.18, 0.095); for (let i = 0; i < 6; i++) for (const s of [1, -1]) { const P = []; for (let k = 0; k <= (LOW ? 7 : 14); k++) { const p = 0.32 + k / (LOW ? 7 : 14) * 2.5, a = i * 1.0472 + s * (k / (LOW ? 7 : 14)) * 1.0472, r = Math.sin(p); P.push([Math.cos(a) * r * 0.0478, Math.cos(p) * 0.0432, Math.sin(a) * r * 0.045, 0.0013]); } stone.tube(P, LOW ? 4 : 6); } ring(stone, 0.0405, 0.0148, 0.0024); ring(stone, -0.0412, 0.0145, 0.002); stone.paint(BRASS).turn([[0.036, 0.0135], [0.0435, 0.0125], [0.045, 0.009], [0.0525, 0.0082], [0.0535, 0.0105], [0.0575, 0.0105], [0.0585, 0.0088], [0.0588, 0.0045]], { ...Y, n: 18 }).paint(HOLE).turn([[0.0586, 0.0046], [0.0587, 0]], { ...Y, n: 12 }).box(0.0085, 0.0488, 0, 0.002, 0.0035, 0.005);
   G = { lamp: [lamp.build(), glow.build()], flask: [flask.build(), rag.build()], dynamite: [stick.build(), spark.build()], decoy: [stone.build()] };
 }
-/** which: lamp, flask, dynamite or decoy. It stands upright around its own middle. */
-export function bombModel(which) { if (!G) build(); const o = new THREE.Group(), [a, b] = G[which] || G.decoy, m = new THREE.Mesh(a, M); m.castShadow = true; o.add(m); if (b) o.add(new THREE.Mesh(b, L)); return o; }
+/** which: lamp, flask, dynamite, decoy, or one of the beetles. It stands upright around its own middle. */
+export function bombModel(which) { if (which === 'spy' || which === 'ember') return held(which); if (!G) build(); const o = new THREE.Group(), [a, b] = G[which] || G.decoy, m = new THREE.Mesh(a, M); m.castShadow = true; o.add(m); if (b) o.add(new THREE.Mesh(b, L)); return o; }
 /** Keeps what flies and lies the same as in the rules. Returns where something burns, for its light. */
 export function makeBombs(scene, fx) {
   const all = new Map(), lit = [];

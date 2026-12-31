@@ -25,7 +25,13 @@ export function makeSky(scene, renderer, q) {
   const right = new THREE.Vector3(), up = new THREE.Vector3(), turn = () => { right.set(0, 1, 0).cross(U.uSun.value).normalize(); up.copy(U.uSun.value).cross(right); }, at = new THREE.Vector3(); turn();
   let pm = null, rt = null; const es = new THREE.Scene(), d2 = new THREE.Mesh(dome.geometry, dome.material); d2.frustumCulled = false; es.add(d2);
   function bake() { pm ||= new THREE.PMREMGenerator(renderer); const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; const o = pm.fromScene(es, 0, 0.1, 100, { size: 64 }); renderer.toneMapping = tm; if (rt) rt.dispose(); rt = o; scene.environment = o.texture; scene.environmentIntensity = 0.5; }
-  return { sun, exposure: 1, bake, setShadow, restore() { pm = rt = null; bake(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } },
+  /** Lightning over the valley. F: how bright, and from which side it comes; nothing when it is over. Its light throws shadows like the sun's, but from where the stroke is. */
+  const cold = C(0xc9d8ff), from = new THREE.Vector3(); let lit = false; const over = [[U.uZenith, 'zenith', 1.5], [U.uHorizon, 'horizon', 1.25], [U.uFog, 'fog', 1.05]];
+  function flash(F) {
+    const v = F ? F.v : 0; if (v < 0.012) { if (!lit) return; lit = false; for (const [u, k] of over) u.value.copy(C(M[k])); sun.color.set(M.sun); sun.intensity = M.power; hemi.intensity = M.hemi; tint(); return; }
+    lit = true; for (const [u, k, g] of over) u.value.copy(C(M[k])).multiplyScalar(1 + v * g).lerp(cold, v * 0.22); hemi.intensity = M.hemi * (1 + v * 1.5); hemi.color.lerp(cold, v * 0.5); sun.color.copy(C(M.sun)).lerp(cold, Math.min(1, v * 2)); sun.intensity = M.power + v * 5.5; if (v > 0.05) { from.set(F.x * 0.8, 0.62, F.z * 0.8).normalize(); sun.position.copy(sun.target.position).addScaledVector(from, 70); }
+  }
+  return { sun, flash, exposure: 1, bake, setShadow, restore() { pm = rt = null; bake(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } },
     /** Another time of day, or other weather. */
     mood(k) { const N = MOODS[k] || MOODS.dusk; if (N === M) return false; M = N; dress(); tint(); turn(); sun.color.set(M.sun); sun.intensity = M.power; hemi.intensity = M.hemi; hemi.groundColor.set(M.ground); if (rt) bake(); return true; }, get now() { return Object.keys(MOODS).find(k => MOODS[k] === M); },
     /** Puts the shadows where they are needed: a little ahead of the viewer, in whole steps of the map so they do not crawl. */
