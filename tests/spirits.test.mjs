@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { makeValley } from '../js/rules/valley.js';
 import { makeSpace } from '../js/rules/space.js';
 import { makeHunt, B } from '../js/rules/hunt.js';
-import { pick } from '../js/rules/bosses.js';
+import { pick, spotOf } from '../js/rules/bosses.js';
 import { showDemon, readDemon } from '../js/rules/wire.js';
 const D = JSON.parse(readFileSync(new URL('../data/hunt.json', import.meta.url))), yard = makeValley(), space = makeSpace(yard);
 const den = (boss, seed = 4, gap = 9) => { const H = makeHunt({ yard, space, D, dead: false, seed, boss }), S = H.S, q = S.demon; let p = null; for (let a = 0; a < 40 && !p; a++) { const x = q.x + Math.cos(a) * gap, z = q.z + Math.sin(a) * gap; if (space.walkable(x, z) && space.sees(q.x, q.y + 1.5, q.z, x, q.y + 1.4, z)) p = { x, z, yaw: 0 }; } const m = H.addMan(p || { x: q.x + 3, z: q.z, yaw: 0 }); return { H, S, o: q, m }; };
@@ -42,3 +42,9 @@ test('fire holds him: slow, and not into the ground; a shadow that runs into fir
 test('he puts out the lamp that holds him, and it takes him a moment', () => {
   let out = 0; for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) { const { H, S, o, m } = den('kalu', seed); tough(m); const near = yard.lamps.map((l, i) => ({ l, i })).filter(q => !q.l.candles && !S.out.has(q.i) && Math.hypot(q.l.x - o.x, q.l.z - o.z) < 60)[0]; if (!near) continue; const n = S.out.size; let t = 0; for (let i = 0; i < 60 * 30 && S.out.size === n; i++) { go(H, 1); if (o.st === 'snuffing') t++; } if (S.out.size > n && t > 40) out++; } assert.ok(out > 1, 'lamps ' + out);
 });
+
+for (const boss of ['mahasohona', 'riri', 'mohini', 'kalu']) test(`${boss} goes home from the edge of its ground without a scream at whoever stands outside, and is not far from its mark on the map`, () => {
+  const { H, S, o, m } = den(boss), K = D[{ mahasohona: 'demon' }[boss] || boss], [lx, lz] = S.lair.lair; tough(m); go(H, 90); let p = null; for (let a = 0; a < 200 && !p; a++) { const x = lx + Math.cos(a) * (K.leash + 1), z = lz + Math.sin(a) * (K.leash + 1), X = lx + Math.cos(a) * (K.leash + 8), Z = lz + Math.sin(a) * (K.leash + 8); if (space.walkable(x, z) && space.walkable(X, Z)) p = [x, z, X, Z]; } assert.ok(p);
+  Object.assign(o, { x: p[0], z: p[1], y: space.floor(p[0], p[1], 3), st: 'hunt', t: 1, foe: 0 }); if ('fade' in o) o.fade = 99; if ('dive' in o) o.dive = 99; m.x = p[2]; m.z = p[3]; m.y = space.floor(p[2], p[3], 3); const cries = go(H, 240).filter(e => e.k === 'demon' && ['roar', 'shriek', 'wail', 'laugh'].includes(e.what)); assert.ok(cries.length < 2, cries.length + ' screams'); assert.ok(Math.hypot(o.x - lx, o.z - lz) < K.leash);
+  S.task = 'kill'; assert.deepEqual(spotOf(S), { x: lx, z: lz }); S.task = 'banish'; assert.equal(spotOf(S), o); });
+for (const boss of BOTH) test(`${boss} also hits a hunter who keeps walking away`, () => { let hits = 0; for (let seed = 1; seed < 6; seed++) { const { H, o, m } = den(boss, seed); tough(m); for (let i = 0; i < 60 * 40; i++) { const d = Math.hypot(o.x - m.x, o.z - m.z); H.step([{ mx: Math.floor(i / 150) % 2 ? 0.9 : -0.9, mz: d < 9 ? -1 : 0, yaw: Math.atan2(-(o.x - m.x), -(o.z - m.z)), pitch: 0, b: 0 }]); hits += H.S.ev.filter(e => e.k === 'hurt').length; m.bleed = m.venom = 0; } } assert.ok(hits > 14, hits + ' hits in 200 seconds'); });

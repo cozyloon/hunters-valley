@@ -10,5 +10,7 @@ export const BOSSES = {
   mohini: { name: 'Mohini', si: 'මෝහිනී', make: makeMohini, key: 'mohini' },
   kalu: { name: 'Kalu Kumaraya', si: 'කළු කුමාරයා', make: makeKalu, key: 'kalu' },
 };
+/** Where the demon is to be looked for: its lair while it lives, its body when it is dead. The map and Demon Sight both ask here, so they always show the same place. */
+export const spotOf = S => (S.task === 'kill' || !S.demon ? { x: S.lair.lair[0], z: S.lair.lair[1] } : S.demon);
 const KEYS = Object.keys(BOSSES);
 export const pick = seed => KEYS[rng((seed ^ 0x5a17c3) >>> 0)() * KEYS.length | 0];
