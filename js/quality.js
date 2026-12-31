@@ -1,8 +1,8 @@
 // Quality presets, automatic choice, and stepping down when the device cannot keep up.
 export const TIERS = {
-  low:    { name: 'low',    maxPx: 0.95e6, pr: 1.25, tex: 256, photo: 512, shadow: 1024, reach: 20, post: false, ao: false, msaa: 0, grass: 3200, near: 6, body: 0.027, head: 0.0150, mist: false, hq: false },
-  medium: { name: 'medium', maxPx: 1.45e6, pr: 1.25, tex: 512, photo: 512, shadow: 2048, reach: 26, post: true, ao: false, msaa: 0, grass: 7500, near: 13, body: 0.021, head: 0.0115, mist: true, hq: true },
-  high:   { name: 'high',   maxPx: 3.2e6,  pr: 1.5,  tex: 512, photo: 1024, shadow: 3072, reach: 32, post: true, ao: true, msaa: 2, grass: 15000, near: 18, body: 0.0175, head: 0.0092, mist: true, hq: true },
+  low:    { name: 'low',    maxPx: 0.95e6, pr: 1.25, tex: 256, photo: 512, shadow: 1024, reach: 20, post: false, ao: false, msaa: 0, grass: 3200, near: 6, body: 0.027, head: 0.0150, mist: false, hq: false, skin: 1024 },
+  medium: { name: 'medium', maxPx: 1.45e6, pr: 1.25, tex: 512, photo: 512, shadow: 2048, reach: 26, post: true, ao: false, msaa: 0, grass: 7500, near: 13, body: 0.021, head: 0.0115, mist: true, hq: true, skin: 1024 },
+  high:   { name: 'high',   maxPx: 3.2e6,  pr: 1.5,  tex: 512, photo: 1024, shadow: 3072, reach: 32, post: true, ao: true, msaa: 2, grass: 15000, near: 18, body: 0.0175, head: 0.0092, mist: true, hq: true, skin: 2048 },
 };
 export const ORDER = ['low', 'medium', 'high'];
 
@@ -16,6 +16,9 @@ export function guess(gl) {
   if (/RTX|GTX|Radeon (RX|Pro)|Apple M|Arc\(?/i.test(gpu)) return 'high';
   return cores >= 4 ? 'medium' : 'low';
 }
+
+/** A chip inside the processor, which shares the computer's memory: it starts with a little less sharpness instead of stumbling down to it. */
+export function shared(gl) { const ext = gl && gl.getExtension('WEBGL_debug_renderer_info'), gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''; return /Intel|Iris|UHD|Vega|Radeon(\(TM\)| TM)? Graphics/i.test(gpu) && !/Arc/i.test(gpu); }
 
 /** Watches frame times: trims the resolution first, then drops a tier. */
 export function governor(apply) {

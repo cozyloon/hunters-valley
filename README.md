@@ -18,6 +18,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 - Demon Sight for the traces and, in red, for the bounty. Lightning strikes an enemy who carries one. With a bounty it also shows hunters who are near, and each fallen enemy you search gives a second back.
 - Blue lightning around a bounty that is ready. A team leaves together: one clock at each way out.
 - Bullets go through wood. Hard (full metal jacket) rounds and long rifles keep most of their strength; only hard rounds go through thin mud walls, and they lose more there. Stone and thick trunks stop everything.
+- The dead that catch fire stop, scream, beat at the flames, sink to their knees and die; they come no nearer.
 - Fire has to be put out by holding a button, and burnt health does not come back. Poison blurs the sight and stops healing for a few seconds. Bleeding has three strengths.
 - A ping display at the top right. The server judges a shot by what the shooter saw, up to a ping of about 450 ms. A hunt is started in the part of the world where most of its players are, and on a steady line the others are shown with less delay.
 - Crows, dogs and hens give away whoever is careless.
@@ -106,7 +107,7 @@ Sound files made from CC BY-SA recordings are under the same licence as those re
 
 - Languages: the page is written in English and `js/tongue.js` puts in the Sinhala of `data/si.json`. A new text needs a line there; `sd.missing` in the console lists what has none.
 - Loading: made shapes and sounds are kept in the browser (`js/made.js`). When `tests/made.test.mjs` fails, raise `MADE` as it says, or players keep the old shapes.
-- Speed: `js/grass.js` lights the grass per blade, `js/place.js` draws everything that grows in a few calls, hidden figures cost nothing (`js/gfx.js`), and `js/quality.js` makes the picture coarser before it gets jerky.
+- Speed: `js/grass.js` lights the grass per blade, `js/place.js` draws everything that grows in a few calls, hidden figures cost nothing (`js/gfx.js`), and `js/quality.js` makes the picture coarser before it gets jerky. The large pictures of skin and cloth are only for high quality: on chips that share the computer's memory they made the game stand still for moments.
 - `js/coach.js` is the practice hunt, `js/layout.js` moves the touch buttons. `_headers` and `ratelimits` in `wrangler.jsonc` protect the published game.
 
 ## Signing in with Google
