@@ -34,6 +34,7 @@
 - The boatman's horn, and stand-ins that are heard until a recording has arrived, are made by `js/voices.js`.
 - Letters: Abhaya Libre (SIL Open Font License), see `ABHAYA-LIBRE-LICENSE.txt`.
 - The boats (`art/ways/boat*`): [Old Rowboat](https://sketchfab.com/3d-models/old-rowboat-9922d5678af84adeb1c9b479856446ca) by [TooManyDemons](https://sketchfab.com/toomanydemons), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Recoloured, wetted and made smaller by `tools/ways`.
+- The horse (`art/ways/horse*`): [Horse](https://sketchfab.com/3d-models/horse-6d0f9c1ce82f41048a282b6c47a50684) by [MAXDESIGN-3D](https://sketchfab.com/MAXDESIGN), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Harnessed, recoloured, given a new mane and tail, and made smaller by `tools/ways/horse.py`; its movements are the model's own, the rearing is made by `js/horse.js`.
 - The bodies, heads, skin and recorded steps of the six hunters, and the bodies of the dead (`art/people/`, `js/steps.js`): Microsoft Rocketbox avatar library, Copyright (c) 2020 Microsoft, MIT, see `ROCKETBOX-LICENSE.txt`. Joined, recoloured and dressed by `tools/body`.
 - 3D: three.js (MIT), see its licence file here.
 - Physics: Rapier 0.21.0 (`@dimforge/rapier3d-compat` from npm), Dimforge, Apache-2.0, see `RAPIER-LICENSE.txt`. Changed: the engine that was written into the script as text is kept beside it as `rapier-0.21.0.wasm`, and `init()` takes its bytes.

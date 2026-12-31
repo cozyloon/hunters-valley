@@ -83,6 +83,7 @@ Many thanks to everybody who shared these. The full list, with every recording a
 | The bodies, heads and skin of the six hunters and of the dead, the bodies of the two demons, and the steps of their walk and run | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), changed and dressed for this game | [MIT](vendor/ROCKETBOX-LICENSE.txt) |
 | Walls, wood, roofs, bark, ground, grass, ferns, weeds and rocks of the valley, made from photographs and scans | [Poly Haven](https://polyhaven.com), changed for this game | CC0 1.0 |
 | The boats | [Old Rowboat](https://sketchfab.com/3d-models/old-rowboat-9922d5678af84adeb1c9b479856446ca) by TooManyDemons, recoloured for this game | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| The horse | [Horse](https://sketchfab.com/3d-models/horse-6d0f9c1ce82f41048a282b6c47a50684) by MAXDESIGN-3D, harnessed and recoloured for this game | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Leaves of the trees and on the ground | [ambientCG](https://ambientcg.com), LeafSet022 and LeafSet023, changed for this game | CC0 1.0 |
 | Letters: Abhaya Libre | Abhaya Libre project | [SIL Open Font License](vendor/ABHAYA-LIBRE-LICENSE.txt) |
 | Instruments in the music | VSCO 2 Community Edition, Sam Gossner and Versilian Studios | CC0 1.0 |
