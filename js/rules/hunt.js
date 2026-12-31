@@ -259,7 +259,13 @@ export function makeHunt({ yard, space, D, seed = 1, dead = true, task = !!yard.
   /** Lightning strikes near every bounty now and then, wherever it lies or is carried. Everybody sees it on the map. */
   function bolts() { if (!demon || S.t % (T0.strike * 60 | 0)) return; S.bolts = []; const put = (x, z, i) => { const a = (S.t * 0.7 + i * 2.1) % 6.283, r = (S.t * 0.013 + i) % 1 * 14; S.bolts.push({ x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, i, t: S.t }); }; for (const f of S.finds) if (f.k === 'bounty') put(f.x, f.z, -1); for (const m of S.men) if (m.alive && !m.away && m.bounty) put(m.x, m.z, m.i); if (S.bolts.length) say('bolt', S.bolts[0]); }
   /** At a way out where somebody waits, the horse or the boatman gives warning when an enemy comes near. */
-  function warn() { if (S.t % 15) return; for (const e of S.exits) { const own = S.men.filter(m => m.alive && !m.away && m.exit === e); if (!own.length || S.t < (S.alarms[e.name] || 0)) continue; const [ex, ez] = waits(e), near = o => Math.hypot(o.x - ex, o.z - ez); if (S.men.some(o => o.alive && !o.away && near(o) < T0.alarm && own.some(m => m.team !== o.team)) || S.dead.some(o => awake(o) && near(o) < T0.alarm * 0.6)) { S.alarms[e.name] = S.t + 330; say('alarm', { name: e.name, boat: !!e.boat, x: e.x, y: space.ground(e.x, e.z) + 1.5, z: e.z }); noise(e.x, e.z, 30); } } }
+  /** Whether living hunters of two teams are this near to a place. */
+  function rivals(x, z, r) { let team = -1; for (const o of S.men) { if (!o.alive || o.away || Math.hypot(o.x - x, o.z - z) > r) continue; if (team >= 0 && o.team !== team) return true; team = o.team; } return false; }
+  /** The traces that burn red for this hunter: hunters of two teams are near them, and the own team has not searched them yet. */
+  function hot(m) { const mine = club(m).done; return S.clues.filter(c => !mine.has(c.id) && rivals(c.x, c.z, T0.stir)).map(c => c.id); }
+  /** The traces that some other team has searched. */
+  function holes(m) { return S.clues.filter(c => Object.keys(S.clubs).some(t => +t !== m.team && S.clubs[t].done.has(c.id))).map(c => c.id); }
+  function warn() { if (S.t % 15) return; for (const e of S.exits) { if (S.t < (S.alarms[e.name] || 0)) continue; const [ex, ez] = waits(e); /* only for hunters of different teams, never for the dead */ if (rivals(ex, ez, T0.alarm)) { S.alarms[e.name] = S.t + 330; say('alarm', { name: e.name, boat: !!e.boat, x: e.x, y: space.ground(e.x, e.z) + 1.5, z: e.z }); noise(e.x, e.z, 30); } } }
   const others = m => S.men.filter(o => o.team !== m.team && o.alive && !o.away), gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   /** What the sight of the demon shows of other hunters: those near, while the bounty strengthens it (the second button), and those who carry a bounty themselves, always. */
   function seen(m) { return others(m).filter(o => o.bounty || m.boost && gap(o, m) < T0.seeMen).map(o => ({ x: o.x, y: o.y, z: o.z, k: o.bounty ? 'bolt' : 'man', i: o.i, low: o.low, yaw: o.yaw })); }
@@ -385,7 +391,7 @@ export function makeHunt({ yard, space, D, seed = 1, dead = true, task = !!yard.
   function late() { if (!T0.time || S.t < T0.time * 60) return; for (const m of S.men) if (m.alive && !m.away) { m.last = { how: 'time' }; m.bars = m.bars.map(() => 0); m.caps = m.caps.map(() => 0); total(m); dies(m); } }
   /** Gives up: the same as dying, and nobody can raise them. */
   function quit(m) { if (m.away) return; if (m.alive) { m.last = { how: 'quit' }; m.bars = m.bars.map(() => 0); m.caps = m.caps.map((v, i) => (i ? 0 : 1)); total(m); dies(m); } m.down = false; ends(); }
-  return { S, space, addMan, addDead, demon, arm, spill, wave, noise, meet, T, headOf, eye, seen, mark, know, quit, raise, club, gear, leave, man, sees: space.sees,
+  return { S, space, addMan, addDead, demon, arm, spill, wave, noise, meet, T, headOf, eye, seen, mark, hot, holes, know, quit, raise, club, gear, leave, man, sees: space.sees,
     /** inputs[i]: what hunter i does in this step. A list: several steps of theirs, or none at all. */
     step(inputs) { S.t++; S.ev.length = 0; S.men.forEach((m, i) => { const q = inputs[i]; if (!m.alive) m.fell++; else if (Array.isArray(q)) for (const c of q) man(m, c); else man(m, q || { mx: 0, mz: 0, yaw: m.yaw, pitch: m.pitch, b: 0 }); }); if (ghost) return S; late(); if (S.men.length > 1) { for (const m of S.men) if (m.alive && !m.away) trail(m, m.low); for (const o of S.dead) if (o.st !== 'idle' && o.st !== 'gone') trail(o, 0); if (demon) trail(demon.o, 0); } fly(); for (const o of S.dead) rise(o); if (demon) { demon.step(); demon.stones(); rite(); bolts(); warn(); } if (S.traps.length) snares(); bombs(); beasts.swarms(); beasts.scares(); cages.watch(); steeds.watch(); burning(); return S; } };
 }

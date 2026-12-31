@@ -21,6 +21,8 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 - The dead that catch fire stop, scream, beat at the flames, sink to their knees and die; they come no nearer.
 - The dead stand all over the valley in small groups, not only around the demon; more of them walk in a bounty clash.
 - Wounded horses lie in the open. Come near without creeping and they scream, which draws the dead. A shot, blade, thrown knife, fire or blast ends it (`js/rules/steeds.js`, `js/steeds.js`).
+- Traces are alive: flames, smoke and ash turn above them and are drawn in while you search (`js/traces.js`). A trace burns red while hunters of two teams are near it, and a searched one keeps a burnt hole.
+- The boatman and the cart horse give the alarm only for other hunters, never for the dead.
 - Throwing knives: hold to raise the arm and aim, let go to throw.
 - Fire has to be put out by holding a button, and burnt health does not come back. Poison blurs the sight and stops healing for a few seconds. Bleeding has three strengths.
 - A ping display at the top right. The server judges a shot by what the shooter saw, up to a ping of about 450 ms. A hunt is started in the part of the world where most of its players are, and on a steady line the others are shown with less delay.
