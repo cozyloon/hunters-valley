@@ -72,7 +72,7 @@ export function makeHunt({ yard, space, D, seed = 1, dead = true, task = !!yard.
     const others = mix(yard.places.filter(q => q !== S.lair)).map(p => ({ p, d: Math.hypot(p.x - S.lair.x, p.z - S.lair.z) * (0.75 + S.rand() * 0.5) })).sort((a, b) => a.d - b.d).map(o => o.p); /* what stays open lies around the lair, so each trace shades one side of the map */ S.doubt = [yard.places.map(p => p.key), [S.lair, ...others.slice(0, 7)].map(p => p.key), [S.lair, others[0], others[1]].map(p => p.key), [S.lair.key]];
     S.dead = S.dead.filter(o => Math.hypot(o.x - S.start.x, o.z - S.start.z) > 16 && Math.hypot(o.x - S.lair.lair[0], o.z - S.lair.lair[1]) > 9);
     if (dead) spread();
-    demon = BOSSES[boss].make({ S, space, D, say, hurt: (...a) => hurt(...a), noise: (...a) => noise(...a), eye: m => eye(m) }); if (clash) { S.task = 'banish'; demon.o.st = 'ash'; demon.o.hp = 0; }
+    demon = BOSSES[boss].make({ S, space, D, yard, own: i => cages.lamp(i) < 0, say, hurt: (...a) => hurt(...a), noise: (...a) => noise(...a), eye: m => eye(m) }); if (clash) { S.task = 'banish'; demon.o.st = 'ash'; demon.o.hp = 0; }
   }
   const beasts = makeBeasts({ S, D, yard, space, say, noise: (...a) => noise(...a), spot: (...a) => spot(...a), hurt: (...a) => hurt(...a), eye: m => eye(m) }), arm = m => (D.arms && D.arms[m.slots[2]]) || D.knife, quick = o => D.dead[o.kind];
   const cages = makeCages({ S, D, yard, say, noise: (...a) => noise(...a) }), steeds = makeSteeds({ S, D, yard, say, noise: (...a) => noise(...a) });

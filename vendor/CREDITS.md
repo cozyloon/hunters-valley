@@ -8,6 +8,7 @@
   - the dead: Zombies sound pack; Hungry ghoul; Undead moans
   - steps: Fantozzi's footsteps (grass/sand and stone); 42 snow and gravel footsteps (Corsica_S)
   - blows: 8 wet squish/slurp impacts (Independent.nu)
+- Mohini and Kalu Kumaraya (`weep`, `wail`, `laugh`, `inhale`, `exhale`, `blade` in `art/sound/rec`): the voices are worked out by `tools/spirits.py`, with breath and metal from the CC0 recordings above.
 - Crows (`art/sound/rec/crows0.mp3` to `crows3.mp3`, cut, cleaned and layered by `tools/crows.py`): CC BY-SA 4.0, and these four files are under the same licence. From Wikimedia Commons:
   - House Crow From Kuniyan Wetlands, Kerala 220507-000 (Manoj Karingamadathil)
   - Crow 01 (Ganesh Mohan T)

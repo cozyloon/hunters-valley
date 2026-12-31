@@ -90,7 +90,5 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 
 ## Later
 
-- [ ] **Mohini:** calls with false voices, poisons, disappears. Her cry gives her place away. Fire hurts her most
-- [ ] **Kalu Kumaraya:** steps between shadows and puts out lights. Lamps hold him still. Bleeding hurts him most
-- [ ] 12 players in a match. Costs about twice as much server use as 6
+- [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks

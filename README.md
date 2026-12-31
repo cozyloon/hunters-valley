@@ -13,7 +13,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 **The hunt**
 - *Bounty Hunt* (45 minutes): find three traces, kill the demon, banish it and bring out one of two bounties. *Bounty Clash* (15 minutes): the demon is already dead, and there is one bounty.
 - Solo, duo or trio, against other players: up to six hunters, or twelve in trios. Bots take empty places and are always marked as bots.
-- Two demons from Sri Lankan folk belief, Mahasohona and Riri Yaka, and eight kinds of the dead.
+- Four demons from Sri Lankan folk belief, and eight kinds of the dead. Mahasohona is the giant of the graveyards. Riri Yaka splits into copies, and only the real one leaves footprints. Mohini fades from sight and calls with false voices; only her weeping tells where she is, and fire hurts her most. Kalu Kumaraya sinks into the shadows and puts out lamps; light holds him still, and bleeding hurts him most.
 - A valley one kilometre wide with 16 places, among them a tea factory, a Dutch fort, a gem mine and a railway halt. Day, dusk or rain.
 - Demon Sight for the traces and, in red, for the bounty. Lightning strikes an enemy who carries one. With a bounty it also shows hunters who are near, and each fallen enemy you search gives a second back.
 - Blue lightning around a bounty that is ready. A team leaves together: one clock at each way out.
@@ -108,7 +108,7 @@ Sound files made from CC BY-SA recordings are under the same licence as those re
 - `npm start` runs the game and its server with Cloudflare's Wrangler at http://127.0.0.1:8120/ (`npm run plain` does without it, but shows no online count), `npm test` checks the rules and the accounts.
 - The pictures of the valley in `art/place` are made by `tools/place` from the photographs. If they do not load, the game paints its own patterns (`js/paint.js`).
 - No build step. `docs/PLAN.md` holds the plan and its stages, `docs/PENDING.md` what is still to do. The numbers of every fight are in `data/hunt.json`. Prices, hunters, guns and which rounds fit them are in `data/shop.json`. The money is earned in hunts only. A guest's money is kept in the browser, everybody else's on the server.
-- `tools/body/` turns a Rocketbox model into a hunter on our own bones (`art/people/`, `js/steps.js`). `js/real.js` says which hunters have such a body. `tools/body/dead.mjs` and `dead.py` make the dead in the same way for `js/rot.js`; when a file cannot be had, the older bodies of `js/bodies.js` appear. `tools/body/beast.mjs` swells or starves the same body for Mahasohona and Riri Yaka and sculpts their heads, and `tools/body/hound.mjs` sculpts the dog; `js/beast.js` shows all three, again with the older bodies behind them.
+- `tools/body/` turns a Rocketbox model into a hunter on our own bones (`art/people/`, `js/steps.js`). `js/real.js` says which hunters have such a body. `tools/body/dead.mjs` and `dead.py` make the dead in the same way for `js/rot.js`; when a file cannot be had, the older bodies of `js/bodies.js` appear. `tools/body/beast.mjs` swells or starves the same body for Mahasohona and Riri Yaka and sculpts their heads, and `tools/body/hound.mjs` sculpts the dog. `tools/body/spirits.mjs` dresses Mohini and Kalu Kumaraya, which `js/spirits.js` moves; `tools/spirits.py` makes their voices. `js/beast.js` shows them all, again with the older bodies behind them.
 - `js/rules/` holds the rules without graphics or sound, and the match server runs the same files.
 - `server/` is the game's own Cloudflare Worker: Google sign-in, records and money (`accounts.js`), teams and the search (`gate.js`), where a hunt should run (`near.js`), and the hunts themselves (`room.js`). Guests are kept only in their browser.
 - Online: `js/net.js` holds the lines, `js/online.js` shows a hunt as the server tells it, `js/match.js` runs the screens from "Hunt found" to the end, `js/party.js` the lobby and team voice. When page and server no longer fit together, raise `VERSION` in `js/rules/wire.js`.
@@ -133,7 +133,7 @@ The lines are in `data/story.json`. `node tools/speak.mjs` lists the ones withou
 
 ## Useful addresses
 
-`?q=low`, `?q=medium` or `?q=high` picks the quality, `?seed=4` repeats the same hunt, `?boss=riri` or `?boss=mahasohona` picks the demon. The key left of 1 shows performance numbers.
+`?q=low`, `?q=medium` or `?q=high` picks the quality, `?seed=4` repeats the same hunt, `?boss=mahasohona`, `riri`, `mohini` or `kalu` picks the demon. The key left of 1 shows performance numbers.
 
 ## Addresses
 

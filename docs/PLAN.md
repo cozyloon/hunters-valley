@@ -255,7 +255,7 @@ You approve each stage before the next one starts.
 | **5. Voices and music** | Riri Yaka, story lines in Sinhala and English on the screen, its sounds, ends with their own music. Added on request: searching fallen enemies and taking their guns, faster running with the blade, Demon Sight while running, the demon on the clash map. Spoken lines wait for the owner's ElevenLabs account: `tools/speak.mjs` makes them |
 | **6. Progress** | Traits, levels, saved equipment, leaderboard. Money moves to the server in stage 3 |
 | **7. Finish** | Menus, Sinhala and English, phones and tablets, speed, public release |
-| **Later** | Mohini, Kalu Kumaraya, 12 players, seasons, ranks |
+| **Later** | Mohini and Kalu Kumaraya (built), 12 players in solo and duo, seasons, ranks |
 
 **To keep the building cost down:** reuse Stormfist code, one map, two bosses at first, and short tests during a stage with the full tests at the end. You can stop after any stage and still have something that works.
 

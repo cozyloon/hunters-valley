@@ -50,6 +50,7 @@ export function makeCages3(scene, yard, dead, fx) {
   }
   const hush = f => { for (const g of f.dogs) if (g.shown) { dead.hide(g.id); g.shown = false; } };
   return {
+    /** One of each surface, so that the menu can prepare them all. */ prime: [[flock[0][0], F], [shape('hens', 1), M]],
     /** The animals have noticed somebody. */ rouse(i) { const f = all.get(i); if (!f) return; f.wild = 2.2; for (const g of f.dogs) if (g.st === 'idle' && Math.random() < 0.75) dead.bark(g.id); },
     /** The cage has caught fire. */ light(i) { burning.set(i, 0); },
     clear() { for (const f of all.values()) { hush(f); for (const g of f.dogs) { g.st = 'idle'; g.t = 0; } } burning.clear(); },

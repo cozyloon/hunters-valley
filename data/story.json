@@ -13,5 +13,19 @@
     "trace2": { "si": "හෙවණැලි තුනයි. අඩි සලකුණු එකයි.", "en": "Three shadows. One set of footprints." },
     "trace3": { "si": "මේ ලේ තාම උණුසුම්.", "en": "This blood is still warm." },
     "down": { "si": "ඒක බිව්ව හැම බිංදුවක්ම ආපහු පොළොවට.", "en": "Every drop it drank goes back into the ground." }
+  },
+  "mohini": {
+    "start": { "si": "පාරේ හුදකලාව හිටපු ගෑනියෙක් කතා කළා. ගිය කෙනා ආවේ නෑ.", "en": "A woman alone on the road called out. He who went to her did not come back." },
+    "trace1": { "si": "දිග කළු කෙස් ගසක්. ගහේ උඩම අත්තේ.", "en": "One long black hair. On the highest branch of the tree." },
+    "trace2": { "si": "සුදු රෙද්දක කෑල්ලක්. මඩ තියෙනවා, අඩි පාරක් නෑ.", "en": "A piece of white cloth. There is mud here, and not one footprint." },
+    "trace3": { "si": "කවුදෝ අඬනවා. ළඟදිම.", "en": "Somebody is weeping. Very near." },
+    "down": { "si": "අන්තිමට ඒ ඇඬිල්ල නැවතුණා.", "en": "At last the weeping has stopped." }
+  },
+  "kalu": {
+    "start": { "si": "ගමේ පහන් එකින් එක නිවුණා. හුළඟක් තිබුණේ නෑ.", "en": "One by one the lamps of the village went out. There was no wind." },
+    "trace1": { "si": "පහන තාම රත්. ඒත් නිවලා.", "en": "The lamp is still hot. But it is out." },
+    "trace2": { "si": "හෙවණැල්ලක්. ඒක දාන්න කෙනෙක් නෑ.", "en": "A shadow. And nobody there to cast it." },
+    "trace3": { "si": "රන් වළල්ලක්. අයිස් වගේ සීතලයි.", "en": "A ring of gold. It is cold as ice." },
+    "down": { "si": "කුමාරයාට ඉතිරි වුණේ හෙවණැල්ල විතරයි. දැන් ඒකත් නෑ.", "en": "All the prince had left was a shadow. Now that is gone too." }
   }
 }
