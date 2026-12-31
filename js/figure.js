@@ -125,7 +125,7 @@ export function stand(B, gun, t, who = 0, at = 1e9, f = {}, dt = 0, spin = 0) {
 }
 
 // --- in the valley ---
-const DOWN = new Set(['clue', 'rite', 'raise', 'lay', 'loot']), CARE = new Set(['aid', 'bind', 'douse']), o = V(), d = V(), up = V(), wantO = V(), wantD = V(), off = V(), hl = V(), hr = V();
+const DOWN = new Set(['clue', 'rite', 'raise', 'lay', 'loot', 'claim']), CARE = new Set(['aid', 'bind', 'douse']), o = V(), d = V(), up = V(), wantO = V(), wantD = V(), off = V(), hl = V(), hr = V();
 export const fresh = () => ({ t: Math.random() * 9, ph: 0, low: 0, aim: 0, run: 0, sw: 0, fall: 0, sling: 0, o: V(-0.13, 1.18, 0.28), d: V(0.1, 0, 1), side: Math.random() < 0.5 ? -1 : 1, mf: 1, ms: 0 });
 /** The bow in the valley: ready before the body, up and drawn to the cheek, let go, and a new arrow from the hip. */
 const aH = V(), aD = V(), aU = V(), tH = V(), tD = V(), tU = V();

@@ -11,7 +11,7 @@ import { unpack, freeze, showMan, showDead, showDemon, showCopy, slim, VERSION }
 export const LOAD = 45e3, COUNT = 3000, LATE = 60e3, AWAY = 60e3, STAY = 120e3, TICK = 50, FAR = 168;
 const IDLE = 30, near = (a, b, r) => Math.abs(a.x - b.x) < r && Math.abs(a.z - b.z) < r && Math.hypot(a.x - b.x, a.z - b.z) < r;
 /** How far away the things that belong to nobody are told. */
-const LOOT = { bounty: 0, blade: 1, body: 2, gun: 3 }, REACH = { swapped: 30, loot: 20, moan: 60, roar: 75, lunge: 40, miss: 30, mark: 95, wound: 170, burnt: 90, caught: 90, sick: 90, rise: 120, spill: 150, burst: 120, surface: 40, bark: 90, scare: 130, blast: 260, smash: 90, knock: 30, decoy: 260, swarm: 60, swarmed: 60, cage: 150, caged: 120, kennel: 150, leech: 14, trap: 110, demon: 150, alarm: 150, alight: 60, doused: 30, raised: 60 }, ALL = new Set(['banishing', 'banished', 'bolt', 'bounty']);
+const LOOT = { bounty: 0, blade: 1, body: 2, gun: 3 }, REACH = { swapped: 30, loot: 20, claim: 20, moan: 60, roar: 75, lunge: 40, miss: 30, mark: 95, wound: 170, burnt: 90, caught: 90, sick: 90, rise: 120, spill: 150, burst: 120, surface: 40, bark: 90, scare: 130, blast: 260, smash: 90, knock: 30, decoy: 260, swarm: 60, swarmed: 60, cage: 150, caged: 120, kennel: 150, leech: 14, trap: 110, demon: 150, alarm: 150, alight: 60, doused: 30, raised: 60 }, ALL = new Set(['banishing', 'banished', 'bolt', 'bounty']);
 
 /** spec: { code, mode, seed, seats: [{ token, name, who (the face), man (which of the player's hunters), load, team, acct, bot }] }. hunt(spec) gives the rules. on.send(seat, message), on.shut(seat, why), on.pay(seat, result) returns what the player gets, or nothing. */
 export function makeRoom({ spec, hunt, D, P, yard, now, on }) {
