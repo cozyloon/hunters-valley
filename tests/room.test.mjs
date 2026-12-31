@@ -1,4 +1,5 @@
 // The match server: teams by code, the search, waiting for everybody, 3-2-1, and one hunt for all.
+import { pick } from '../js/rules/bosses.js';
 import { near, middle } from '../server/near.js'; import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
@@ -50,6 +51,7 @@ function gate() {
   return { G, L, opened, join, say: (l, m) => G.message(l, JSON.stringify(m)), async pass(ms) { t += ms; for (const l of L) l.beat = t; await G.again(); }, get next() { return next; } };
 }
 test('day, dusk and rain take turns from hunt to hunt, for every kind of hunt by itself', async () => { const W = gate(), go = async side => { const l = []; for (let i = 0; i < (side === 1 ? 6 : 2); i++) l.push(await W.join({ side })); for (let k = 0; k < 2; k++) for (const q of l) await W.say(q, { t: 'ready', on: 1 }); await W.pass(ALONE + 1); return weather(W.opened.at(-1).seed); }, a = []; for (let i = 0; i < 6; i++) { a.push(await go(1)); if (i === 2) await go(2); } assert.equal(new Set(a.slice(0, 3)).size, 3, a.join()); assert.deepEqual(a.slice(3), a.slice(0, 3)); assert.equal(new Set(W.opened.map(s => s.seed)).size, W.opened.length); });
+test('the demons take turns in bounty hunts and in clashes, each by itself', async () => { const W = gate(), got = { hunt: [], clash: [] }; for (let i = 0; i < 8; i++) for (const mode of i % 3 ? ['hunt', 'clash'] : ['clash', 'hunt']) { const l = await W.join({ side: 1, mode }); await W.say(l, { t: 'ready', on: 1 }); await W.pass(ALONE + 1); const s = W.opened.at(-1); assert.equal(s.mode, mode); got[mode].push(pick(s.seed)); } for (const L of Object.values(got)) { assert.equal(new Set(L.slice(0, 4)).size, 4, L.join()); assert.deepEqual(L.slice(4), L.slice(0, 4)); } });
 test('ready is not lost while the account is still being looked up', async () => { const W = gate(), l = { got: [], send(d) { this.got.push(JSON.parse(d)); }, close() {} }; W.L.push(l); await Promise.all([W.G.message(l, JSON.stringify({ t: 'hi', v: VERSION, name: 'A', key: 'good' })), W.G.message(l, JSON.stringify({ t: 'ready', on: 1 }))]); assert.ok(l.got.filter(m => m.t === 'team').at(-1).seek >= 0); });
 test('whoever has lost the hunter is told so, and no hunt is looked for until somebody has been chosen', async () => { const W = gate(), l = await W.join({ key: 'dead' }); await W.say(l, { t: 'ready', on: 1 }); assert.ok(l.last('nobody')); await W.pass(ALONE + 1); assert.equal(W.opened.length, 0); await W.say(l, { t: 'load', key: 'good' }); await W.say(l, { t: 'ready', on: 1 }); await W.pass(ALONE + 1); assert.equal(W.opened.length, 1); });
 test('a hunt runs near most of its players; the region is told to nobody', async () => {

@@ -5,13 +5,14 @@ import { readFileSync } from 'node:fs';
 import { makeValley } from '../js/rules/valley.js';
 import { makeSpace } from '../js/rules/space.js';
 import { makeHunt, B } from '../js/rules/hunt.js';
-import { pick, spotOf } from '../js/rules/bosses.js';
+import { pick, spotOf } from '../js/rules/bosses.js'; import { weather, turned, ROUNDS } from '../js/rules/weather.js';
 import { showDemon, readDemon } from '../js/rules/wire.js';
 const D = JSON.parse(readFileSync(new URL('../data/hunt.json', import.meta.url))), yard = makeValley(), space = makeSpace(yard);
 const den = (boss, seed = 4, gap = 9) => { const H = makeHunt({ yard, space, D, dead: false, seed, boss }), S = H.S, q = S.demon; let p = null; for (let a = 0; a < 40 && !p; a++) { const x = q.x + Math.cos(a) * gap, z = q.z + Math.sin(a) * gap; if (space.walkable(x, z) && space.sees(q.x, q.y + 1.5, q.z, x, q.y + 1.4, z)) p = { x, z, yaw: 0 }; } const m = H.addMan(p || { x: q.x + 3, z: q.z, yaw: 0 }); return { H, S, o: q, m }; };
 const go = (H, n, b = 0) => { const L = []; for (let i = 0; i < n; i++) { H.step([{ mx: 0, mz: 0, yaw: H.S.men[0].yaw, pitch: 0, b }]); L.push(...H.S.ev.map(e => ({ ...e }))); } return L; }, tough = m => { m.bars = [1e6]; m.caps = [1e6]; m.hp = 1e6; }, until = (H, f, n = 3600) => { const L = []; for (let i = 0; i < n && !f(); i++) L.push(...go(H, 1)); return L; };
 const BOTH = ['mohini', 'kalu'];
 
+test('the four demons take turns, and in twelve hunts each comes once under every sky', () => { const L = Array.from({ length: 48 }, (_, i) => turned(12 + (Math.random() * 1e9 | 0), i)), b = L.map(pick); for (let i = 0; i + 4 <= 48; i++) assert.equal(new Set(b.slice(i, i + 4)).size, 4, b.join()); for (let i = 0; i + ROUNDS <= 48; i++) assert.equal(new Set(L.slice(i, i + ROUNDS).map(s => pick(s) + weather(s))).size, 12); assert.equal(makeHunt({ yard, space, D, dead: false, seed: L[5], mode: 'clash' }).S.boss, b[5]); });
 test('all four demons come, and the seed alone decides which', () => { const n = {}; for (let s = 0; s < 800; s++) n[pick(s)] = (n[pick(s)] || 0) + 1; assert.equal(Object.keys(n).length, 4); for (const k in n) assert.ok(n[k] > 140, JSON.stringify(n)); });
 for (const boss of BOTH) {
   test(`${boss} comes for a hunter who stands still and kills them, in every lair`, () => { const at = new Set(); for (let seed = 1; seed < 9; seed++) { const { H, S, m } = den(boss, seed); at.add(S.lair.name); const e = until(H, () => !m.alive, 60 * 70); assert.ok(e.some(q => q.k === 'demon'), `seed ${seed} wakes`); assert.ok(!m.alive, `seed ${seed}: ${S.demon.st} at ${S.lair.name}`); } assert.ok(at.size > 2); });

@@ -10,6 +10,7 @@ import { near } from './near.js';
 import { makeValley } from '../js/rules/valley.js';
 import { makeSpace } from '../js/rules/space.js';
 import { makeHunt } from '../js/rules/hunt.js';
+import { ROUNDS } from '../js/rules/weather.js';
 import D from '../data/hunt.json';
 import P from '../data/shop.json';
 
@@ -48,7 +49,7 @@ export class Crowd extends DurableObject {
 /** Teams and the search. Its lines are hibernatable too: waiting costs nothing. */
 const guests = new WeakMap(), guest = (ws, ctx) => { let l = guests.get(ws); if (!l) { l = { ws, near: ctx.getTags(ws)[0] || '', who: ws.deserializeAttachment() || null, send: d => ws.send(d), close: (c, w) => { try { ws.close(c, w); } catch { /* already closed */ } }, keep: who => ws.serializeAttachment(who) }; guests.set(ws, l); } return l; };
 export class Gate extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); const book = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all')); this.host = hostGate({ now, P, bytes: n => crypto.getRandomValues(new Uint8Array(n)), lines: () => ctx.getWebSockets().map(ws => guest(ws, ctx)), beat: l => +(ctx.getWebSocketAutoResponseTimestamp(l.ws) || 0), later: ms => { ctx.storage.setAlarm(Date.now() + ms); }, acct: (k, i) => book.entry(k, i), turn: async (k, n) => (n === undefined ? await ctx.storage.get('sky:' + k) || 0 : ctx.storage.put('sky:' + k, n % 3)), open: (c, spec, at) => env.HUNT.get(env.HUNT.idFromName(c), at ? { locationHint: at } : {}).open(spec) /* the first call decides where the hunt runs, for good */ }); }
+  constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); const book = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all')); this.host = hostGate({ now, P, bytes: n => crypto.getRandomValues(new Uint8Array(n)), lines: () => ctx.getWebSockets().map(ws => guest(ws, ctx)), beat: l => +(ctx.getWebSocketAutoResponseTimestamp(l.ws) || 0), later: ms => { ctx.storage.setAlarm(Date.now() + ms); }, acct: (k, i) => book.entry(k, i), turn: async (k, n) => (n === undefined ? await ctx.storage.get('sky:' + k) || 0 : ctx.storage.put('sky:' + k, n % ROUNDS)), open: (c, spec, at) => env.HUNT.get(env.HUNT.idFromName(c), at ? { locationHint: at } : {}).open(spec) /* the first call decides where the hunt runs, for good */ }); }
   fetch(req) { const [a, b] = Object.values(new WebSocketPair()), at = req.headers.get('x-near'); this.ctx.acceptWebSocket(b, at ? [at] : []); return new Response(null, { status: 101, webSocket: a }); }
   webSocketMessage(ws, d) { return this.host.message(guest(ws, this.ctx), d); }
   webSocketClose(ws) { return this.host.closed(guest(ws, this.ctx)); }
