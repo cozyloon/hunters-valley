@@ -51,6 +51,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 
 **Playing together**
 - Teams meet by a code or a link. Strangers who search for a duo or trio meet in one lobby, see each other, talk, and press Ready.
+- Chat in the lobby: everybody reads it, players who are signed in write. Call for teammates with one press, and others join with one press. Rough words are covered, links and phone numbers refused; mute, report, or switch it off in the settings (`js/chat.js`, `server/chat.js`, `server/words.js`).
 - Voice: speak to your team only, or to everybody within about 30 metres as well, enemies included (J, or the button beside the microphone). The speaker plays both, and a stranger is heard from where they stand. Hearing strangers can be turned off in Settings.
 - A screen that says who killed you and how, and watching teammates after death.
 

@@ -35,6 +35,8 @@ export function makeAccounts({ sql, now, bytes, P }) {
     },
     /** A hunt online is over: the match server says what it was worth. Counted once. */
     settle(id, r) { const h = all('SELECT * FROM hunter WHERE id = ?', id)[0]; if (!h) return null; const last = JSON.parse(h.last); let s = has(h) || shop.open(P), got = null; if (!last.includes(r.id)) { got = shop.settle(s, P, r.m, r.out, r.who).got; last.push(r.id); h.record = JSON.stringify(addTo(JSON.parse(h.record), { hunts: 1, escaped: r.out ? 1 : 0, demons: r.m.demons, bounty: r.out ? r.m.bounty : 0, kills: r.m.kills, heads: r.m.heads, men: r.m.men, assists: r.m.assists, fired: r.m.fired, hits: r.m.hits, best: r.out && r.m.bounty ? r.secs : 0 }, 5000)); run('UPDATE hunter SET record = ?, last = ? WHERE id = ?', h.record, JSON.stringify(last.slice(-KEEP)), h.id); save(h, s); } return { purse: s, record: JSON.parse(h.record), got }; },
+    /** Who writes in the chat. */
+    async called(key) { const h = await who(key); return h ? { id: h.id, name: h.name } : null; },
     /** What the lobby needs to know about somebody. */
     async entry(key, i) { const h = await who(key); if (!h) return null; const s = has(h); return { id: h.id, name: h.name, record: JSON.parse(h.record), ...(s && { lost: !!s.lost, load: shop.pack(s, s.men[i] ? i : s.who), man: s.men[i] ? i : s.who, who: shop.face(s, s.men[i] ? i : s.who) }) }; },
     /** Not called "name": on Cloudflare that word already belongs to the object itself. */

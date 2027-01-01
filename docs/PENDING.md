@@ -126,3 +126,5 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] Healing, binding a wound and beating out flames stop the loading, and no bullet is lost (`js/rules/hunt.js`)
 - [x] Trees, thickets and rocks no longer blink while somebody walks: the detailed shape goes and the simple one comes leaf by leaf (`SWAP` in `js/place.js`)
 - [x] Healing and binding show both hands: the bare left forearm and the right hand winding the bandage; flames are beaten out with both hands (`nurse` in `js/hands.js`)
+- [x] Chat in the lobby, with a call for teammates, mute and report (`tests/chat.test.mjs`)
+- [ ] **Owner:** read the list of covered words in `server/words.js` and add what is missing

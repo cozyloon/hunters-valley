@@ -3,6 +3,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { makeGoogle } from './google.js';
 import { makeAccounts, answer, PATHS } from './accounts.js';
 import { hostCrowd } from './crowd.js';
+import { hostChat } from './chat.js';
 import { GOOGLE } from '../js/config.js';
 import { hostGate } from './gate.js';
 import { makeRoom, TICK } from './room.js';
@@ -32,13 +33,19 @@ export class Accounts extends DurableObject {
   me(k) { return this.a.me(k); }
   rename(k, n) { return this.a.rename(k, n); }
   hunt(k, h) { return this.a.hunt(k, h); }
-  forget(k) { return this.a.forget(k); }
+  called(k) { return this.a.called(k); }
+  async forget(k) { const h = await this.a.called(k), r = await this.a.forget(k); if (h && r.ok) try { await this.env.CROWD.get(this.env.CROWD.idFromName('all')).erase(h.id); } catch { /* the chat forgets by itself within a day */ } return r; }
 }
 
 /** Everybody who has the game open, for the number in the menu. The lines are "hibernatable": while nothing changes, they cost nothing. */
 const known = new WeakMap(), line = ws => { let l = known.get(ws); if (!l) { const a = ws.deserializeAttachment() || {}; l = { ws, who: a.who, send: d => ws.send(d), close: (c, w) => { try { ws.close(c, w); } catch { /* already closed */ } }, keep: who => ws.serializeAttachment({ who }) }; known.set(ws, l); } return l; };
 export class Crowd extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); this.host = hostCrowd({ now, lines: () => ctx.getWebSockets().map(line), beat: l => +(ctx.getWebSocketAutoResponseTimestamp(l.ws) || 0), later: ms => { ctx.storage.setAlarm(Date.now() + ms); } }); }
+  constructor(ctx, env) {
+    super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); const book = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all'));
+    this.chat = hostChat({ now, lines: () => ctx.getWebSockets().map(line).filter(l => l.who && l.who.chat && !l.gone), acct: k => book.called(k), mark: async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))), b => b.toString(16).padStart(2, '0')).join(''), load: () => ctx.storage.get('chat'), store: s => ctx.storage.put('chat', s) });
+    this.host = hostCrowd({ now, chat: this.chat, lines: () => ctx.getWebSockets().map(line), beat: l => +(ctx.getWebSocketAutoResponseTimestamp(l.ws) || 0), later: ms => { ctx.storage.setAlarm(Date.now() + ms); } });
+  }
+  erase(id) { return this.chat.erase(id); }
   fetch() { const [a, b] = Object.values(new WebSocketPair()); this.ctx.acceptWebSocket(b); return new Response(null, { status: 101, webSocket: a }); }
   webSocketMessage(ws, d) { return this.host.message(line(ws), d); }
   webSocketClose(ws) { this.host.closed(line(ws)); }

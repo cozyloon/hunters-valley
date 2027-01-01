@@ -7,6 +7,7 @@ import { loaded } from './rules/hunt.js';
 import { purse, P, spend, onPurse, player, asGuest, signIn, signOut, forget, rename, refresh } from './player.js';
 import { canGoogle, googleButton, googleName } from './account.js';
 import { makeCrowd } from './crowd.js';
+import { makeChat } from './chat.js';
 import { makeLevels } from './levels.js';
 import { isGuestName, cleanName } from './name.js';
 
@@ -77,7 +78,7 @@ export function makeMenu({ lobby, D, party, begin, click, look }) {
 
   // --- who is playing ---
   const say = t => all('.gsay').forEach(p => { p.textContent = t; }); let sure = 0;
-  function record() {
+  function record() { chat?.paint();
     const r = player.record, s = !!player.key; $('#chip').textContent = $('#rname').textContent = player.name; if (document.activeElement !== $('#myname')) $('#myname').value = player.name; $('#rsay').textContent = s ? 'Signed in with Google. Your record, money, hunters and guns are saved to your account.' : canGoogle ? 'You play as a guest. Sign in to keep what you earn on every device.' : 'You play as a guest. Your record is only in this browser.';
     const v = levels.of(); $('#chip').dataset.level = v.n; $('#totals').innerHTML = [['Level', v.n], ...(v.left ? [['To the next level', v.left]] : []), ['Hunts', r.hunts], ['Came back', r.escaped], ['Kills / deaths / assists', `${r.men} / ${Math.max(0, r.hunts - r.escaped)} / ${r.assists}`], ['Bounties', r.bounty], ['Dead put to rest', r.kills], ['Headshots', r.kills + r.men ? Math.min(100, Math.round(r.heads / (r.kills + r.men) * 100)) + '%' : '-']].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); $('#signout').hidden = !s; $('#forget').textContent = 'Delete my data'; sure = 0; const box = $('#panel .gbox'); box.hidden = s || !canGoogle; if (!box.hidden && title.dataset.page === 'record') google(box);
   }
@@ -92,6 +93,7 @@ export function makeMenu({ lobby, D, party, begin, click, look }) {
   $('#asguest').onclick = () => { click(); asGuest(); entry.classList.remove('open'); say(''); teach(); }; $('#nameform').onsubmit = async e => { e.preventDefault(); $('#myname').blur(); try { say(await rename($('#myname').value) ? 'Name saved.' : 'Please use letters or numbers.'); party.changed(); } catch { say('The server cannot be reached. Please try again.'); } record(); };
   $('#signout').onclick = async () => { click(); say('Saving and signing out'); await signOut(); hunter(purse.who); record(); say('You are signed out. Everything is saved in your account.'); ask(); }; $('#forget').onclick = async () => { click(); if (!sure) { sure = 1; $('#forget').textContent = 'Press again to delete everything'; return; } try { await forget(); hunter(purse.who); record(); say('Everything has been deleted.'); ask(); } catch { say('The server cannot be reached. Nothing was deleted.'); } };
   function ask() { if (canGoogle && !player.entered) { entry.classList.add('open'); google($('#entry .gbox')); } }
-  makeCrowd(r => { const e = $('#crowd'); e.hidden = !r || !r.online; if (!e.hidden) e.textContent = r.online < 2 ? 'Only you are online' : `${r.online} hunters online`; }).start();
+  const crowd = makeCrowd(r => { const e = $('#crowd'); e.hidden = !r || !r.online; if (!e.hidden) e.textContent = r.online < 2 ? 'Only you are online' : `${r.online} hunters online`; }, () => settings.chat !== false, m => chat.hear(m));
+  const chat = makeChat({ send: m => crowd.say(m), click, join: c => { if (!able()) return; go('hunt'); party.join(c); }, signIn: () => go('record'), code: () => (party.team ? party.team.code : ''), team: () => { const t = party.team; return t && !t.pub && t.side > 1 && t.mates.length < t.side ? { code: t.code, mode: t.mode, side: t.side } : null; } }); party.seen(() => chat.paint()); $('#form').addEventListener('input', e => { if (e.target.name === 'chat') { crowd.again(); chat.paint(); } }); crowd.start();
   cards($('#beasts'), beasts.map(b => [b[4], b[0], b[1]]), beast); beast(0); hunter(purse.who); weapon(Math.max(0, gear.findIndex(g => g.k === mine().gear[0]))); go('hunt'); record(); return { go, able, hunter, weapon, record, levels, refresh() { hunter(purse.who); weapon(item); }, start() { ask(); refresh().then(() => { record(); naming(); }).catch(() => {}); } };
 }
