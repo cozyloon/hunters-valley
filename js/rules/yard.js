@@ -32,8 +32,8 @@ export function makeYard({ ground = yardGround, path = yardPath, breach = false 
   function walls(b, h, t, m, floor, sides) {
     const out = []; sides.forEach((open, k) => {
       const long = k < 2 ? b.w : b.d - t * 2, at = k === 0 ? [b.x, b.z + b.d / 2 - t / 2] : k === 1 ? [b.x, b.z - b.d / 2 + t / 2] : k === 2 ? [b.x - b.w / 2 + t / 2, b.z] : [b.x + b.w / 2 - t / 2, b.z];
-      const put = (a, c, y0, y1) => { if (c - a < 0.02 || y1 - y0 < 0.02) return; const mid = (a + c) / 2, q = k < 2 ? [at[0] + mid, at[1], c - a, t] : [at[0], at[1] + mid, t, c - a]; box(q[0], q[1], q[2], q[3], y0, y1, m); out.push([q[0], q[1], q[2], q[3], y0, y1]); };
-      let from = -long / 2; for (const [o, w, y0, y1] of [...open].sort((p, q) => p[0] - q[0])) { put(from, o - w / 2, floor - 0.5, h); put(o - w / 2, o + w / 2, floor - 0.5, floor + y0); put(o - w / 2, o + w / 2, floor + y1, h); from = o + w / 2; } put(from, long / 2, floor - 0.5, h);
+      const put = (a, c, y0, y1, sunk = 0) => { if (c - a < 0.02 || y1 - y0 < 0.02) return; const mid = (a + c) / 2, q = k < 2 ? [at[0] + mid, at[1], c - a, t] : [at[0], at[1] + mid, t, c - a]; box(q[0], q[1], q[2], q[3], y0, y1, m); out.push([q[0], q[1], q[2], q[3], y0, y1 - sunk]); };
+      let from = -long / 2; for (const [o, w, y0, y1] of [...open].sort((p, q) => p[0] - q[0])) { put(from, o - w / 2, floor - 0.5, h); put(o - w / 2, o + w / 2, floor - 0.5, floor + y0, y0 ? 0 : 0.02 /* in a doorway it is drawn a little under the floor: two faces at one height flicker */); put(o - w / 2, o + w / 2, floor + y1, h); from = o + w / 2; } put(from, long / 2, floor - 0.5, h);
     }); return out;
   }
   // the caretaker's house, with a veranda on the side of the path

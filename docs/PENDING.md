@@ -98,6 +98,7 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] Marks for the team (middle mouse button, own key, pin on phones); the beetle stays within 150 m and drops if it does not turn back
 - [x] A beetle that is left lies where it was and has to be fetched; the fire beetle bursts only after holding the button
 - [x] Voice to everybody close by (30 m), beside the team voice; the voice buttons on phones react to touch
+- [x] Gun ranges after the original game, no more flicker in doorways, the crouch key ends a run
 - [ ] **Owner:** try the voice close by with a friend in the other team, and hear whether it sounds clear
 - [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks
