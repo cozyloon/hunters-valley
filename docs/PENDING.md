@@ -105,6 +105,7 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] Found on the way: the drowned one vanished when it was wounded in solo play; on low quality all bodies were drawn a picture late every second time
 - [x] Fallen hunters can be burnt, put out by a teammate and raised with the bars that are left; warning for the fallen one, railway fusee in the shop, three new steps in the third lesson (`tests/burn.test.mjs`)
 - [x] Setting a trap shows the trap itself: springs and jaws, string and pegs, unrolled wire, also seen by others (`settingModel` in `js/traps.js`); it takes 2.2 s instead of 1.3
+- [x] Feet stand: near hunters and the dead (limping, one leg dragged) put each foot on the real ground and leave it there (`js/feet.js`, checked by `tests/feet.test.mjs`; `?feet=off` shows the old legs)
 - [ ] **Owner:** try the voice close by with a friend in the other team, and hear whether it sounds clear
 - [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks
