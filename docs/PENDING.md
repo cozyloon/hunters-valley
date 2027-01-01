@@ -111,3 +111,5 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks
 - [x] Hands exactly on rifles, revolvers, blades and bows: fingers close round the wood, the first finger is at the trigger, wrists bend as wrists can, also in the menu (tests/grip.test.mjs)
+- [x] Hands without a gun: on real rungs of a ladder, round whatever is thrown, winding a bandage, beating out flames (js/empty.js)
+- [x] Rings on the water where hunters, zombies, dogs and bosses wade, and a splash when somebody jumps or falls in (js/ripples.js)
