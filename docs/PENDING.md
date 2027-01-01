@@ -110,3 +110,4 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [ ] **Owner:** try the voice close by with a friend in the other team, and hear whether it sounds clear
 - [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks
+- [x] Hands exactly on rifles, revolvers, blades and bows: fingers close round the wood, the first finger is at the trigger, wrists bend as wrists can, also in the menu (tests/grip.test.mjs)
