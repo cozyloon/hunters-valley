@@ -45,7 +45,7 @@
     "heavy": { "hard": 20, "fire": 35, "split": 25 }
   },
   "traps": { "jaws": { "price": 25, "most": 2 }, "wire": { "price": 12, "most": 3 }, "mine": { "price": 40, "most": 2 } },
-  "bombs": { "lamp": { "price": 10, "most": 3 }, "flask": { "price": 30, "most": 2 }, "dynamite": { "price": 45, "most": 2 }, "decoy": { "price": 6, "most": 4 }, "spy": { "price": 45, "most": 1 }, "ember": { "price": 57, "most": 1 } },
+  "bombs": { "lamp": { "price": 10, "most": 3 }, "flask": { "price": 30, "most": 2 }, "dynamite": { "price": 45, "most": 2 }, "fusee": { "price": 8, "most": 3 }, "decoy": { "price": 6, "most": 4 }, "spy": { "price": 45, "most": 1 }, "ember": { "price": 57, "most": 1 } },
   "aid": { "price": 12, "most": 3 },
   "pay": { "kill": 2, "head": 1, "man": 40, "bot": 15, "clue": 20, "demon": 120, "banished": 80, "bounty": 150, "escape": 30, "dead": 0.5 },
   "levels": {

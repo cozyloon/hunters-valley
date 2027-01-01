@@ -39,10 +39,11 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 
 **Hunters and weapons**
 - Six hunters to hire, and three free ones who come by chance, with weapons by chance. Whoever dies is gone, with what they carried. The player then chooses or hires another one, and a new free hunter takes an empty place.
-- Eleven guns, seven kinds of special rounds, a knife, axe and hammer, throwing knives, three traps, four things to throw and two beetles. Each is modelled in code (`js/smith.js`, `js/armory.js`): engraved and worn steel, checkered walnut, turned barrels and bound handles, without any downloaded model.
+- Eleven guns, seven kinds of special rounds, a knife, axe and hammer, throwing knives, three traps, five things to throw and two beetles. Each is modelled in code (`js/smith.js`, `js/armory.js`): engraved and worn steel, checkered walnut, turned barrels and bound handles, without any downloaded model.
 - Physics for everything that falls: the dead and fallen hunters drop with real weight, pile up, and are moved again by bullets and explosions. Splinters, shards, empty cases and dropped guns tumble. Tins, bottles, clay pots, buckets and coconuts lie about to be kicked, shot and broken. It is picture only and never changes the rules (`js/weight.js`, `js/loose.js`, `js/fall.js`).
 - The dead come apart as they are hit: a head bursts or is cut off, an arm or a leg comes away, a rifle opens the chest. Whoever lost a leg crawls, whoever lost an arm strikes weaker. It can be switched off in Settings.
 - The fallen can be searched, and teammates can raise each other.
+- Fallen hunters burn: a railway fusee, a lamp, a fire bottle, the fire beetle or a burning round sets fire to them. The fire eats one bar of health after the other. A teammate can beat it out and raise them with what is left; after one to one and a half minutes nobody can. Whoever lies there sees a warning.
 - Rupees are earned in hunts only. Nothing can be bought with real money.
 - Levels: every hunt gives experience, also a lost one. The player's level opens better guns, rounds and traps step by step, and each hunter has a level of their own (`js/levels.js`, numbers in `data/shop.json`). Until level 5 a dead hunter and the guns are not lost.
 - Four places to save a set of equipment, and buy all of it with one press.
@@ -55,7 +56,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 
 **For everybody**
 - Sinhala and English.
-- Practice in three short lessons: moving, shooting and traces; the demon, the bounty and the way out; knives, lamps, traps, beetles and wounded horses. The first is offered after the first login.
+- Practice in three short lessons: moving, shooting and traces; the demon, the bounty and the way out; knives, lamps, traps, beetles, wounded horses and burning bodies. The first is offered after the first login.
 - Keyboard and mouse, or touch buttons that can be moved and resized. Aim help on touch screens, and a choice to meet only the same kind of device.
 - Full screen on browsers that allow it, with a button in the menu and in the pause screen.
 - Picture quality that adapts to the device.

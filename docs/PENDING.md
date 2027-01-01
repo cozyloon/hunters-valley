@@ -103,6 +103,7 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] Open doors stop hunters, the dead and bullets; every doorway stays wide enough (`tests/doors.test.mjs`)
 - [x] Guns and heavy blows tear the dead apart: bursting or severed heads, lost arms and legs, opened chests, blood; weaker and slower afterwards, the same for everybody online, can be switched off in Settings (`js/torn.js`, `tests/torn.test.mjs`)
 - [x] Found on the way: the drowned one vanished when it was wounded in solo play; on low quality all bodies were drawn a picture late every second time
+- [x] Fallen hunters can be burnt, put out by a teammate and raised with the bars that are left; warning for the fallen one, railway fusee in the shop, three new steps in the third lesson (`tests/burn.test.mjs`)
 - [ ] **Owner:** try the voice close by with a friend in the other team, and hear whether it sounds clear
 - [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks

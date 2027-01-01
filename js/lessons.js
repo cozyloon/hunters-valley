@@ -18,6 +18,13 @@ const gone = o => !o || o.st === 'gone' || o.hp <= 0;
 
 const caught = w => (w.S.traps.some(q => q.shut) || !w.S.traps.length ? 'The iron holds it fast. Put it to rest before it gets free' : 'One of the dead is coming. Stay behind the trap and let it walk in');
 
+/** Lays a fallen hunter on free ground d metres ahead, with the bars that burn. */
+function lay(w, o, d, caps) {
+  const { m, space } = w; let at = null; for (const road of [1, 0]) /* on the path, where no grass hides them, if there is one */ for (let r = d; r > 4 && !at; r -= 1) for (let k = 0; k < 25 && !at; k++) { const a = m.yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.25, x = m.x - Math.sin(a) * r, z = m.z - Math.cos(a) * r; if ((!road || w.yard.path(x, z) > 0.75) && space.walkable(x, z) && space.lead(m.x, m.z, x, z) && Math.abs(space.floor(x, z, 0.5) - space.ground(x, z)) < 0.1 && space.ground(x, z) > (w.yard.water ?? -99) + 0.3 && ![...(w.yard.steeds || []), ...w.S.men.filter(q => q !== o && !q.away)].some(q => Math.hypot(q.x - x, q.z - z) < 4)) at = [x, z]; }
+  const [x, z] = at || [m.x - Math.sin(m.yaw) * 4, m.z - Math.cos(m.yaw) * 4]; Object.assign(o, { x, z, y: space.floor(x, z, 1), yaw: m.yaw + 2, away: false, alive: false, down: true, caps: [...caps], bars: caps.map(() => 0), hp: 0, max: caps.reduce((a, b) => a + b), burn: 0, char: 0, ash: 0, hot: 0, fell: 0 });
+}
+const left = o => o.caps.filter(v => v > 0).length;
+
 const PRESSED = 'One of the dead is at you, and every blow stops your hands. Put it to rest first', pressed = w => w.S.dead.some(o => ['chase', 'swing', 'hit'].includes(o.st) && Math.hypot(o.x - w.m.x, o.z - w.m.z) < 16);
 const BASICS = [
   { k: 'look', key: 'Look around with the mouse', touch: 'Drag on the right half of the screen to look around', done: (m, o) => o.turn > 2.2 },
@@ -56,6 +63,9 @@ const TOOLS = [
   { k: 'fly', on(w) { w.flew = 0; }, each(w, o, dt) { if (w.m.bug) w.flew += dt; else if (w.flew < 3 && !w.m.bombs && !w.m.act) { w.S.finds = w.S.finds.filter(f => f.k !== 'bug'); w.m.bombs = 1; } }, key: w => (w.m.bug || w.flew >= 3 ? 'You see through its eyes. Fly with W and the mouse, then press X to let it land' : 'Press X again and send the beetle off once more'), touch: w => (w.m.bug || w.flew >= 3 ? 'You see through its eyes. Fly with your left thumb, then tap the throw button to let it land' : 'Tap the throw button again and send the beetle off once more'), done: (m, o, w) => !m.bug && w.flew >= 3 },
   { k: 'fetch', goal: w => w.S.finds.find(f => f.k === 'bug') || w.m, key: 'The beetle lies where it landed. Go there and press F to take it. Holding fire in the air makes it burst', touch: 'The beetle lies where it landed. Go there and tap the button in the middle. Holding fire in the air makes it burst', done: (m, o, w) => !w.S.finds.some(f => f.k === 'bug') },
   { k: 'creep', goal: w => w.horse, key: 'A wounded horse lies at the mark. If you walk up to it, it screams and everybody hears. Press C and creep near', touch: 'A wounded horse lies at the mark. If you walk up to it, it screams and everybody hears. Crouch and creep near', each(w, o, dt) { const h = w.horse, q = w.S.steeds[h.i]; o.near = m2(w.m, h) < 9 && w.m.low > 0.5 && q.hp > 0 && q.loud <= w.S.t ? (o.near || 0) + dt : 0; if (q.hp <= 0) o.near = 9; }, done: (m, o) => o.near > 1 },
+  { k: 'pyre', on(w) { whole(w); lay(w, w.foe, 9, [25, 0, 0, 0]); w.S.traps.length = 0; w.m.bomb = 'fusee'; w.m.bombs = 1; }, each(w) { if (!w.m.bombs && !w.m.act && !w.S.bombs.some(b => !b.still) && !(w.foe.burn > 0)) w.m.bombs = 1; }, goal: w => w.foe, key: 'An enemy hunter lies there, and the team can still raise them. Hold X, aim at the body and let go: a fusee sets fire to it', touch: 'An enemy hunter lies there, and the team can still raise them. Hold the throw button, aim at the body and let go: a fusee sets fire to it', done: (m, o, w) => w.foe.burn > 0 || !!w.foe.ash },
+  { k: 'ashes', key: 'It burns slowly, and a friend could still put it out. Guard it until it has burnt out. Lamps, fire bottles and burning rounds do the same', touch: 'It burns slowly, and a friend could still put it out. Guard it until it has burnt out. Lamps, fire bottles and burning rounds do the same', done: (m, o, w) => !!w.foe.ash },
+  { k: 'save', on(w) { w.S.fires.length = w.S.bombs.length = 0; lay(w, w.pal, 11, [50, 50, 25, 0]); w.H.light(w.pal, -1); }, each(w) { const q = w.pal; if (!q.alive && left(q) < 2) q.char = 0; }, goal: w => w.pal, key: 'Your teammate is burning, and every bar that burns is lost! Run there and hold F: first you put the fire out, then you raise them', touch: 'Your teammate is burning, and every bar that burns is lost! Run there and hold the button in the middle: first you put the fire out, then you raise them', done: (m, o, w) => w.pal.alive },
 ];
 const m2 = (m, h) => Math.hypot(m.x - h.x, m.z - h.z);
 
@@ -70,7 +80,7 @@ export const LESSONS = [null,
   { seed: 10, boss: 'mahasohona', lair: 'fort', steps: WHOLE, values: gentle, end: 'You got out with the bounty. In a real hunt you find the traces yourself, and other hunters want the same bounty',
     set(w) { const { S, m, yard } = w, [lx, lz] = S.lair.lair; S.found = S.T.clues; S.task = 'kill'; const c = S.clubs[m.team] ||= { found: 0, done: new Set() }; c.found = S.T.clues; for (const q of S.clues.slice(0, S.T.clues)) { c.done.add(q.id); q.done = true; } S.exits = [[...yard.exits].filter(e => !e.boat).sort((a, b) => Math.hypot(a.x - lx, a.z - lz) - Math.hypot(b.x - lx, b.z - lz))[0]];
       stand(w, near(w, lx, lz, 66, 24) || [m.x, m.z], lx, lz); } },
-  { seed: 7, boss: 'mohini', steps: TOOLS, end: 'Well done. Traps, lamps and beetles are in the shop, and you can take one trap and one thing to throw into a hunt',
-    set(w) { const i = 20, h = w.yard.steeds[i]; w.S.steeds[i].hp = w.D.steed.health; w.horse = { i, x: h.x, z: h.z }; stand(w, near(w, h.x, h.z, 36, 20, true) || near(w, h.x, h.z, 30, 14) || [h.x + 18, h.z], h.x, h.z); } },
+  { seed: 7, boss: 'mohini', steps: TOOLS, end: 'Well done. Traps, lamps, fusees and beetles are in the shop, and you can take one trap and one thing to throw into a hunt',
+    set(w) { const i = 20, n = w.m.who; w.pal = w.H.addMan(undefined, { team: w.m.team, name: 'Banda', who: n === 5 ? 1 : 5 }); w.foe = w.H.addMan(undefined, { team: w.m.team + 1, name: '', who: n === 2 ? 0 : 2 }); for (const q of [w.pal, w.foe]) { q.away = true; q.shown = true; } const h = w.yard.steeds[i]; w.S.steeds[i].hp = w.D.steed.health; w.horse = { i, x: h.x, z: h.z }; stand(w, near(w, h.x, h.z, 36, 20, true) || near(w, h.x, h.z, 30, 14) || [h.x + 18, h.z], h.x, h.z); } },
 ];
 export { whole, sore };
