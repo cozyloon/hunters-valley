@@ -95,5 +95,6 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] Real thunder for near and far strikes, Sinhala village names on the map, wounded horses heard only near them
 - [x] "Found a bug?" in Help and in the README, with a form for reports on GitHub
 - [x] Loading bar: a groove in old wood that fills with blood and drips (`tools/bar.py`); the mouse turns the view before the first click, music starts as early as the browser allows
+- [x] Marks for the team (middle mouse button, own key, pin on phones); the beetle stays within 150 m and is lost if it does not turn back
 - [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks

@@ -5,6 +5,7 @@ import { EARLY } from '../js/rules/hunt.js';
 import { carry } from '../js/rules/ears.js';
 import { wages } from '../js/rules/shop.js';
 import { makeBot } from '../js/rules/bot.js';
+import { clean } from '../js/rules/pings.js';
 import { unpack, freeze, showMan, showDead, showDemon, showCopy, showBug, slim, VERSION } from '../js/rules/wire.js';
 
 /** Milliseconds. LOAD: the longest wait for slow players. LATE: how long after the start somebody can still come in. AWAY: how long a broken line may take to come back. */
@@ -74,6 +75,7 @@ export function makeRoom({ spec, hunt, D, P, yard, now, on }) {
         case 'ready': if (s.loaded) { if (phase === 'hunt') say(i, { t: 'go', again: 1 }); break; } if (phase === 'hunt' && s.missing && now() - t0 > LATE) { say(i, { t: 'bye', why: 'late' }); on.shut(i, 'late'); break; } s.loaded = true; if (phase === 'load') { tellWait(); if (seats.every(q => q.loaded)) count(); } else if (phase === 'count') say(i, { t: 'count', ms: Math.max(0, at - now()) }); else late(i); break;
         case 'ping': say(i, { t: 'pong', c: +m.c || 0 }); break;
         case 'watch': { const L = mates(i).filter(o => o.alive && !o.away), k = L.findIndex(o => o.i === s.watch); if (L.length) s.watch = L[(k + 1) % L.length].i; s.sent.clear(); break; }
+        case 'mark': { const o = men[i], t = now(); if (phase !== 'hunt' || !o.alive || o.away || s.ended) break; const q = clean(m, o); if (!q) break; s.marks = (s.marks || []).filter(v => t - v < 4000); if (s.marks.length >= 8) break; s.marks.push(t); seats.forEach((p, j) => { if (j !== i && p.team === s.team) say(j, { t: 'mark', i, ...q }); }); break; } // only the team sees what somebody shows
         case 'voice': if (m.d && typeof m.d === 'object') seats.forEach((q, j) => { if (j !== i && q.team === s.team) say(j, { t: 'voice', d: m.d }); }); break; // only teammates hear each other
         case 'leave': if (phase === 'hunt' && !s.missing) { H.quit(men[i]); check(); } else if (phase !== 'done') { s.gone2 = true; s.loaded = true; s.ended = true; men[i].away = true; s.missing = phase === 'hunt'; if (phase === 'load' && seats.every(q => q.loaded)) count(); } on.shut(i, 'bye'); s.on = false; break;
       }

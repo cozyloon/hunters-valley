@@ -1,6 +1,6 @@
 // Keeps what loading has made (bodies, patterns, sounds) in this browser, so that the next visit starts much sooner. If the browser refuses, it is simply made again.
 /** Raise this whenever a file named in tests/made.test.mjs changes, or players would keep seeing the old shapes. */
-export const MADE = 3;
+export const MADE = 4;
 let base = null;
 const open = () => base ||= new Promise(ok => {
   const no = setTimeout(() => ok(null), 2500), end = v => { clearTimeout(no); ok(v); };

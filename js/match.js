@@ -30,6 +30,7 @@ export function makeMatch({ D, yard, space, others, party, note, sound, game }) 
       case 'go': clearInterval(tick); $('#count').hidden = true; held = false; if (m.again) net.resume(); came = true; if (!end) game.play(false); break;
       case 's': if (net) { const a = net.me, x = a.x, y = a.y, z = a.z; net.text(m); game.moved(a.x - x, a.y - y, a.z - z); } break;
       case 'end': if (end || !net) break; end = m; store(null); if (m.out || !living().length) later(over, m.out ? 1100 : 3500); else paintCard(); break;
+      case 'mark': if (net) game.marked(m); break;
       case 'voice': party.voice.hear(m.d); break;
     }
   }
@@ -42,7 +43,7 @@ export function makeMatch({ D, yard, space, others, party, note, sound, game }) 
   /** Leaves the hunt for good. */
   function leave() { if (!line) return; const l = line, had = end; if (had) { over(); return; } l.say({ t: 'leave' }); store(null); const k = dead, N = net, on = came; stop(); if (on && N) game.quit(N, k); else game.home(''); }
   return {
-    enter, leave, get net() { return net; }, get held() { return held; }, get on() { return !!line; }, get ping() { return line ? line.ping : -1; }, living, fell,
+    enter, leave, get net() { return net; }, get held() { return held; }, get on() { return !!line; }, get ping() { return line ? line.ping : -1; }, living, fell, /** Shows the team a place. */ mark(q) { if (line && came) line.say({ t: 'mark', ...q }); },
     raised() { dead = null; document.body.classList.remove('fallen'); game.play(false); },
     /** A few times a second. */
     watch() { if (!net || !came) return; if (!net.me.alive && end && !end.out && !living().length && !card) { card = 1; later(over, 3500); } if (document.body.classList.contains('fallen')) { if (net.me.alive) this.raised(); else paintCard(); } },
