@@ -1,6 +1,6 @@
 # What is still to do
 
-As of 31 December 2026. Stages 1 to 5 are finished. Stage 7 was built before stage 6, as the owner asked. The full plan is in [PLAN.md](PLAN.md). Each stage starts only after the owner says so, and is published only after approval.
+As of 1 January 2027. Stages 1 to 5 are finished. Stage 7 was built before stage 6, as the owner asked. The full plan is in [PLAN.md](PLAN.md). Each stage starts only after the owner says so, and is published only after approval.
 
 | Stage | State |
 |---|---|
@@ -113,3 +113,4 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] Hands exactly on rifles, revolvers, blades and bows: fingers close round the wood, the first finger is at the trigger, wrists bend as wrists can, also in the menu (tests/grip.test.mjs)
 - [x] Hands without a gun: on real rungs of a ladder, round whatever is thrown, winding a bandage, beating out flames (js/empty.js)
 - [x] Rings on the water where hunters, zombies, dogs and bosses wade, and a splash when somebody jumps or falls in (js/ripples.js)
+- [x] Dogs and bosses stand firmly: steps as long as they really go, the carrying foot or paw stays where it is, also on slopes and in turns, and no foot snaps when they leap, burn or fall (js/tread.js, tests/tread.test.mjs)
