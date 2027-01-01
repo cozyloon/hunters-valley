@@ -65,14 +65,21 @@ export function makeSpace(yard) {
     const c = j0 * N + i0; let F = fields.get(c); if (F) { fields.delete(c); fields.set(c, F); return F; } if (fields.size >= KEEP) { const k = fields.keys().next().value; F = fields.get(k); fields.delete(k); } else { F = new Uint16Array(WIN * WIN); F.q = new Uint16Array(WIN * WIN); }
     F.fill(65535); F.i = i0 - HW; F.j = j0 - HW; F.h = 0; F.t = 1; F.q[0] = HW * WIN + HW; F[HW * WIN + HW] = 0; F.far = far; fields.set(c, F); return F;
   }
+  /** A search across the whole window takes many times longer than all the rest of a step, and that was felt as a jerk. So every step has only so much of it, and what is not finished goes on in the next ones. Who never calls think() searches without an end. */
+  let left = Infinity, due = null; /** Before a new hunt: the same hunt must always go the same way, whatever was searched before. */ function forget() { fields.clear(); due = null; } function think(cells) { left = cells; if (due) { const [F, c, i, j] = due; due = null; if (fields.get(c) === F) { reach(F, i, j); if (pending(F, i, j)) due = [F, c, i, j]; } } }
+  /** The search has not come to (i, j) yet, but still may. */
+  const pending = (F, i, j) => { const u = i - F.i, v = j - F.j; return u >= 0 && v >= 0 && u < WIN && v < WIN && F.h < F.t && F[v * WIN + u] === 65535; };
   /** Lets the search of a field go on until it has come to the cell (i, j), or everywhere. */
-  function reach(F, i, j) { const u0 = i - F.i, v0 = j - F.j; if (u0 < 0 || v0 < 0 || u0 >= WIN || v0 >= WIN) return; const me = v0 * WIN + u0, Q = F.q; let h = F.h, t = F.t; while (h < t && F[me] === 65535) { const q = Q[h++], d = F[q] + 1; if (d > F.far) { h = t; break; } const u = q % WIN, v = q / WIN | 0, a = F.i + u, e = F.j + v, y = Y[e * N + a]; for (let k = 0; k < 4; k++) { const du = k === 0 ? -1 : k === 1 ? 1 : 0, dv = k === 2 ? -1 : k === 3 ? 1 : 0, U = u + du, W = v + dv, A = a + du, E = e + dv; if (U < 0 || W < 0 || U >= WIN || W >= WIN || A < 0 || E < 0 || A >= N || E >= N) continue; const p = W * WIN + U; if (F[p] <= d) continue; const n = E * N + A; if (!free(n) || Math.abs(Y[n] - y) > 60) continue; F[p] = d; Q[t++] = p; } } F.h = h; F.t = t; }
+  function reach(F, i, j, sure) { const u0 = i - F.i, v0 = j - F.j; if (u0 < 0 || v0 < 0 || u0 >= WIN || v0 >= WIN) return; const me = v0 * WIN + u0, Q = F.q; let h = F.h, t = F.t; while (h < t && F[me] === 65535) { if (!sure && left-- <= 0) { left = 0; break; } const q = Q[h++], d = F[q] + 1; if (d > F.far) { h = t; break; } const u = q % WIN, v = q / WIN | 0, a = F.i + u, e = F.j + v, y = Y[e * N + a]; for (let k = 0; k < 4; k++) { const du = k === 0 ? -1 : k === 1 ? 1 : 0, dv = k === 2 ? -1 : k === 3 ? 1 : 0, U = u + du, W = v + dv, A = a + du, E = e + dv; if (U < 0 || W < 0 || U >= WIN || W >= WIN || A < 0 || E < 0 || A >= N || E >= N) continue; const p = W * WIN + U; if (F[p] <= d) continue; const n = E * N + A; if (!free(n) || Math.abs(Y[n] - y) > 60) continue; F[p] = d; Q[t++] = p; } } F.h = h; F.t = t; }
   const steps = (F, i, j) => { const u = i - F.i, v = j - F.j; return u < 0 || v < 0 || u >= WIN || v >= WIN ? 65535 : F[v * WIN + u]; };
   /** Which way to walk from (x, z) to get to (tx, tz): sets way[0], way[1]. False if there is no way, or it is too far. */
   const way = [0, 0];
-  function lead(x, z, tx, tz, stroll) {
+  function lead(x, z, tx, tz, stroll, sure) {
     { const l = Math.hypot(tx - x, tz - z); if (l < 14 && l > 0.01 && open(x, z, tx, tz, l)) { way[0] = (tx - x) / l; way[1] = (tz - z) / l; return true; } if (stroll) return false; } // only a few steps for no reason: not worth a search
-    const F = field(tx, tz), i = ci(x), j = ci(z); reach(F, i, j); let b = steps(F, i, j), bi = i, bj = j; if (b === 0) { const l = Math.hypot(tx - x, tz - z) || 1; way[0] = (tx - x) / l; way[1] = (tz - z) / l; return true; }
+    let F = field(tx, tz); const i = ci(x), j = ci(z); reach(F, i, j, sure);
+    // not there yet: a field for almost the same place will do, as it was there a moment ago. If there is none, straight on for now
+    if (!sure && pending(F, i, j)) { due ||= [F, (F.j + HW) * N + F.i + HW, i, j]; let near = null; for (const G of fields.values()) if (Math.abs(G.i - F.i) < 8 && Math.abs(G.j - F.j) < 8 && steps(G, i, j) < 65535) near = G; if (near) F = near; else { const l = Math.hypot(tx - x, tz - z) || 1; way[0] = (tx - x) / l; way[1] = (tz - z) / l; return true; } }
+    let b = steps(F, i, j), bi = i, bj = j; if (b === 0) { const l = Math.hypot(tx - x, tz - z) || 1; way[0] = (tx - x) / l; way[1] = (tz - z) / l; return true; }
     for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { const a = i + u, e = j + v, f = steps(F, a, e); if (f >= b) continue; if ((Math.abs(u) > 1 || Math.abs(v) > 1 || u && v) && !clear(i, j, a, e)) continue; b = f; bi = a; bj = e; }
     if (b === 65535 || bi === i && bj === j) return false; const X = cx(bi) - x, Z = cx(bj) - z, l = Math.hypot(X, Z) || 1; way[0] = X / l; way[1] = Z / l; return true;
   }
@@ -82,14 +89,16 @@ export function makeSpace(yard) {
   /** Everything that can be walked to from (x, z). For tests: it looks at the whole map. */
   function flood(x, z) { const R = new Uint8Array(N * N), q = [ci(z) * N + ci(x)]; free(q[0]); R[q[0]] = 1; while (q.length) { const c = q.pop(), i = c % N; for (const n of [i ? c - 1 : -1, i < N - 1 ? c + 1 : -1, c - N, c + N]) if (n >= 0 && n < N * N && !R[n] && free(n) && Math.abs(Y[n] - Y[c]) <= 60) { R[n] = 1; q.push(n); } } return (a, b) => !!R[ci(b) * N + ci(a)]; }
   const walkable = (x, z) => free(ci(z) * N + ci(x));
-  return { ground, floor, push, roof, ray, sees, veil, spots, lead, way, walkable, here, away, warm, flood, reach: (x, z, tx, tz) => flood(tx, tz)(x, z) };
+  return { ground, /** Works out the ground ahead of time, a little at each call. True when it is there. */ lay: ground.lay || (() => true), floor, push, roof, ray, sees, veil, spots, lead, way, walkable, here, away, warm, think, forget, flood, reach: (x, z, tx, tz) => flood(tx, tz)(x, z) };
 }
 
 /** The ground is worked out on a grid and read in between: the picture and the rules use the same surface. A wide map is worked out in squares, when they are needed. */
 function heights(yard, size) {
   if (yard.wide) {
     const T = 32, n = Math.ceil(size * 2 / T), tiles = new Array(n * n); const make = (i, j) => { const H = new Float32Array(33 * 33); for (let b = 0; b < 33; b++) for (let a = 0; a < 33; a++) H[b * 33 + a] = yard.ground(i * T + a - size, j * T + b - size); return tiles[j * n + i] = H; };
-    return (x, z) => { const u = clamp(x + size, 0, size * 2 - 0.001), v = clamp(z + size, 0, size * 2 - 0.001), i = u / T | 0, j = v / T | 0, H = tiles[j * n + i] || make(i, j), p = u - i * T, q = v - j * T, a = p | 0, b = q | 0, s = p - a, t = q - b, k = b * 33 + a; return (H[k] * (1 - s) + H[k + 1] * s) * (1 - t) + (H[k + 33] * (1 - s) + H[k + 34] * s) * t; };
+    /** One row of the square at (x, z). True when it is whole: a square at once takes longer than a picture can spare. */
+    const half = new Map(), lay = (x, z) => { const i = clamp(x + size, 0, size * 2 - 0.001) / T | 0, j = clamp(z + size, 0, size * 2 - 0.001) / T | 0, k = j * n + i; if (tiles[k]) return true; let o = half.get(k); if (!o) half.set(k, o = { H: new Float32Array(33 * 33), b: 0 }); for (let a = 0; a < 33; a++) o.H[o.b * 33 + a] = yard.ground(i * T + a - size, o.b + j * T - size); if (++o.b < 33) return false; half.delete(k); tiles[k] = o.H; return true; };
+    return Object.assign((x, z) => { const u = clamp(x + size, 0, size * 2 - 0.001), v = clamp(z + size, 0, size * 2 - 0.001), i = u / T | 0, j = v / T | 0, H = tiles[j * n + i] || make(i, j), p = u - i * T, q = v - j * T, a = p | 0, b = q | 0, s = p - a, t = q - b, k = b * 33 + a; return (H[k] * (1 - s) + H[k + 1] * s) * (1 - t) + (H[k + 33] * (1 - s) + H[k + 34] * s) * t; }, { lay });
   }
   const s = 0.5, n = Math.ceil(size * 2 / s) + 2, H = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) H[j * n + i] = yard.ground(i * s - size, j * s - size);
   return (x, z) => { const u = clamp((x + size) / s, 0, n - 1.001), v = clamp((z + size) / s, 0, n - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i; return (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + n] * (1 - a) + H[k + n + 1] * a) * b; };

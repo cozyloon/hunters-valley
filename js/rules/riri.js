@@ -39,7 +39,7 @@ export function makeRiri({ S, space, D, say, hurt, noise, eye }) {
   function pop(q, hit) { S.copies = S.copies.filter(p => p !== q); say('demon', { what: 'false', x: q.x, y: q.y + 1, z: q.z, v: hit ? 1 : 0 }); }
   /** Rises again in a ring around the hunter, one real among the false. */
   function scatter() {
-    const m = foe() || o, n = K.split.copies + (o.rage > 0 ? 1 : 0), a0 = S.rand() * 6.28, L = []; for (const r of [7.5, 6, 9.5, 4.5]) for (let i = 0; i < 12 && L.length <= n; i++) { const a = a0 + i * 2.4 + r, x = m.x + Math.cos(a) * r, z = m.z + Math.sin(a) * r; if (L.every(p => Math.hypot(p[0] - x, p[1] - z) > 2.6) && space.walkable(x, z) && Math.abs(space.floor(x, z, m.y + 0.5) - m.y) < 1 && space.lead(x, z, m.x, m.z)) L.push([x, z]); }
+    const m = foe() || o, n = K.split.copies + (o.rage > 0 ? 1 : 0), a0 = S.rand() * 6.28, L = []; for (const r of [7.5, 6, 9.5, 4.5]) for (let i = 0; i < 12 && L.length <= n; i++) { const a = a0 + i * 2.4 + r, x = m.x + Math.cos(a) * r, z = m.z + Math.sin(a) * r; if (L.every(p => Math.hypot(p[0] - x, p[1] - z) > 2.6) && space.walkable(x, z) && Math.abs(space.floor(x, z, m.y + 0.5) - m.y) < 1 && space.lead(x, z, m.x, m.z, false, true)) L.push([x, z]); }
     if (!L.length) L.push([o.x, o.z]); const real = S.rand() * L.length | 0; L.forEach(([x, z], i) => { const y = space.floor(x, z, m.y + 0.5), yaw = Math.atan2(-(m.x - x), -(m.z - z)); if (i === real) Object.assign(o, { x, y, z, yaw, sp: 0, hop: 0 }); else S.copies.push({ id: ids++, x, y, z, yaw, st: 'rise', t: 0, sp: 0, foe: o.foe, left: K.split.lasts + S.rand() * 3, wait: 0.5 + S.rand() }); });
   }
   function copy(q) {

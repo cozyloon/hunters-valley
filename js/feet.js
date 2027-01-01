@@ -4,8 +4,8 @@ import { clamp, damp, lerp, smooth } from './math.js';
 export const SURE = typeof location === 'undefined' || !/[?&]feet=off/.test(location.search);
 /** From the ankle to the sole: down, then back to the heel or forward to the ball of the foot. 'flat' is the ankle itself, for one who stands. */
 const SOLE = { heel: [-0.08, -0.07], ball: [-0.08, 0.13], flat: [0, 0] }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-const LEG = 0.812, ROOM = 0.15, ON = 0.022, OFF = 0.034 /* how high the sole is when a step puts it down, and when it takes it up */, AIR = 0.26, HALT = 0.2;
-const foot = () => ({ on: false, part: 'flat', x: 0, z: 0, yaw: 0, y: 0, ex: 0, ez: 0, ey: 0, u: 1, long: 0.26, pitch: 0, roll: 0, p: 0, r: 0, lx: 0, lz: 0, lw: 0, lt: 0, air: false }), out = { tilt: 0, turn: 0, roll: 0 };
+const LEG = 0.812, ROOM = 0.15, ON = 0.022, OFF = 0.034 /* how high the sole is when a step puts it down, and when it takes it up */, AIR = 0.26, CLEAR = 0.023, HALT = 0.2;
+const foot = () => ({ on: false, part: 'flat', x: 0, z: 0, yaw: 0, y: 0, ex: 0, ez: 0, ey: 0, u: 1, long: 0.26, pitch: 0, roll: 0, p: 0, r: 0, lx: 0, lz: 0, lw: 0, lt: 0, up: 0, air: false, soon: false }), out = { tilt: 0, turn: 0, roll: 0 };
 /** How high the part of the sole is above the ankle's foot, and how far before it, with the foot tilted. */
 const down = (k, t) => SOLE[k][0] * Math.cos(t) - SOLE[k][1] * Math.sin(t), ahead = (k, t) => SOLE[k][0] * Math.sin(t) + SOLE[k][1] * Math.cos(t);
 
@@ -16,6 +16,7 @@ export function begin(f, s, floor, dt) {
 }
 export function forget(f) { if (f.feet) for (const q of f.feet.L) Object.assign(q, foot()); }
 
+const ground = (F, x, z, y) => { const g = F.floor(x, z, y + 0.05) - y; return Math.abs(g) > 0.34 ? 0 : g; };
 /** The foot leaves the ground: what lies between it and where the step wants it goes away softly. air: the step itself lifts it. */
 function away(q, x, z, w, long, high, air) { q.sx = q.ex = x; q.sz = q.ez = z; q.sy = q.ey = w; q.u = 0; q.long = long; q.high = high; q.air = air; }
 
@@ -25,7 +26,7 @@ export function plant(f, i, b, tilt, turn, s, go, free, dt, stands, hip) {
 
   const F = f.feet, q = F.L[i], other = F.L[1 - i], c = -Math.cos(s.yaw), n = -Math.sin(s.yaw), face = s.yaw + Math.PI;
   const X = s.x + b.x * c + b.z * n, Z = s.z - b.x * n + b.z * c, W = face + turn; let x = X, z = Z, w = W, lift = 0;
-  const hb = b.y + down('ball', tilt), hh = b.y + down('heel', tilt), still = go < 0.15, part = still ? 'flat' : hh < hb ? 'heel' : 'ball', touch = still || (stands ?? Math.min(hb, hh) < (q.on ? OFF : ON));
+  const hb = b.y + down('ball', tilt), hh = b.y + down('heel', tilt), still = go < 0.15, part = still ? 'flat' : hh < hb ? 'heel' : 'ball', sole = k => { const t = tilt + q.p, l = ahead(k, t); return b.y + q.y + down(k, t) - ground(F, X + q.ex + Math.sin(W) * l, Z + q.ez + Math.cos(W) * l, s.y); } /* on a slope the ground comes sooner or later than the step knows */, own = Math.min(hb, hh), touch = still || (stands ?? (q.on ? q.soon || own < OFF : free ? own < ON : clamp(Math.min(sole('ball'), sole('heel')), own - 0.006, own + 0.006) < ON)); if (q.soon && own < ON) q.soon = false; /* it came down before the step had it down */
   if (free) { q.on = q.air = false; q.ex = q.ez = q.ey = 0; q.u = 1; }
   else {
     if (q.on) {
@@ -39,11 +40,12 @@ export function plant(f, i, b, tilt, turn, s, go, free, dt, stands, hip) {
       x = X + q.ex; z = Z + q.ez; w = W + q.ey;
       if (hip) { const hx = s.x + hip.x * c + hip.z * n, hz = s.z - hip.x * n + hip.z * c, dy = hip.y - b.y - q.y - lift, R = Math.sqrt(Math.max(0.01, LEG * LEG - dy * dy)), d = Math.hypot(x - hx, z - hz); if (d > R) { const k = lerp(1, R / d, smooth(0.35, 1, q.u)); /* not at once when it has just left the ground behind */ x = hx + (x - hx) * k; z = hz + (z - hz) * k; } }
       if (other.on) { const dx = x - other.lx, dz = z - other.lz, d = Math.hypot(dx, dz); if (d < ROOM && d > 0.01) { x = other.lx + dx * ROOM / d; z = other.lz + dz * ROOM / d; } } // round the leg that stands, not through it
-      if (touch && (q.u >= 1 || q.air)) { const k = ahead(part, tilt + q.p); q.on = true; q.air = false; q.part = part; q.yaw = w; q.x = x + Math.sin(w) * k; q.z = z + Math.cos(w) * k; lie(F, q, x, z, w, s); }
+      if (touch && (q.u >= 1 || q.air)) { const k = ahead(part, tilt + q.p); q.on = true; q.soon = stands === undefined && own >= ON; q.air = false; q.part = part; q.yaw = w; q.x = x + Math.sin(w) * k; q.z = z + Math.cos(w) * k; lie(F, q, x, z, w, s); }
     }
   }
-  q.lx = x; q.lz = z; q.lw = w; q.lt = tilt + q.p; let g = 0; if (!free) { g = q.on ? q.gy - s.y : F.floor(x, z, s.y + 0.05) - s.y; if (Math.abs(g) > 0.34) g = 0; } q.y = damp(q.y, g, q.on ? 30 : 16, dt); const lay = free || !q.on ? 0 : 1; q.p = damp(q.p, q.pitch * lay, 16, dt); q.r = damp(q.r, q.roll * lay, 16, dt);
-  const dx = x - s.x, dz = z - s.z; b.x = dx * c - dz * n; b.z = dx * n + dz * c; b.y += q.y + lift; out.tilt = tilt + q.p + lift * 1.6; out.turn = wrap(w - face); out.roll = q.r; return out;
+  q.lx = x; q.lz = z; q.lw = w; q.lt = tilt + q.p; let g = 0; if (!free) { g = q.on ? q.gy - s.y : ground(F, x, z, s.y); if (Math.abs(g) > 0.34) g = 0; } q.y = damp(q.y, g, q.on ? 30 : 16, dt); const lay = free ? 0 : q.on ? 1 : 0; /* the foot keeps the slope in the air */ q.p = damp(q.p, q.pitch * lay, 16, dt); q.r = damp(q.r, q.roll * lay, 16, dt);
+  /* on its way a foot passes over the ground, it does not skim it */ { let need = 0; if (!free && !q.on && !still) { const t = tilt + q.p; for (const k of ['ball', 'heel']) { const l = ahead(k, t); need = Math.max(need, CLEAR - (b.y + q.y + lift + down(k, t) - ground(F, x + Math.sin(w) * l, z + Math.cos(w) * l, s.y))); } need = Math.min(need, 0.05); } q.up = damp(q.up, need, need > q.up ? 60 : 22, dt); lift += q.up; }
+  const dx = x - s.x, dz = z - s.z; b.x = dx * c - dz * n; b.z = dx * n + dz * c; b.y += q.y + lift; out.tilt = tilt + q.p + (lift - q.up) * 1.6; out.turn = wrap(w - face); out.roll = q.r; return out;
 }
 /** The foot comes down: how the ground lies under it. */
 function lie(F, q, x, z, w, s) { const y = s.y + 0.05, sx = Math.sin(w), cz = Math.cos(w), h = (a, b) => F.floor(x + sx * a + cz * b, z + cz * a - sx * b, y); q.gy = h(0, 0); const t = h(0.13, 0), e = h(-0.07, 0), l = h(0.02, 0.05), r = h(0.02, -0.05), ok = Math.max(Math.abs(t - q.gy), Math.abs(e - q.gy), Math.abs(l - r)) < 0.11; q.pitch = ok ? clamp(Math.atan2(e - t, 0.2), -0.45, 0.45) : 0; q.roll = ok ? clamp(Math.atan2(l - r, 0.1), -0.35, 0.35) : 0; }

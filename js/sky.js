@@ -11,7 +11,7 @@ export function makeSky(scene, renderer, q) {
   const C = h => new THREE.Color(h), rad = Math.PI / 180;
   let M = MOODS.dusk;
   function dress() {
-    U.uZenith.value.copy(C(M.zenith)); U.uHorizon.value.copy(C(M.horizon)); U.uSunCol.value.copy(C(M.sun)); U.uFog.value.copy(C(M.fog)); U.uGlow.value.copy(C(M.glow)).multiplyScalar(0.8); U.uCloud.value = M.cloud; U.uFogK.value.set(M.mist, M.base, M.fall); U.uNight.value = M.night;
+    U.uZenith.value.copy(C(M.zenith)); U.uHorizon.value.copy(C(M.horizon)); U.uSunCol.value.copy(C(M.sun)); U.uFog.value.copy(C(M.fog)); U.uHaze.value.copy(C(M.fog)).lerp(C(M.horizon), 0.30); U.uGlow.value.copy(C(M.glow)).multiplyScalar(0.8); U.uCloud.value = M.cloud; U.uFogK.value.set(M.mist, M.base, M.fall); U.uNight.value = M.night;
     U.uSun.value.set(Math.sin(M.az * rad) * Math.cos(M.el * rad), Math.sin(M.el * rad), Math.cos(M.az * rad) * Math.cos(M.el * rad)); U.uWet.value = M.wet; U.uRain.value = M.rain;
   }
   dress();
@@ -26,10 +26,10 @@ export function makeSky(scene, renderer, q) {
   let pm = null, rt = null; const es = new THREE.Scene(), d2 = new THREE.Mesh(dome.geometry, dome.material); d2.frustumCulled = false; es.add(d2);
   function bake() { pm ||= new THREE.PMREMGenerator(renderer); const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; const o = pm.fromScene(es, 0, 0.1, 100, { size: 64 }); renderer.toneMapping = tm; if (rt) rt.dispose(); rt = o; scene.environment = o.texture; scene.environmentIntensity = 0.5; }
   /** Lightning over the valley. F: how bright, and from which side it comes; nothing when it is over. Its light throws shadows like the sun's, but from where the stroke is. */
-  const cold = C(0xc9d8ff), from = new THREE.Vector3(); let lit = false; const over = [[U.uZenith, 'zenith', 1.5], [U.uHorizon, 'horizon', 1.25], [U.uFog, 'fog', 1.05]];
+  const cold = C(0xc9d8ff), from = new THREE.Vector3(); let lit = false; const over = [[U.uZenith, 'zenith', 1.5], [U.uHorizon, 'horizon', 1.25], [U.uFog, 'fog', 1.05]]; const pale = v => { if (v) U.uHaze.value.copy(C(M.fog)).lerp(C(M.horizon), 0.30).multiplyScalar(1 + v * 1.1).lerp(cold, v * 0.22); else U.uHaze.value.copy(C(M.fog)).lerp(C(M.horizon), 0.30); };
   function flash(F) {
-    const v = F ? F.v : 0; if (v < 0.012) { if (!lit) return; lit = false; for (const [u, k] of over) u.value.copy(C(M[k])); sun.color.set(M.sun); sun.intensity = M.power; hemi.intensity = M.hemi; tint(); return; }
-    lit = true; for (const [u, k, g] of over) u.value.copy(C(M[k])).multiplyScalar(1 + v * g).lerp(cold, v * 0.22); hemi.intensity = M.hemi * (1 + v * 1.5); hemi.color.lerp(cold, v * 0.5); sun.color.copy(C(M.sun)).lerp(cold, Math.min(1, v * 2)); sun.intensity = M.power + v * 5.5; if (v > 0.05) { from.set(F.x * 0.8, 0.62, F.z * 0.8).normalize(); sun.position.copy(sun.target.position).addScaledVector(from, 70); }
+    const v = F ? F.v : 0; if (v < 0.012) { if (!lit) return; lit = false; for (const [u, k] of over) u.value.copy(C(M[k])); pale(0); sun.color.set(M.sun); sun.intensity = M.power; hemi.intensity = M.hemi; tint(); return; }
+    lit = true; pale(v); for (const [u, k, g] of over) u.value.copy(C(M[k])).multiplyScalar(1 + v * g).lerp(cold, v * 0.22); hemi.intensity = M.hemi * (1 + v * 1.5); hemi.color.lerp(cold, v * 0.5); sun.color.copy(C(M.sun)).lerp(cold, Math.min(1, v * 2)); sun.intensity = M.power + v * 5.5; if (v > 0.05) { from.set(F.x * 0.8, 0.62, F.z * 0.8).normalize(); sun.position.copy(sun.target.position).addScaledVector(from, 70); }
   }
   return { sun, flash, exposure: 1, bake, setShadow, restore() { pm = rt = null; bake(); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } },
     /** Another time of day, or other weather. */

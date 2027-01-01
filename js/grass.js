@@ -44,7 +44,7 @@ export function grassMat(map, far, rooted = false) {
         #ifdef ROOTED
         tint *= color;
         #endif
-        vUp = (up + sun + same + max(high, 0.))*tint; vDown = (down + same + max(-high, 0.))*tint; vFog = vec4(airlight(eye), clamp(fogAmount(w.xyz), 0., 1.));
+        vUp = (up + sun + same + max(high, 0.))*tint; vDown = (down + same + max(-high, 0.))*tint; vFog = vec4(fogLight(w.xyz), clamp(fogAmount(w.xyz), 0., 1.));
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D map; varying vec2 vUv; varying vec3 vUp, vDown; varying vec4 vFog; uniform float uSight;

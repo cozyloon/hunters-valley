@@ -114,3 +114,10 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] Hands without a gun: on real rungs of a ladder, round whatever is thrown, winding a bandage, beating out flames (js/empty.js)
 - [x] Rings on the water where hunters, zombies, dogs and bosses wade, and a splash when somebody jumps or falls in (js/ripples.js)
 - [x] Dogs and bosses stand firmly: steps as long as they really go, the carrying foot or paw stays where it is, also on slopes and in turns, and no foot snaps when they leap, burn or fall (js/tread.js, tests/tread.test.mjs)
+- [x] Running stops a reload, and no bullet is lost (`js/rules/hunt.js`)
+- [x] Fog that lies on the land, thicker in the hollows, with the sun's rays between the trees and a glow round the lamps, never inside rooms or in the demon sight (`js/haze.js`; `?haze=off` shows the old mist). On low quality only the plain fog
+- [x] Light that comes back from the floor and in through doors and windows, on high quality (`js/bounce.js`)
+- [x] Crouched hunters stand still on slopes as well (`js/feet.js`)
+- [x] Fewer jerks: the dead share out their search for a way over the steps, new ground is worked out row by row, and a shot no longer starts all its sounds in one picture (`js/rules/space.js`, `js/audio.js`)
+- [x] New loading film with six shots (`tools/film`)
+- [x] No gun smoke in rain hunts, only the flash and the sparks (`js/fx.js`)
