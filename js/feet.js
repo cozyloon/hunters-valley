@@ -4,8 +4,8 @@ import { clamp, damp, lerp, smooth } from './math.js';
 export const SURE = typeof location === 'undefined' || !/[?&]feet=off/.test(location.search);
 /** From the ankle to the sole: down, then back to the heel or forward to the ball of the foot. 'flat' is the ankle itself, for one who stands. */
 const SOLE = { heel: [-0.08, -0.07], ball: [-0.08, 0.13], flat: [0, 0] }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-const ON = 0.022, OFF = 0.034 /* how high the sole is when a step puts it down, and when it takes it up */, AIR = 0.26, HALT = 0.2;
-const foot = () => ({ on: false, part: 'flat', x: 0, z: 0, yaw: 0, y: 0, ex: 0, ez: 0, ey: 0, u: 1, long: 0.26, pitch: 0, roll: 0, p: 0, r: 0, lx: 0, lz: 0, lw: 0, air: false }), out = { tilt: 0, turn: 0, roll: 0 };
+const LEG = 0.812, ROOM = 0.15, ON = 0.022, OFF = 0.034 /* how high the sole is when a step puts it down, and when it takes it up */, AIR = 0.26, HALT = 0.2;
+const foot = () => ({ on: false, part: 'flat', x: 0, z: 0, yaw: 0, y: 0, ex: 0, ez: 0, ey: 0, u: 1, long: 0.26, pitch: 0, roll: 0, p: 0, r: 0, lx: 0, lz: 0, lw: 0, lt: 0, air: false }), out = { tilt: 0, turn: 0, roll: 0 };
 /** How high the part of the sole is above the ankle's foot, and how far before it, with the foot tilted. */
 const down = (k, t) => SOLE[k][0] * Math.cos(t) - SOLE[k][1] * Math.sin(t), ahead = (k, t) => SOLE[k][0] * Math.sin(t) + SOLE[k][1] * Math.cos(t);
 
@@ -19,26 +19,30 @@ export function forget(f) { if (f.feet) for (const q of f.feet.L) Object.assign(
 /** The foot leaves the ground: what lies between it and where the step wants it goes away softly. air: the step itself lifts it. */
 function away(q, x, z, w, long, high, air) { q.sx = q.ex = x; q.sz = q.ez = z; q.sy = q.ey = w; q.u = 0; q.long = long; q.high = high; q.air = air; }
 
-/** One foot. b: where the step wants the ankle, as seen from the body; it is moved to where the foot really is. tilt: toes down; turn: outwards. go: 0 stands, 1 moves. free: in the air, on a ladder, falling. stands: whether the step has this foot on the ground, if it knows; otherwise the height of the sole tells. */
-export function plant(f, i, b, tilt, turn, s, go, free, dt, stands) {
+/** One foot. b: where the step wants the ankle, as seen from the body; it is moved to where the foot really is. tilt: toes down; turn: outwards. go: 0 stands, 1 moves. free: in the air, on a ladder, falling. stands: whether the step has this foot on the ground, if it knows; otherwise the height of the sole tells. hip: where the leg hangs; nobody steps further than it is long. */
+export function plant(f, i, b, tilt, turn, s, go, free, dt, stands, hip) {
+  if (!free) b.y -= Math.min(0, b.y + down('ball', tilt), b.y + down('heel', tilt)); // no toes in the ground
+
   const F = f.feet, q = F.L[i], other = F.L[1 - i], c = -Math.cos(s.yaw), n = -Math.sin(s.yaw), face = s.yaw + Math.PI;
   const X = s.x + b.x * c + b.z * n, Z = s.z - b.x * n + b.z * c, W = face + turn; let x = X, z = Z, w = W, lift = 0;
   const hb = b.y + down('ball', tilt), hh = b.y + down('heel', tilt), still = go < 0.15, part = still ? 'flat' : hh < hb ? 'heel' : 'ball', touch = still || (stands ?? Math.min(hb, hh) < (q.on ? OFF : ON));
   if (free) { q.on = q.air = false; q.ex = q.ez = q.ey = 0; q.u = 1; }
   else {
     if (q.on) {
-      if (q.part !== part) { const k = ahead(part, tilt); q.x = q.lx + Math.sin(q.yaw) * k; q.z = q.lz + Math.cos(q.yaw) * k; q.part = part; }
-      const k = ahead(part, tilt); x = q.x - Math.sin(q.yaw) * k; z = q.z - Math.cos(q.yaw) * k; w = q.yaw; const far = Math.hypot(x - X, z - Z), round = Math.abs(wrap(w - W));
+      if (q.part !== part) { const k = ahead(part, q.lt); q.x = q.lx + Math.sin(q.yaw) * k; q.z = q.lz + Math.cos(q.yaw) * k; q.part = part; }
+      const k = ahead(part, tilt + q.p); x = q.x - Math.sin(q.yaw) * k; z = q.z - Math.cos(q.yaw) * k; w = q.yaw; const far = Math.hypot(x - X, z - Z), round = Math.abs(wrap(w - W));
       const due = still ? (far > 0.085 || round > 0.42) && other.on : far > 0.3 || round > 0.75 && other.on; if (!touch || due || far > 0.6) { q.on = false; away(q, x - X, z - Z, wrap(w - W), still ? 0.28 : touch ? 0.16 + far * 0.4 : AIR, still ? 0.035 + Math.min(0.05, far * 0.25) : touch ? 0.06 : 0, !touch); }
     }
     if (!q.on) {
       if (still && q.air) away(q, q.lx - X, q.lz - Z, wrap(q.lw - W), HALT, 0, false); // stopped with a foot in the air: it still comes down in its own time
       if (q.u < 1) { q.u = Math.min(1, q.u + dt / q.long); const k = 1 - smooth(0, 1, q.u); q.ex = q.sx * k; q.ez = q.sz * k; q.ey = q.sy * k; lift = Math.sin(q.u * Math.PI) * q.high; }
       x = X + q.ex; z = Z + q.ez; w = W + q.ey;
-      if (touch && (q.u >= 1 || q.air)) { const k = ahead(part, tilt); q.on = true; q.air = false; q.part = part; q.yaw = w; q.x = x + Math.sin(w) * k; q.z = z + Math.cos(w) * k; lie(F, q, x, z, w, s); }
+      if (hip) { const hx = s.x + hip.x * c + hip.z * n, hz = s.z - hip.x * n + hip.z * c, dy = hip.y - b.y - q.y - lift, R = Math.sqrt(Math.max(0.01, LEG * LEG - dy * dy)), d = Math.hypot(x - hx, z - hz); if (d > R) { const k = lerp(1, R / d, smooth(0.35, 1, q.u)); /* not at once when it has just left the ground behind */ x = hx + (x - hx) * k; z = hz + (z - hz) * k; } }
+      if (other.on) { const dx = x - other.lx, dz = z - other.lz, d = Math.hypot(dx, dz); if (d < ROOM && d > 0.01) { x = other.lx + dx * ROOM / d; z = other.lz + dz * ROOM / d; } } // round the leg that stands, not through it
+      if (touch && (q.u >= 1 || q.air)) { const k = ahead(part, tilt + q.p); q.on = true; q.air = false; q.part = part; q.yaw = w; q.x = x + Math.sin(w) * k; q.z = z + Math.cos(w) * k; lie(F, q, x, z, w, s); }
     }
   }
-  q.lx = x; q.lz = z; q.lw = w; let g = 0; if (!free) { g = q.on ? q.gy - s.y : F.floor(x, z, s.y + 0.05) - s.y; if (Math.abs(g) > 0.34) g = 0; } q.y = damp(q.y, g, q.on ? 30 : 16, dt); const lay = free || !q.on ? 0 : 1; q.p = damp(q.p, q.pitch * lay, 16, dt); q.r = damp(q.r, q.roll * lay, 16, dt);
+  q.lx = x; q.lz = z; q.lw = w; q.lt = tilt + q.p; let g = 0; if (!free) { g = q.on ? q.gy - s.y : F.floor(x, z, s.y + 0.05) - s.y; if (Math.abs(g) > 0.34) g = 0; } q.y = damp(q.y, g, q.on ? 30 : 16, dt); const lay = free || !q.on ? 0 : 1; q.p = damp(q.p, q.pitch * lay, 16, dt); q.r = damp(q.r, q.roll * lay, 16, dt);
   const dx = x - s.x, dz = z - s.z; b.x = dx * c - dz * n; b.z = dx * n + dz * c; b.y += q.y + lift; out.tilt = tilt + q.p + lift * 1.6; out.turn = wrap(w - face); out.roll = q.r; return out;
 }
 /** The foot comes down: how the ground lies under it. */
