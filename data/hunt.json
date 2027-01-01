@@ -89,7 +89,7 @@
     "damage": { "claw": 34, "leap": 52, "copy": 12 }, "time": { "claw": 0.42 }, "split": { "first": 9, "again": 24, "copies": 2, "lasts": 13 }
   },
   "trap": {
-    "arm": 1.6, "lay": 1.3,
+    "arm": 1.6, "lay": 2.2,
     "jaws": { "name": "Boar jaws", "text": "Iron jaws on a chain. Whoever steps in is held fast and bleeds. It holds even a demon for a breath or two, and it does not know its owner.", "damage": 60, "man": 45, "demon": 110, "wide": 0.5, "hold": 4, "cut": 9 },
     "mine": { "name": "Nail pot", "text": "A clay pot of powder and nails with a string across the path. Tears apart whatever stands around it. Loud, and it does not know its owner.", "damage": 190, "man": 120, "demon": 280, "wide": 0.9, "reach": 3.4, "cut": 9, "noise": 95 },
     "wire": { "name": "Bell wire", "text": "Thorned wire across the path, hung with tins. It scratches, it holds for a moment, and everybody hears who came. It does not know its owner.", "damage": 25, "man": 15, "demon": 5, "wide": 0.8, "hold": 1.3, "cut": 4, "noise": 50 }
