@@ -1,7 +1,7 @@
 // Ties everything together: loading, the loop, the view through the hunter's eyes, sounds for what happens, and the screens.
 import { makeSinge } from './singe.js';
 import { makeValley } from './rules/valley.js';
-import { openCredits } from './credits.js';
+import { openCredits } from './credits.js'; import { VERSION } from './rules/wire.js';
 import { makeSpace } from './rules/space.js';
 import { makeHunt, B, DT, RISE } from './rules/hunt.js'; import { makeGraves } from './graves.js'; import { turned, ROUNDS } from './rules/weather.js';
 import { makeStage } from './stage.js';
@@ -329,7 +329,7 @@ let again = false; const match = makeMatch({ D, yard, space, others, party, note
   play(first) { left = 0; if (mode !== 'pause' || first) screen('play'); if (mode === 'play') { input.start(true); if (input.kind === 'keys' && !input.locked) input.lock(); } if (!first && S.t < 400) hint(); }, free() { input.start(false); $('#chart').hidden = true; }, moved(x, y, z) { if (was) { was.x += x; was.y += y; was.z += z; } }, over(e, k) { finish(e.out, e, k); },
   quit(N, k) { if (player.key) party.hold(outcome(player.record.hunts)); else count(false); leave(); }, home(t) { leave(); if (t) $('#gosay').textContent = t; } } });
 const menu = makeMenu({ lobby, D, party, begin, click: tap, show, look: dx => { lobby.S.turn += dx * 0.008; } });
-$('#more').onclick = () => { if (again || purse.lost) { const online = again; leave(); if (menu.able() && online) party.go(); } else begin(); }; $('#on').onclick = resume; $('#quit').onclick = quit; $('#home').onclick = () => { tap('back'); leave(); }; document.querySelectorAll('[data-credits]').forEach(b => { b.onclick = () => { tap('tab'); openCredits(() => tap('back')); }; }); document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { tap('tab'); show(b.dataset.open); }; }); document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => { tap('back'); close(); }; });
+$('#more').onclick = () => { if (again || purse.lost) { const online = again; leave(); if (menu.able() && online) party.go(); } else begin(); }; $('#bug').href += `&version=${VERSION}`; $('#on').onclick = resume; $('#quit').onclick = quit; $('#home').onclick = () => { tap('back'); leave(); }; document.querySelectorAll('[data-credits]').forEach(b => { b.onclick = () => { tap('tab'); openCredits(() => tap('back')); }; }); document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => { tap('tab'); show(b.dataset.open); }; }); document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => { tap('back'); close(); }; });
 for (const k of ['pointerdown', 'touchend', 'keydown']) addEventListener(k, () => { if (mode !== 'load') sound.wake(); }, { passive: true }); addEventListener('resize', () => stage.resize()); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') pause(true); sound.sleep(true); } else { sound.sleep(false); last = 0; } });
 
 // --- the loop ---

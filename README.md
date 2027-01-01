@@ -1,12 +1,16 @@
 # Hunters Valley (දඩයක්කරුවන්ගේ මිටියාවත)
 
-(Its first name was Sohon Dadayama; the address and the repository still carry it.)
+(Its first name was Sohon Dadayama; the address still carries it.)
 
 A first-person hunt for computer and phone browsers. Sri Lanka, 1896: the dead of Sohon Ela no longer lie still.
 
 **Play it: https://sohon-dadayama.stormfist.workers.dev** (free, no download, as a guest or with Google)
 
 A game by **Chathumal Sangeeth**: idea, design and development.
+
+## Found a bug?
+
+[Report it here](https://github.com/cozyloon/hunters-valley/issues/new?template=bug.yml), in English or Sinhala. In the game the same link is under **Help**, also while a hunt is paused. What is already known: [all reports](https://github.com/cozyloon/hunters-valley/issues). You need a free GitHub account, and everybody can read the reports.
 
 ## What is in the game
 

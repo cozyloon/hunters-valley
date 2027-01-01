@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in Hunters Valley does not work as it should.
+title: "Bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for helping. English or Sinhala are both fine. Everybody can read this page, so please leave out email addresses and other private details."
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What happened, and what did you expect? You can drop a picture in here too.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where in the game, and how can it be seen again?
+      placeholder: "For example: bounty hunt in the rain, near Kandewatta. I climbed the ladder and ..."
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options: [Computer, Phone, Tablet]
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: "For example: Chrome on Android"
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: The link in the game fills this in.
