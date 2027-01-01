@@ -46,7 +46,7 @@ export function makeVoice({ me, send, out, change = () => {}, blocked = () => {}
   const every = f => { for (const P of all.values()) f(P); }, news = () => { tell(); every(P => { put(P); check(P); }); change(); };
   const quiet = () => { if (track) { track.onended = null; track.stop(); } track = null; mic = asking = false; level = 0; try { dial?.stop(); } catch { /* gone already */ } dial = null; session('playback'); };
   const V = {
-    get can() { return Boolean(RTC); }, get mic() { return mic; }, get asking() { return asking; }, get ear() { return ear; },
+    get can() { return Boolean(RTC); }, get mic() { return mic; }, get asking() { return asking; }, get track() { return mic ? track : null; }, get ear() { return ear; },
     /** How loud one's own microphone is, 0 to 1. */ get level() { return level; },
     /** Whether a line to this teammate is wanted but not there yet. */ linking(id) { const P = all.get(id); return Boolean(P && need(P) && !P.live); },
     /** Who shares the party with me now. */

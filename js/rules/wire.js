@@ -1,6 +1,6 @@
 // What travels between a hunter's browser and the match server. Both sides use this file, so they cannot disagree.
 /** Rises whenever page and server would no longer understand each other. */
-export const VERSION = 'sohon-28', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
+export const VERSION = 'sohon-29', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
 const TAU = Math.PI * 2;
 /** Input as it arrives after the journey. The browser plays by these rounded values too, so both get the same result. */
 export const round = q => ({ mx: Math.round(q.mx * 100) / 100, mz: Math.round(q.mz * 100) / 100, yaw: Math.round((((q.yaw % TAU) + TAU) % TAU) / TAU * 65535) / 65535 * TAU, pitch: Math.round(q.pitch * 10000) / 10000, b: q.b & 65535 });
@@ -16,7 +16,7 @@ export function unpack(buf) {
 const r2 = v => Math.round(v * 100) / 100, r4 = v => Math.round(v * 10000) / 10000;
 /** Everything that a hunter's own next step depends on, in this order. */
 const OWN = ['x', 'y', 'z', 'vx', 'vy', 'vz', 'low', 'ground', 'alive', 'sta', 'spent', 'rest', 'calm', 'slot', 'next', 'act', 'at', 'stage', 'stop', 'struck', 'aim', 'was', 'aid', 'knives', 'trap', 'traps', 'bomb', 'bombs', 'walked', 'sprint', 'bleed', 'burn', 'venom', 'caught', 'sight', 'bounty', 'reveal', 'leave', 'held', 'away', 'down', 'rung', 'swing', 'kills', 'heads', 'men', 'bots', 'assists', 'clues', 'demons', 'banished', 'raised', 'fired', 'hits', 'hurt', 'coins'];
-const BUG = ['k', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'yaw', 'pitch', 'home', 'hp', 'low', 'out', 'was'];
+const BUG = ['k', 'x', 'y', 'z', 'vx', 'vy', 'vz', 'yaw', 'pitch', 'home', 'hp', 'low', 'out', 'arm', 'was'];
 /** A beetle, as others see it. */
 export const showBug = m => [m.i, m.bug.k, r2(m.bug.x), r2(m.bug.y), r2(m.bug.z), r2(m.bug.yaw), r2(m.bug.pitch)];
 export const readBug = a => ({ i: a[0], k: a[1], x: a[2], y: a[3], z: a[4], yaw: a[5], pitch: a[6] });

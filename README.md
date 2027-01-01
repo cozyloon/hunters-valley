@@ -28,7 +28,7 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 - Traces are alive: flames, smoke and ash turn above them and are drawn in while you search (`js/traces.js`). A trace burns red while hunters of two teams are near it, and a searched one keeps a burnt hole.
 - The boatman and the cart horse give the alarm only for other hunters, never for the dead.
 - Jumping and climbing over things costs breath, and one hears it: a short effort in the voice, heavier when tired. Other hunters near by hear it too (`tools/leap.py`).
-- Two beetles to fly. The key takes the beetle into the open hand, where it buzzes and beats its wings; the left button lets it fly. The spy beetle shows the valley from above, up to 150 metres away, while the hunter's own body stands still and unprotected. The fire beetle bursts beside an enemy, who burns until the fire is put out. Others hear and see them, and one bullet brings them down. At 150 metres the picture breaks up and it gets hardly any further; who does not turn back within ten seconds loses it (`js/beetles.js`).
+- Two beetles to fly. The key takes the beetle into the open hand, where it buzzes and beats its wings; the left button lets it fly. The spy beetle shows the valley from above, up to 150 metres away, while the hunter's own body stands still and unprotected. The fire beetle bursts beside an enemy, who burns until the fire is put out. Others hear and see them, and one bullet brings them down. At 150 metres the picture breaks up and it gets hardly any further; after ten seconds out there it drops. A beetle never comes back to the hand by itself: leave it, and it lies where it was until somebody walks there and takes it, and the finder can be an enemy. Water brings it down too. To burst the fire beetle, hold the button for a second; burst or shot, it is gone (`js/beetles.js`).
 - Show your team a place with the middle mouse button (the key can be changed in Settings) or the pin on a phone: a mark with its distance, a sound only the team hears, and a diamond on the map. Two quick presses, or looking at an enemy, make it a red warning (`js/pings.js`, `js/rules/pings.js`).
 - Throwing knives: hold to raise the arm and aim, let go to throw.
 - Fire has to be put out by holding a button, and burnt health does not come back. Poison blurs the sight and stops healing for a few seconds. Bleeding has three strengths.
@@ -48,11 +48,12 @@ A game by **Chathumal Sangeeth**: idea, design and development.
 
 **Playing together**
 - Teams meet by a code or a link. Strangers who search for a duo or trio meet in one lobby, see each other, talk, and press Ready.
-- Team voice, a screen that says who killed you and how, and watching teammates after death.
+- Voice: speak to your team only, or to everybody within about 30 metres as well, enemies included (J, or the button beside the microphone). The speaker plays both, and a stranger is heard from where they stand. Hearing strangers can be turned off in Settings.
+- A screen that says who killed you and how, and watching teammates after death.
 
 **For everybody**
 - Sinhala and English.
-- A practice hunt in nine steps, offered after the first login.
+- Practice in three short lessons: moving, shooting and traces; the demon, the bounty and the way out; knives, lamps, traps, beetles and wounded horses. The first is offered after the first login.
 - Keyboard and mouse, or touch buttons that can be moved and resized. Aim help on touch screens, and a choice to meet only the same kind of device.
 - Full screen on browsers that allow it, with a button in the menu and in the pause screen.
 - Picture quality that adapts to the device.
@@ -70,6 +71,7 @@ Still to come: traits and a leaderboard. See `docs/PENDING.md`.
 | Sound | Web Audio, with recorded and generated sounds |
 | Online hunts | WebSockets. The server decides every hunt, and the page runs ahead of it so that moving feels immediate |
 | Team voice | WebRTC, directly from player to player |
+| Voice close by | Small pieces of sound through the game's own server, so that strangers never learn each other's address. Nothing is kept (`js/near.js`) |
 | Server | JavaScript on Cloudflare Workers and Durable Objects, with SQLite for accounts |
 | Tests | Node's own test runner |
 | Tools | Python with NumPy, and FFmpeg, to cut the sounds and compose the music |
@@ -79,7 +81,7 @@ Still to come: traits and a leaderboard. See `docs/PENDING.md`.
 | Service | What for |
 |---|---|
 | [Cloudflare Workers](https://workers.cloudflare.com) and Durable Objects | The published game, accounts, lobbies and hunts |
-| Cloudflare STUN | Helps the browsers of a team find each other for voice. The voice itself does not go through the server |
+| Cloudflare STUN | Helps the browsers of a team find each other for voice. The team voice itself does not go through the server |
 | [Google Identity Services](https://developers.google.com/identity) | Optional sign-in |
 | [GitHub](https://github.com/cozyloon/hunters-valley) and GitHub Pages | The code, and an old address that forwards to the game |
 | ElevenLabs | Only prepared, for spoken story lines. The game does not use it |
@@ -123,7 +125,7 @@ Sound files made from CC BY-SA recordings are under the same licence as those re
 - The blood bar of the loading screen is painted by `tools/bar.py` into `art/bar`.
 - Loading: made shapes and sounds are kept in the browser (`js/made.js`). When `tests/made.test.mjs` fails, raise `MADE` as it says, or players keep the old shapes.
 - Speed: `js/grass.js` lights the grass per blade, `js/place.js` draws everything that grows in a few calls, hidden figures cost nothing (`js/gfx.js`), and `js/quality.js` makes the picture coarser before it gets jerky, also when the quality was chosen by hand. On chips inside the processor high quality smooths its edges only once and draws the shadows every second picture. The large pictures of skin and cloth are only for high quality: on chips that share the computer's memory they take too much of it. Less sharpness draws into a corner of the canvas and stretches it, because a canvas of another size makes the browser stand still for half a second.
-- `js/coach.js` is the practice hunt, `js/layout.js` moves the touch buttons. `_headers` and `ratelimits` in `wrangler.jsonc` protect the published game.
+- `js/lessons.js` holds the three practice lessons and `js/coach.js` leads through them, `js/layout.js` moves the touch buttons. `_headers` and `ratelimits` in `wrangler.jsonc` protect the published game.
 
 ## Signing in with Google
 

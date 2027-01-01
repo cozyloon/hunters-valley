@@ -61,7 +61,7 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 
 **Menus**
 - [x] One last pass: only what is needed, the same look everywhere
-- [x] A short practice hunt that teaches the controls in nine steps
+- [x] Practice in three lessons (`js/lessons.js`)
 
 **Phones and tablets**
 - [x] Touch buttons that can be moved and resized
@@ -95,6 +95,9 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] Real thunder for near and far strikes, Sinhala village names on the map, wounded horses heard only near them
 - [x] "Found a bug?" in Help and in the README, with a form for reports on GitHub
 - [x] Loading bar: a groove in old wood that fills with blood and drips (`tools/bar.py`); the mouse turns the view before the first click, music starts as early as the browser allows
-- [x] Marks for the team (middle mouse button, own key, pin on phones); the beetle stays within 150 m and is lost if it does not turn back
+- [x] Marks for the team (middle mouse button, own key, pin on phones); the beetle stays within 150 m and drops if it does not turn back
+- [x] A beetle that is left lies where it was and has to be fetched; the fire beetle bursts only after holding the button
+- [x] Voice to everybody close by (30 m), beside the team voice; the voice buttons on phones react to touch
+- [ ] **Owner:** try the voice close by with a friend in the other team, and hear whether it sounds clear
 - [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks

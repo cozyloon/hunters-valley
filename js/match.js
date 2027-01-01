@@ -31,7 +31,7 @@ export function makeMatch({ D, yard, space, others, party, note, sound, game }) 
       case 's': if (net) { const a = net.me, x = a.x, y = a.y, z = a.z; net.text(m); game.moved(a.x - x, a.y - y, a.z - z); } break;
       case 'end': if (end || !net) break; end = m; store(null); if (m.out || !living().length) later(over, m.out ? 1100 : 3500); else paintCard(); break;
       case 'mark': if (net) game.marked(m); break;
-      case 'voice': party.voice.hear(m.d); break;
+      case 'voice': party.voice.hear(m.d); break; case 'near': party.near(m); break;
     }
   }
   function count(ms) { const t = performance.now() + ms, el = $('#count'); let was = 0; el.hidden = false; const go = () => { if (el.hidden || !held) return; const n = Math.ceil((t - performance.now()) / 1000); if (n !== was && n > 0) { was = n; el.firstElementChild.textContent = n; el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); sound.play('thud', { v: 0.9, rate: 0.7 }); } setTimeout(go, 60); }; go(); }

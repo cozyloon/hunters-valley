@@ -71,9 +71,11 @@ export function restless(o, t) { const s = 0.5 + 0.5 * Math.sin(t * 2.3) * Math.
 /** What the menu has to prepare. */
 export const surfaces = () => { if (!G) build(); return [[G.wing, W], [G.spy.body, M]]; };
 export function makeBeetles(scene, fx) {
-  const all = new Map(), own = new THREE.Group(); let mine = null, kind = ''; own.visible = false; scene.add(own); let t = 0;
+  const all = new Map(), own = new THREE.Group(); const lying = new Map(); let mine = null, kind = ''; own.visible = false; scene.add(own); let t = 0;
   const beat = (o, dt) => { t += dt; o.wings.forEach((h, i) => { h.rotation.y = Math.sin(t * 61 + i) * 0.05; }); };
-  return { reset() { for (const f of all.values()) scene.remove(f.o); all.clear(); own.visible = false; },
+  return { reset() { for (const f of all.values()) scene.remove(f.o); all.clear(); for (const f of lying.values()) scene.remove(f.o); lying.clear(); own.visible = false; },
+    /** Those on the ground. They drop from where they were let go, and lie there with their wing cases shut. */
+    lie(L, dt) { const now = new Set(); for (const b of L) if (b.k === 'bug') { now.add(b.id); let f = lying.get(b.id); if (!f) { f = { o: beetle(b.kind), up: b.h || 0, v: 0 }; f.o.scale.setScalar(1.7); f.o.rotation.y = b.id * 2.4; scene.add(f.o); lying.set(b.id, f); } if (f.up > 0) { f.v += 9 * dt; f.up = Math.max(0, f.up - f.v * dt); } f.o.position.set(b.x, b.y + f.up, b.z); } for (const [id, f] of lying) if (!now.has(id)) { scene.remove(f.o); lying.delete(id); } },
     /** Those of others. L: where they are. Gives where one glows. */
     update(L, dt) { const now = new Set(), lit = []; for (const b of L) { const id = b.i + b.k; now.add(id); let f = all.get(id); if (!f) { f = { o: beetle(b.k, true), x: b.x, z: b.z, lean: 0, side: 0 }; f.o.scale.setScalar(1.7); scene.add(f.o); all.set(id, f); } const vx = dt > 0 ? (b.x - f.x) / dt : 0, vz = dt > 0 ? (b.z - f.z) / dt : 0, s = Math.sin(b.yaw), c = Math.cos(b.yaw), k = 1 - Math.exp(-6 * dt); f.x = b.x; f.z = b.z; f.lean += (Math.max(-9, Math.min(9, -vx * s - vz * c)) * -0.035 - f.lean) * k; f.side += (Math.max(-9, Math.min(9, vx * c - vz * s)) * -0.05 - f.side) * k;
         f.o.position.set(b.x + Math.sin(t * 7.1) * 0.012, b.y + Math.sin(t * 5.3) * 0.02, b.z); f.o.rotation.set(0.42 + f.lean + b.pitch * 0.35, b.yaw, f.side, 'YXZ'); beat(f.o, dt); if (b.k === 'ember') { lit.push({ x: b.x, y: b.y, z: b.z, p: 0.3 }); if (Math.random() < dt * 5) fx.embers(b.x, b.y - 0.1, b.z, 0.06); } }
