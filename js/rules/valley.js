@@ -7,27 +7,28 @@ import { CAGE } from './cages.js';
 
 export const HALF = 500, WATER = -1.35;
 /** was: where the place stood when it was drawn; everything in it is moved by the difference. lair: where the demon may live, and how far it wanders. clue: where a trace can lie. */
+/* name and si: the village, in English letters and in Sinhala, named the way villages are: after what is there, with -gama (village), -watta (garden), -goda, -pitiya, -deniya or -wala */
 export const PLACES = [
-  { key: 'cemetery', name: 'Old cemetery', x: 0, z: 0, was: [0, 0], lair: [12, -9.5, 6], clue: [[-21, 0.34, 6.6], [19.6, 0.1, 13.6]] },
-  { key: 'ferry', name: 'Ferry landing', x: -20, z: -210, was: [2, -98], clue: [[9.6, 0.32, -99.4]] },
-  { key: 'village', name: 'Lagoon village', x: -330, z: -330, was: [-96, -98], clue: [[-92.2, 0.22, -103.5], [-109.6, 0.22, -94]] },
-  { key: 'ruins', name: 'Coffee ruins', x: -70, z: -405, was: [0, 0], clue: [[-9, 0.1, -3], [11, 0.1, 8]] },
-  { key: 'factory', name: 'Tea factory', x: 190, z: -330, was: [98, -102], lair: [98, -101, 8], clue: [[84, 0.2, -86.4], [104.5, 3.05, -107.6]] },
-  { key: 'fort', name: 'Dutch fort', x: 410, z: -380, was: [0, 0], lair: [2, 5, 7], clue: [[-11, 0.2, -9], [13, 0.2, -9.6]] },
-  { key: 'mill', name: 'Water mill', x: 395, z: -168, was: [0, 0], clue: [[-3, 0.2, 13], [3.6, 3.2, 17]] },
-  { key: 'bungalow', name: 'Estate bungalow', x: -215, z: -40, was: [-98, 2], clue: [[-104.5, 0.5, 4.5], [-93, 0.5, -2.5]] },
-  { key: 'hospital', name: 'Fever hospital', x: -410, z: -90, was: [0, 0], clue: [[6, 0.3, -9], [-6, 0.3, 10], [19, 0.2, 1]] },
-  { key: 'market', name: 'Market field', x: 200, z: -10, was: [0, 0], clue: [[-10, 0, 9], [12, 0.2, -11]] },
-  { key: 'mine', name: 'Gem mine', x: 410, z: 50, was: [98, -2], clue: [[91, 0.12, 8.6], [109, 0.1, -8]] },
-  { key: 'stables', name: 'Elephant stables', x: -390, z: 170, was: [0, 0], lair: [0, -7.5, 7], clue: [[-14, 0.1, 9], [13, 0.2, 11]] },
-  { key: 'rubber', name: 'Rubber store', x: -200, z: 310, was: [-98, 98], lair: [-98, 98, 6], clue: [[-114, 0.12, 86.2]] },
-  { key: 'halt', name: 'Railway halt', x: 20, z: 330, was: [0, 108], clue: [[-9.5, 0.8, 113.9], [24, 0.2, 98.4]] },
-  { key: 'still', name: 'Kithul distillery', x: 230, z: 190, was: [98, 92], clue: [[102.5, 0.12, 94], [84.5, 0.12, 103]] },
-  { key: 'saw', name: 'Saw pit', x: 410, z: 285, was: [0, 0], clue: [[-3, 0.1, -2], [12.4, 0.2, 9]] },
+  { key: 'cemetery', name: 'Sohonpitiya', si: 'සොහොන්පිටිය', x: 0, z: 0, was: [0, 0], lair: [12, -9.5, 6], clue: [[-21, 0.34, 6.6], [19.6, 0.1, 13.6]] },
+  { key: 'ferry', name: 'Thotagoda', si: 'තොටගොඩ', x: -20, z: -210, was: [2, -98], clue: [[9.6, 0.32, -99.4]] },
+  { key: 'village', name: 'Kalapugama', si: 'කලපුගම', x: -330, z: -330, was: [-96, -98], clue: [[-92.2, 0.22, -103.5], [-109.6, 0.22, -94]] },
+  { key: 'ruins', name: 'Kopiwatta', si: 'කෝපිවත්ත', x: -70, z: -405, was: [0, 0], clue: [[-9, 0.1, -3], [11, 0.1, 8]] },
+  { key: 'factory', name: 'Kandewatta', si: 'කන්දේවත්ත', x: 190, z: -330, was: [98, -102], lair: [98, -101, 8], clue: [[84, 0.2, -86.4], [104.5, 3.05, -107.6]] },
+  { key: 'fort', name: 'Kotugoda', si: 'කොටුගොඩ', x: 410, z: -380, was: [0, 0], lair: [2, 5, 7], clue: [[-11, 0.2, -9], [13, 0.2, -9.6]] },
+  { key: 'mill', name: 'Diyagama', si: 'දියගම', x: 395, z: -168, was: [0, 0], clue: [[-3, 0.2, 13], [3.6, 3.2, 17]] },
+  { key: 'bungalow', name: 'Walawwatta', si: 'වලව්වත්ත', x: -215, z: -40, was: [-98, 2], clue: [[-104.5, 0.5, 4.5], [-93, 0.5, -2.5]] },
+  { key: 'hospital', name: 'Rohalwatta', si: 'රෝහල්වත්ත', x: -410, z: -90, was: [0, 0], clue: [[6, 0.3, -9], [-6, 0.3, 10], [19, 0.2, 1]] },
+  { key: 'market', name: 'Polagama', si: 'පොළගම', x: 200, z: -10, was: [0, 0], clue: [[-10, 0, 9], [12, 0.2, -11]] },
+  { key: 'mine', name: 'Menikdeniya', si: 'මැණික්දෙණිය', x: 410, z: 50, was: [98, -2], clue: [[91, 0.12, 8.6], [109, 0.1, -8]] },
+  { key: 'stables', name: 'Ethgala', si: 'ඇත්ගාල', x: -390, z: 170, was: [0, 0], lair: [0, -7.5, 7], clue: [[-14, 0.1, 9], [13, 0.2, 11]] },
+  { key: 'rubber', name: 'Rabarwatta', si: 'රබර්වත්ත', x: -200, z: 310, was: [-98, 98], lair: [-98, 98, 6], clue: [[-114, 0.12, 86.2]] },
+  { key: 'halt', name: 'Dumriyagama', si: 'දුම්රියගම', x: 20, z: 330, was: [0, 108], clue: [[-9.5, 0.8, 113.9], [24, 0.2, 98.4]] },
+  { key: 'still', name: 'Kithulgoda', si: 'කිතුල්ගොඩ', x: 230, z: 190, was: [98, 92], clue: [[102.5, 0.12, 94], [84.5, 0.12, 103]] },
+  { key: 'saw', name: 'Irumwala', si: 'ඉරුම්වල', x: 410, z: 285, was: [0, 0], clue: [[-3, 0.1, -2], [12.4, 0.2, 9]] },
 ];
 for (const p of PLACES) { const dx = p.x - p.was[0], dz = p.z - p.was[1]; p.off = [dx, dz]; p.clue = p.clue.map(c => [c[0] + dx, c[1], c[2] + dz]); if (p.lair) p.lair = [p.lair[0] + dx, p.lair[1] + dz, p.lair[2]]; }
 const by = Object.fromEntries(PLACES.map(p => [p.key, p]));
-export const EXITS = [{ name: 'West road', x: -492, z: 30 }, { name: 'Lagoon boat', x: -358, z: -348, boat: 1 }, { name: 'North track', x: 60, z: -492 }, { name: 'East road', x: 492, z: -60 }, { name: 'Railway east', x: 488, z: 343 }, { name: 'South road', x: -90, z: 492 }, { name: 'Forest gate', x: -492, z: 270 }, { name: 'Fort track', x: 492, z: -430 }];
+export const EXITS = [{ name: 'West road', si: 'බටහිර පාර', x: -492, z: 30 }, { name: 'Lagoon boat', si: 'කලපු බෝට්ටුව', x: -358, z: -348, boat: 1 }, { name: 'North track', si: 'උතුරු අඩිපාර', x: 60, z: -492 }, { name: 'East road', si: 'නැගෙනහිර පාර', x: 492, z: -60 }, { name: 'Railway east', si: 'නැගෙනහිර රේල් පාර', x: 488, z: 343 }, { name: 'South road', si: 'දකුණු පාර', x: -90, z: 492 }, { name: 'Forest gate', si: 'කැලෑ ගේට්ටුව', x: -492, z: 270 }, { name: 'Fort track', si: 'කොටු අඩිපාර', x: 492, z: -430 }];
 const STARTS = [{ x: -485, z: 130, yaw: -1.6 }, { x: 120, z: 485, yaw: 0 }, { x: 485, z: 160, yaw: 1.6 }, { x: 485, z: -250, yaw: 1.6 }, { x: 260, z: -485, yaw: Math.PI }, { x: -190, z: -485, yaw: Math.PI }, { x: -485, z: -190, yaw: -1.6 }, { x: -330, z: 485, yaw: 0 }];
 
 const LAGOON = [-402, -395, 70], STREAM = [[-402, -395], [-364, -324], [-320, -297], [-230, -235], [-120, -200], [-20, -184], [28, -172], [130, -150], [240, -175], [350, -130], [530, -150]], WIDE = [14, 7, 6.5, 6, 6, 10, 5, 6, 7, 6, 8];

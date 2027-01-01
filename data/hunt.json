@@ -38,7 +38,7 @@
   "butt": { "time": 0.7, "at": 0.22, "reach": 1.6, "cost": 12 },
   "mud": { "small": { "thick": [0, 0.34], "keep": [0, 0.65] }, "medium": { "thick": [0, 0.4], "keep": [0, 0.73] }, "long": { "thick": [0, 0.5], "keep": [0, 0.8] } },
   "wood": { "board": 0.16, "times": [3, 5], "tired": [12, 4], "stray": [0.05, 0.012], "small": { "thick": [0.18, 0.3], "keep": [0.63, 0.84] }, "medium": { "thick": [0.2, 0.36], "keep": [0.72, 0.87] }, "long": { "thick": [0.24, 0.42], "keep": [0.77, 0.9] } },
-  "steed": { "health": 105, "near": 17, "creep": 7, "noise": 75, "last": 18, "calm": 6 },
+  "steed": { "health": 105, "near": 11, "creep": 4.5, "noise": 32, "last": 12, "heard": 48, "calm": 6 },
   "cage": { "dogs": { "near": 14, "creep": 6, "noise": 60 }, "hens": { "near": 9, "creep": 3.5, "noise": 45 }, "calm": 4, "burns": 14, "cry": 50 },
   "scare": { "crows": 60, "shot": 40, "back": 150, "glass": 26, "creep": 11, "tins": 34 },
   "bomb": {

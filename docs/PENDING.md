@@ -92,5 +92,6 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 ## Later
 
 - [x] Spy beetle and fire beetle, lightning and thunder in the rain; day, dusk and rain take turns, and so do the four demons
+- [x] Real thunder for near and far strikes, Sinhala village names on the map, wounded horses heard only near them
 - [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks

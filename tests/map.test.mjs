@@ -1,0 +1,4 @@
+// The names on the map, and the recordings of a strike.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { statSync } from 'node:fs'; import { makeValley } from '../js/rules/valley.js';
+test('every place and way out has a Sinhala name and English letters, each place its own', () => { const Y = makeValley(), si = /^[඀-෿‍ ]+$/; for (const o of [...Y.places, ...Y.exits]) { assert.match(o.si || '', si, o.name); assert.match(o.name, /^[A-Za-z ]+$/); } assert.equal(new Set(Y.places.map(p => p.si)).size, Y.places.length); assert.equal(new Set(Y.places.map(p => p.name)).size, Y.places.length); });
+test('the recordings of a near strike and of far thunder are there', () => { for (const f of ['strike0', 'strike1', 'strike2', 'thunder0', 'thunder1']) assert.ok(statSync(new URL(`../art/sound/rec/${f}.mp3`, import.meta.url)).size > 20000, f); });

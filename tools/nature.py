@@ -41,8 +41,8 @@ g = cut('grasshopper.ogg', 0, None, 10); c = lambda a, b: band(cut('cricketsound
 each('cricket', [mix(1.9, (0, g, 1)), c(1.98, 4.3), c(7.0, 9.1)]); save('crickets0', loop(c(0, 30), 14, 2.5), kb=80, raw=True); save('hornets0', loop(np.tanh(unit(pitch(band(cut('bees.opus', 4.7, 10.1, 8), 120), 1.12)) * 1.8), 3.9, .8), raw=True)
 
 # --- weather ---
-save('rain0', loop(band(cut('3.ogg', 4, 20), 90), 12, 3), kb=80, raw=True); th = cut('rain-thunder.ogg', 21.3, 32.6, 10)
-each('thunder', [fade(band(th, 28, 900), .02, 3.5), fade(pitch(band(cut('sfx100v2_thunder_01.ogg'), 28, 1600), .8), .01, .8)], soft=1.5)
+save('rain0', loop(band(cut('3.ogg', 4, 20), 90), 12, 3), kb=80, raw=True);
+# the thunder, near and far, is made by tools/thunder.py
 
 # --- the hunter's things ---
 each('dry', [on(cut('switch_02.ogg', 0, .3))]); each('case', [mix(.55, (0, unit(pitch(on(cut(a)), 1.7)), 1), (.13, unit(pitch(on(cut(b)), 1.9)), .5), (.22, unit(pitch(on(cut(a)), 2.0)), .25)) for a, b in (('metal-small1.wav', 'metal-small2.wav'), ('metal-small3.wav', 'metal-small1.wav'))])

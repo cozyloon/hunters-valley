@@ -1,6 +1,6 @@
 // What travels between a hunter's browser and the match server. Both sides use this file, so they cannot disagree.
 /** Rises whenever page and server would no longer understand each other. */
-export const VERSION = 'sohon-26', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
+export const VERSION = 'sohon-27', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
 const TAU = Math.PI * 2;
 /** Input as it arrives after the journey. The browser plays by these rounded values too, so both get the same result. */
 export const round = q => ({ mx: Math.round(q.mx * 100) / 100, mz: Math.round(q.mz * 100) / 100, yaw: Math.round((((q.yaw % TAU) + TAU) % TAU) / TAU * 65535) / 65535 * TAU, pitch: Math.round(q.pitch * 10000) / 10000, b: q.b & 65535 });
