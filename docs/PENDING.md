@@ -124,3 +124,5 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] The fog no longer shows squares and leaves what is near clear: it is worked out for every point of the picture, without a pattern (`js/haze.js`)
 - [x] The skin under the arms of the bosses stretches softly when they spread them (`tools/body/armpit.mjs`, run after `shape.mjs`)
 - [x] Healing, binding a wound and beating out flames stop the loading, and no bullet is lost (`js/rules/hunt.js`)
+- [x] Trees, thickets and rocks no longer blink while somebody walks: the detailed shape goes and the simple one comes leaf by leaf (`SWAP` in `js/place.js`)
+- [x] Healing and binding show both hands: the bare left forearm and the right hand winding the bandage; flames are beaten out with both hands (`nurse` in `js/hands.js`)
