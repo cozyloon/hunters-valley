@@ -1,6 +1,6 @@
 // What travels between a hunter's browser and the match server. Both sides use this file, so they cannot disagree.
 /** Rises whenever page and server would no longer understand each other. */
-export const VERSION = 'sohon-30', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
+export const VERSION = 'sohon-31', RATE = 60, SEND = 6 /* steps in one message, 10 messages a second */;
 const TAU = Math.PI * 2;
 /** Input as it arrives after the journey. The browser plays by these rounded values too, so both get the same result. */
 export const round = q => ({ mx: Math.round(q.mx * 100) / 100, mz: Math.round(q.mz * 100) / 100, yaw: Math.round((((q.yaw % TAU) + TAU) % TAU) / TAU * 65535) / 65535 * TAU, pitch: Math.round(q.pitch * 10000) / 10000, b: q.b & 65535 });
@@ -30,8 +30,8 @@ export const showMan = m => [m.i, r2(m.x), r2(m.y), r2(m.z), r2(m.yaw), r2(m.pit
 export const readMan = a => ({ i: a[0], x: a[1], y: a[2], z: a[3], yaw: a[4], pitch: a[5], low: a[6], slot: a[7], alive: !!(a[8] & 1), sprint: !!(a[8] & 2), down: !!(a[8] & 4), ladder: !!(a[8] & 8), vault: !!(a[8] & 16), burn: a[8] & 32 ? 1 : 0, bounty: a[8] & 64 ? 1 : 0, away: !!(a[8] & 128), ground: !!(a[8] & 256), bleed: a[8] & 512 ? 1 : 0, venom: a[8] & 1024 ? 1 : 0, act: ACTS[a[9]] || '', at: a[10], aim: a[11], hp: a[12], sight: a[13], bomb: a[14] || '' });
 const ST = ['idle', 'roam', 'seek', 'chase', 'swing', 'hit', 'gone', 'ablaze'], KIND = ['villager', 'cutter', 'torch', 'hound', 'pyre', 'swarm', 'iron', 'drowned'];
 /** One of the dead. */
-export const showDead = o => { const a = [o.id, KIND.indexOf(o.kind), ST.indexOf(o.st), r2(o.x), r2(o.y), r2(o.z), r2(o.yaw), r2(o.sp), r2(o.kneel), r2(o.up), o.burn > 0 ? 1 : 0, o.t | 0]; if (o.st === 'hit') a.push(o.stun, r2(o.px || 0), r2(o.pz || 0)); if (o.st === 'gone' && o.fall) a.push(r2(o.fall.x || 0), r2(o.fall.z || 0), o.fall.k || 0, r2(o.fall.y || 0), r2(o.fall.n ?? 1), r2(o.fall.h ?? 1.2)); return a; };
-export const readDead = a => { const st = ST[a[2]], o = { id: a[0], kind: KIND[a[1]], st, x: a[3], y: a[4], z: a[5], yaw: a[6], sp: a[7], kneel: a[8], up: a[9], burn: a[10], t: a[11] }; if (st === 'hit') { o.stun = a[12]; o.px = a[13]; o.pz = a[14]; } if (st === 'gone' && a.length > 12) o.fall = { x: a[12], z: a[13], k: a[14], y: a[15], n: a[16], h: a[17] }; return o; };
+export const showDead = o => { const a = [o.id, KIND.indexOf(o.kind), ST.indexOf(o.st), r2(o.x), r2(o.y), r2(o.z), r2(o.yaw), r2(o.sp), r2(o.kneel), r2(o.up), (o.burn > 0 ? 1 : 0) + (o.torn || 0) * 2, o.t | 0]; if (o.st === 'hit') a.push(o.stun, r2(o.px || 0), r2(o.pz || 0)); if (o.st === 'gone' && o.fall) a.push(r2(o.fall.x || 0), r2(o.fall.z || 0), o.fall.k || 0, r2(o.fall.y || 0), r2(o.fall.n ?? 1), r2(o.fall.h ?? 1.2)); return a; };
+export const readDead = a => { const st = ST[a[2]], o = { id: a[0], kind: KIND[a[1]], st, x: a[3], y: a[4], z: a[5], yaw: a[6], sp: a[7], kneel: a[8], up: a[9], burn: a[10] & 1, torn: a[10] >> 1, t: a[11] }; if (st === 'hit') { o.stun = a[12]; o.px = a[13]; o.pz = a[14]; } if (st === 'gone' && a.length > 12) o.fall = { x: a[12], z: a[13], k: a[14], y: a[15], n: a[16], h: a[17] }; return o; };
 export const showDemon = o => [o.st, r2(o.t), r2(o.x), r2(o.y), r2(o.z), r2(o.yaw), r2(o.sp), o.burn > 0 ? 1 : 0, o.rage > 0 ? 1 : 0, Math.round(o.hp)];
 export const readDemon = a => ({ st: a[0], t: a[1], x: a[2], y: a[3], z: a[4], yaw: a[5], sp: a[6], burn: a[7], rage: a[8], hp: a[9] });
 /** The false bodies of Riri Yaka. */

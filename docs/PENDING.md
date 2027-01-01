@@ -99,6 +99,10 @@ Goal: every hunt, won or lost, moves the player forward. Details of the original
 - [x] A beetle that is left lies where it was and has to be fetched; the fire beetle bursts only after holding the button
 - [x] Voice to everybody close by (30 m), beside the team voice; the voice buttons on phones react to touch
 - [x] Gun ranges after the original game, no more flicker in doorways, the crouch key ends a run
+- [x] Guns no longer go through heads, bodies or walls and are drawn in when somebody stands close; the gravestone of Mahasohona is one solid stone that leaves the hands smoothly
+- [x] Open doors stop hunters, the dead and bullets; every doorway stays wide enough (`tests/doors.test.mjs`)
+- [x] Guns and heavy blows tear the dead apart: bursting or severed heads, lost arms and legs, opened chests, blood; weaker and slower afterwards, the same for everybody online, can be switched off in Settings (`js/torn.js`, `tests/torn.test.mjs`)
+- [x] Found on the way: the drowned one vanished when it was wounded in solo play; on low quality all bodies were drawn a picture late every second time
 - [ ] **Owner:** try the voice close by with a friend in the other team, and hear whether it sounds clear
 - [ ] 12 players in solo and duo hunts too (trios already hold 12). Costs about twice as much server use as 6
 - [ ] Seasons and ranks

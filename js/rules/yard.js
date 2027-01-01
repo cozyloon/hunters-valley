@@ -28,6 +28,8 @@ export function makeYard({ ground = yardGround, path = yardPath, breach = false 
   for (const [ax, az, bx, bz] of lines) box((ax + bx) / 2, (az + bz) / 2, Math.abs(bx - ax) + 0.6, Math.abs(bz - az) + 0.6, -2, 2.3, 'stone');
   if (!breach) box(0, W, 4.8, 0.2, -1, 3, 'metal'); else for (const s of [-1, 1]) box(s * 2.15, W + 1.1, 0.14, 2.1, -1, 3, 'metal'); for (const s of [-1, 1]) { box(s * 2.6, W, 0.9, 0.9, -1, 3.2, 'stone'); P('pillar', s * 2.6, W, { y: 0 }); } P('gate', 0, W, { y: 0, open: breach });
 
+  /** A door that stands open: from its hinge along (dx, dz). Bodies and bullets meet it like a wall. */
+  const leaf = (x, z, dx, dz, w, y0, y1, m = 'wood') => { const l = Math.hypot(dx, dz), o = { x: x + dx / l * w / 2, z: z + dz / l * w / 2, w, a: Math.atan2(-dz, dx), y0, y1 }; box(o.x, o.z, w, 0.06, y0, y1, m, o.a); return o; };
   /** Walls of a room with openings. side: 0 south, 1 north, 2 west, 3 east. An opening is [from the middle, width, bottom, top]. */
   function walls(b, h, t, m, floor, sides) {
     const out = []; sides.forEach((open, k) => {
@@ -40,11 +42,11 @@ export function makeYard({ ground = yardGround, path = yardPath, breach = false 
   { const b = HOUSE, f = 0.32, win = [1.0, 0.95, 2.1]; const w = walls(b, 3.3, 0.3, 'plaster', f, [[[-3, ...win], [2.6, ...win]], [[-2.6, ...win], [3, 1.1, 0, 2.15]], [[0, ...win]], [[-1.6, 1.2, 0, 2.2], [2, ...win]]]);
     const inner = { x: b.x - 0.6, w: 0.2 }; box(inner.x, b.z + 2.05, 0.2, 3.3, 0, 3.3, 'plaster'); box(inner.x, b.z - 2.75, 0.2, 1.9, 0, 3.3, 'plaster'); box(inner.x, b.z - 0.7, 0.2, 2.2, f + 2.15, 3.3, 'plaster'); w.push([inner.x, b.z + 2.05, 0.2, 3.3, 0, 3.3], [inner.x, b.z - 2.75, 0.2, 1.9, 0, 3.3], [inner.x, b.z - 0.7, 0.2, 2.2, f + 2.15, 3.3]);
     box(b.x + 1.3, b.z, b.w + 2.6, b.d, -1, f, 'wood'); box(b.x, b.z, b.w, b.d, 3.3, 3.5, 'wood'); const vx = b.x + b.w / 2 + 2.35; for (const z of [-3.7, -1.25, 1.25, 3.7]) post(vx, b.z + z, 0.1, 0, 2.9, 'wood');
-    P('house', b.x, b.z, { y: 0, w: b.w, d: b.d, f, walls: w, posts: [-3.7, -1.25, 1.25, 3.7], vx });
+    const door = leaf(b.x + b.w / 2 + 0.03, b.z - 2.23, 0.89, -0.45, 1.05, f, f + 2.1); P('house', b.x, b.z, { door, y: 0, w: b.w, d: b.d, f, walls: w, posts: [-3.7, -1.25, 1.25, 3.7], vx });
     box(b.x - 3.2, b.z + 2.6, 2.0, 0.95, f, f + 0.55, 'wood'); P('bed', b.x - 3.2, b.z + 2.6, { y: f }); box(b.x + 2.4, b.z + 1.4, 1.5, 0.85, f, f + 0.78, 'wood'); P('table', b.x + 2.4, b.z + 1.4, { y: f }); box(b.x - 0.95, b.z - 3.1, 0.5, 1.2, f, f + 1.9, 'wood'); P('cupboard', b.x - 0.95, b.z - 3.1, { y: f });
     lamps.push({ x: b.x + 2.4, y: f + 1.08, z: b.z + 1.4, p: 0.8, table: 1 }, { x: vx - 0.12, y: 2.25, z: b.z - 1.25, p: 1, hang: 1 }); }
   // the family vault: the later lair of Mahasohona
-  { const b = CRYPT, f = 0.36; const w = walls(b, 3.6, 0.55, 'stone', f, [[[0, 1.9, 0, 2.5]], [], [[0, 0.5, 1.2, 2.3]], [[0, 0.5, 1.2, 2.3]]]); box(b.x, b.z + 0.5, b.w + 0.6, b.d + 1.4, -1, f, 'stone'); box(b.x, b.z, b.w, b.d, 3.6, 4.0, 'stone'); box(b.x, b.z - 1.2, 1.2, 2.5, f, f + 0.95, 'stone'); P('vault', b.x, b.z, { y: 0, w: b.w, d: b.d, f, walls: w }); for (const s of [-1, 1]) post(b.x + s * 1.75, b.z + b.d / 2 + 0.7, 0.24, 0, 3.4, 'stone'); lamps.push({ x: b.x - 2.2, y: f + 1.5, z: b.z - 2.9, p: 0.8, candles: 1 }); }
+  { const b = CRYPT, f = 0.36; const w = walls(b, 3.6, 0.55, 'stone', f, [[[0, 1.9, 0, 2.5]], [], [[0, 0.5, 1.2, 2.3]], [[0, 0.5, 1.2, 2.3]]]); box(b.x, b.z + 0.5, b.w + 0.6, b.d + 1.4, -1, f, 'stone'); box(b.x, b.z, b.w, b.d, 3.6, 4.0, 'stone'); box(b.x, b.z - 1.2, 1.2, 2.5, f, f + 0.95, 'stone'); leaf(b.x + 0.98, b.z + b.d / 2 - 0.1, 0.946, 0.323, 0.8, f, f + 2.35, 'metal'); P('vault', b.x, b.z, { y: 0, w: b.w, d: b.d, f, walls: w }); for (const s of [-1, 1]) post(b.x + s * 1.75, b.z + b.d / 2 + 0.7, 0.24, 0, 3.4, 'stone'); lamps.push({ x: b.x - 2.2, y: f + 1.5, z: b.z - 2.9, p: 0.8, candles: 1 }); }
   // the coffin maker's shed: boards that bullets will go through later
   { const b = SHED, f = 0.06; const w = walls(b, 2.7, 0.09, 'wood', f, [[[1.6, 0.8, 1, 1.8]], [], [[0, 1.5, 0, 2.2]], [[0.6, 0.9, 1, 1.8]]]); box(b.x, b.z, b.w, b.d, 2.7, 2.8, 'wood'); P('shed', b.x, b.z, { y: 0, w: b.w, d: b.d, f, walls: w }); box(b.x + 1.8, b.z - 1.4, 1.9, 0.8, 0, 0.85, 'wood'); P('bench', b.x + 1.8, b.z - 1.4, { y: 0 }); box(b.x + 1.6, b.z + 1.5, 1.95, 0.7, 0, 0.5, 'wood'); P('coffin', b.x + 1.6, b.z + 1.5, { y: 0.05, a: Math.PI / 2 }); lamps.push({ x: b.x - b.w / 2 - 0.12, y: 2.1, z: b.z - 1.15, p: 1, hang: 1 }); }
 
@@ -71,5 +73,5 @@ export function makeYard({ ground = yardGround, path = yardPath, breach = false 
   // who lies in wait, and what can be found
   const dead = [[-6, 2, 'villager'], [4.5, 13, 'villager'], [13.5, 11, 'torch'], [-13, -4, 'villager'], [-22, -8, 'cutter'], [-26, -17, 'villager'], [-12, -18, 'villager'], [-5, -24, 'torch'], [6, -20, 'villager'], [15, -13, 'cutter'], [15, -18.2, 'villager'], [24, -14, 'villager'], [26, 2, 'villager'], [20.2, 15.6, 'cutter'], [-21.5, 7, 'villager'], [-15, 6.7, 'villager'], [-20, 20, 'torch'], [10, -2, 'villager']];
   const finds = [{ k: 'rounds', x: -15.6, y: 1.12, z: 10.15 }, { k: 'aid', x: -21.4, y: 0.89, z: 11.5 }, { k: 'rounds', x: 22.6, y: 0.86, z: 13.6 }, { k: 'aid', x: 15.2, y: 1.33, z: -21 }, { k: 'rounds', x: 14.8, y: 1.33, z: -21.8 }];
-  return { half: HALF, solids, props, lamps, dead, finds, lines, kit: { box, post, walls, P }, start: { x: 0, z: 30.5, yaw: 0 }, ground, path };
+  return { half: HALF, solids, props, lamps, dead, finds, lines, kit: { box, post, walls, leaf, P }, start: { x: 0, z: 30.5, yaw: 0 }, ground, path };
 }
