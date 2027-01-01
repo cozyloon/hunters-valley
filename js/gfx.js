@@ -28,7 +28,7 @@ export const U = {
 /** Exponential fog that is thicker in the valleys, drifts in banks, glows towards the sun, and grows paler with the distance. airlight: what the air looks like far away; near by it is darker. */
 export const FOG = /* glsl */`
 uniform vec3 uFog, uHaze, uGlow, uSun, uFogK; uniform float uView, uSight; uniform sampler2D uBank; uniform vec2 uDrift;
-vec3 inAir(vec3 dir, float far){ float m = max(dot(dir, uSun), 0.), m2 = m*m, m4 = m2*m2; return mix(uFog, uHaze, far) + uGlow * (.10 + .26*m2 + .74*m4*m4*m); }
+vec3 inAir(vec3 dir, float far){ float m = max(dot(dir, uSun), 0.), m2 = m*m, m4 = m2*m2; return mix(uFog, uHaze, far) + uGlow * (.30*m2 + .70*m4*m4*m); }
 vec3 airlight(vec3 dir){ return inAir(dir, 1.); }
 vec3 fogLight(vec3 wp){ vec3 d = wp - cameraPosition; float L = length(d); return inAir(d/L, smoothstep(12., 120., L)); }
 float fogAmount(vec3 wp){
