@@ -1,3 +1,4 @@
+// The former icon, the wooden mask. Since 2027-01-02 the icons show Mahasohona: tools/icon.py. Running this brings the mask back.
 // Makes the browser icons from art/icon/icon.svg. Run: node tools/icon.mjs <playwright-core index.mjs>
 import { readFile, writeFile } from 'node:fs/promises'; import { pathToFileURL } from 'node:url';
 const { chromium } = await import(pathToFileURL(process.argv[2])), root = new URL('../', import.meta.url), svg = await readFile(new URL('art/icon/icon.svg', root), 'utf8'), b = await chromium.launch({ channel: 'chrome', headless: true }), p = await b.newPage();
